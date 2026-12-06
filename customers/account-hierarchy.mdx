@@ -5,10 +5,7 @@ description: "Group customers under the customer that holds them, so you see an 
 
 An account hierarchy places customers under a parent customer: a group and its subsidiaries, or the company that signed a contract and the accounts it runs under it. Each account stays a customer of its own, invoiced separately with its own bill-to, tax details and payment.
 
-import { Availability } from "/snippets/availability.jsx";
 import { Screenshot } from "/snippets/screenshot.jsx";
-
-<Availability product="Contracts" />
 
 ## How it works
 
@@ -56,7 +53,6 @@ To move an account, pick another parent. To take it out of the hierarchy, click 
 * The parent is a customer of the same tenant, not archived, and not the customer itself.
 * A customer cannot be placed under one of its own accounts: Meteroid refuses a cycle.
 * Deleting a parent moves its accounts to the top. Archiving a parent keeps its accounts under it, but an archived customer takes no new account.
-* An existing hierarchy stays visible even without Contracts; only changing it needs it.
 * The API does not expose the hierarchy yet.
 
 <CardGroup cols={2}>

@@ -1,6 +1,6 @@
 ---
 title: "Audit log"
-description: "See who changed what in your billing, and every sign-in and security change in your organization."
+description: "Know who changed what in your billing, and every sign-in and security change in your organization."
 ---
 
 import { Availability } from "/snippets/availability.jsx";
@@ -8,40 +8,27 @@ import { Screenshot } from "/snippets/screenshot.jsx";
 
 When a price changes, an invoice is voided or a customer's details are edited, you need to know who did it and when: for an auditor, a customer dispute or an internal review. Meteroid keeps two trails: the **audit log** for billing data, and the **security log** for access to your organization.
 
-Both are under **Settings > Organization > Security**, and need the **Manage organization** permission.
+<Availability enterprise />
 
-## Audit log
+## What it gives you
 
-<Availability product="Security" />
+- **Answers for auditors and disputes**: every change to billing records, with who made it and when.
+- **Oversight of access**: every sign-in and security change across the organization, with the IP address it came from.
 
-The audit log records the changes made in one tenant: what changed, on which record, by whom and when. Open the **Audit log** tab.
+## Key concepts
+
+| Trail | Covers | Records |
+| --- | --- | --- |
+| **Audit log** | One tenant | What changed, on which record (customers, invoices, quotes, subscriptions, plans, credit notes and more), by whom and when |
+| **Security log** | The whole organization | Sign-ins and failed sign-ins (including SSO), two-factor and passkey changes, password resets, SSO and 2FA policy changes, domains, invites accepted and members leaving |
+
+Every change has an actor: a **User**, an **API token**, the **System** (e.g. an invoice finalized on schedule), a **Customer** through the portal or checkout, a **Quote recipient** or an **OAuth app**.
 
 <Screenshot
   id="settings/audit-log/audit-log"
   caption="The audit log of a tenant"
   shows="Settings > Organization > Security > Audit log: the Entity type, Actor type and Date filters, and a list of changes on the Acme customer and its Growth subscription, with their actor and time"
 />
-
-Filter by:
-
-* **Entity type**: Customers, Invoices, Quotes, Subscriptions, Plans, Products, Add-ons, Coupons, Billable metrics, Rate cards, Credit notes or Payment transactions. Pick **Specific** to follow one record.
-* **Actor type**: **User**, **API token**, **System** (Meteroid itself, e.g. an invoice finalized on schedule), **Customer** (through the portal or checkout), **Quote recipient** or **OAuth app**. Pick **Specific** to follow one actor.
-* **Date**.
-
-## Security log
-
-<Availability product="Security" sandbox={false} />
-
-The security log covers the whole organization. Open the **Security log** tab. It records:
-
-* Sign-ins and failed sign-ins, including SSO
-* Passkeys, two-factor authentication and recovery codes added, used or removed
-* Password resets
-* Changes to the 2FA policy and to SSO
-* Domains added, verified, removed, and failing their periodic DNS check
-* Invites accepted and members leaving
-
-Filter by actor type, member and dates. **Show IP addresses** adds the address each event came from.
 
 <CardGroup cols={2}>
   <Card title="Members and roles" icon="users" href="/settings/members-and-roles">
@@ -50,10 +37,6 @@ Filter by actor type, member and dates. **Show IP addresses** adds the address e
   <Card title="Single sign-on" icon="key" href="/settings/single-sign-on">
     Sign in through your identity provider.
   </Card>
-  <Card title="Two-factor authentication" icon="shield-check" href="/settings/two-factor-authentication">
-    Authenticator apps, passkeys and the 2FA policy.
-  </Card>
-  <Card title="API" icon="code" href="/developers/api">
-    API keys appear as actors.
-  </Card>
 </CardGroup>
+
+To enable the audit and security logs, [talk to us](https://meteroid.com/talk-to-us).
