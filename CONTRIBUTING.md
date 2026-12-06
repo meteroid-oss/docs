@@ -76,13 +76,19 @@ import { Availability } from "/snippets/availability.jsx";
 
 | Feature belongs to | Use |
 | --- | --- |
-| Core billing (plans, charges, subscriptions, invoices, customers, quotes basics, credit notes, metering) | nothing |
-| An Enterprise module open to everyone (offers, phases, rollouts, scoped credit, usage breakdown, usage costs, finance exports, portal self-service, event corrections) | `<Availability />` |
-| A paid product | `<Availability product="Billing Plus" />` — products: **Finance**, **Revenue Intelligence**, **CPQ**, **Contracts**, **Billing Plus**, **Retention**, **Portal**, **Security**, **Platform** |
-| An organization feature (SSO, required MFA, custom roles, security log, QA and staging tenants, Connect, Licensing, white-label) | add `sandbox={false}` |
+| Core billing, and what base plans include (contract terms, minimum commitments, volume agreements, account hierarchy) | nothing |
+| An Enterprise module every Cloud plan includes (offers, phases, rollouts, scoped credit, usage breakdown, usage costs, finance exports, portal self-service, event corrections) | `<Availability />` |
+| A paid product | `<Availability product="Billing Plus" />` — products: **Finance**, **Revenue Intelligence**, **CPQ**, **Billing Plus**, **Retention**, **Portal** |
+| An Enterprise-only feature (SSO, custom roles, audit and security logs, QA and staging tenants, Connect, Licensing, white-label) | `<Availability enterprise />`, and keep the page short: what it is, what it gives, key concepts, then "Talk to us". No step-by-step setup |
+
+Plans and their contents are not published yet: never say which plan includes what.
 
 Source of truth: `ee/modules/cloud/catalog/entitlements.toml` (`[features.*]`, `product`, `defaults`).
 Never name Cloud tiers or prices.
+
+Never document sandbox, free-tier or unlicensed behaviour: sandbox limits, free caps ("5 custom properties",
+"100 corrections a month"), per-environment backdating windows, what a sandbox opens. A Sandbox tenant may be
+mentioned as a place to test, nothing more. The self-hosting editions page is the only exception.
 
 ## Never document
 
