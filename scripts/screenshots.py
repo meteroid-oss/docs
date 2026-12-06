@@ -7,7 +7,7 @@
 import pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-TAG = re.compile(r"<Screenshot\b[^>]*?/>", re.S)
+TAG = re.compile(r"<Screenshot\b.*?/>", re.S)
 ID = re.compile(r'\bid="([^"]+)"')
 SHOWS = re.compile(r'\bshows="([^"]*)"')
 
