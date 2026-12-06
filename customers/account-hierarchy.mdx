@@ -10,6 +10,17 @@ import { Screenshot } from "/snippets/screenshot.jsx";
 
 An account hierarchy places customers under a parent customer: a group and its subsidiaries, or the company that signed a contract and the accounts it runs under it. Each account stays a customer of its own, invoiced separately with its own bill-to, tax details and payment.
 
+## The problem it solves
+
+B2B customers are rarely one company. A group signs a framework contract and its subsidiaries each buy under it; an enterprise runs several teams, each with its own budget and billing contact. Kept as unrelated customers, they look like strangers: account managers miss the bigger picture, and support cannot tell that a small account belongs to your largest customer. Merged into one customer, they lose their separate invoices, tax details and payment methods.
+
+An account hierarchy keeps each account billable on its own, and shows how they belong together.
+
+## Who uses it
+
+* **Account managers** see a group's accounts from its parent, and the group from any of its accounts.
+* **Support** knows at a glance that an account belongs to a larger customer.
+* **Finance** keeps invoicing, tax and collection per legal entity.
 
 ## How it works
 
@@ -30,19 +41,9 @@ Acme France gets one invoice of €900 plus French VAT; Acme US and Acme US Labs
 
 To bill several accounts together on volume, put their subscriptions in a [volume agreement](/contracts/volume-agreements); its owner is usually the parent, but neither feature needs the other.
 
-## Set a parent
+## On the customer page
 
-<Steps>
-  <Step title="Open the child customer">
-    Go to **Customers** and open the account that belongs under another.
-  </Step>
-  <Step title="Edit Parent">
-    In the **Details** sidebar, click the pencil next to **Parent** and select the parent customer.
-  </Step>
-  <Step title="Check the result">
-    **Parent** shows the chain up to the top customer. The parent's page lists the account under **Accounts**.
-  </Step>
-</Steps>
+A child shows its **Parent**, with the chain up to the top customer. A parent lists its **Accounts**. Moving an account is a matter of picking another parent; taking it out of the hierarchy makes it a top-level customer again. Setting a parent needs the permission to manage customers.
 
 <Screenshot
   id="customers/account-hierarchy/parent-row"
@@ -50,14 +51,11 @@ To bill several accounts together on volume, put their subscriptions in a [volum
   shows="Customers > Acme US Labs: the Details sidebar, Parent row reading 'Acme Group / Acme US' with the pencil and remove icons"
 />
 
-To move an account, pick another parent. To take it out of the hierarchy, click the cross next to **Parent**. You need the permission to manage customers.
-
 ## Rules
 
 * The parent is a customer of the same tenant, not archived, and not the customer itself.
 * A customer cannot be placed under one of its own accounts: Meteroid refuses a cycle.
 * Deleting a parent moves its accounts to the top. Archiving a parent keeps its accounts under it, but an archived customer takes no new account.
-* The API does not expose the hierarchy yet.
 
 <CardGroup cols={2}>
   <Card title="Manage customers" icon="users" href="/customers/managing-customers">
@@ -67,3 +65,5 @@ To move an account, pick another parent. To take it out of the hierarchy, click 
     Price several subscriptions on their combined volume.
   </Card>
 </CardGroup>
+
+To organize your customers in a hierarchy, [talk to us](https://meteroid.com/talk-to-us).

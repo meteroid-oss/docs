@@ -10,24 +10,48 @@ import { Screenshot } from "/snippets/screenshot.jsx";
 
 Your customers should see your brand, not your billing provider's. White-labelling hides "Powered by Meteroid" from the pages and emails your customers see, so the customer portal, checkout and emails look entirely like yours.
 
+## The problem it solves
+
+Billing is one of the few places where your customer deals with you about money. A footer naming another company on the checkout page, in a payment reminder or in the portal raises questions: who is charging me, and can I trust this page with my card? For platforms that bill on behalf of their own users, a third-party name also breaks the product they sell.
+
+White-labelling makes every billing touchpoint read as yours, from the first checkout to the last invoice email.
+
+## Who uses it
+
+* **Companies with a strong brand** that want billing pages to feel part of their product.
+* **Platforms and marketplaces** that run billing for their own users with [Connect](/connect/express), where their users' customers must never see Meteroid.
+* **Regulated businesses** whose customers expect every payment page to carry only the seller's name.
+
 ## What changes
 
 "Powered by Meteroid" is removed from:
 
-* The [customer portal](/portal/overview)
-* Checkout and invoice payment pages
-* Customer emails
-* Dashboards you share with customers
+| Touchpoint | What the customer sees |
+| --- | --- |
+| [Customer portal](/portal/overview) | Your logo, colors and languages, and nothing else |
+| Checkout and invoice payment pages | Your brand on the page where they enter payment details |
+| Customer emails | Invoices, receipts and reminders that read as sent by you |
+| Shared dashboards | Dashboards you share with customers, under your brand |
 
 Invoice PDFs keep their Meteroid footer.
 
-White-labelling relies on **verified domains**: email domains your organization proves it owns with a DNS record. They are shared with [single sign-on](/settings/single-sign-on).
+White-labelling builds on [Branding](/settings/branding): your logo, colors and languages are applied as usual, and the Meteroid mention goes away.
 
 <Screenshot
   id="platform/white-label/branding-row"
   caption="White-labelling in Branding"
   shows="Settings > Workspace > Branding, White-labelling section: the Remove Meteroid branding row with its switch turned on"
 />
+
+## Verified domains
+
+White-labelling relies on **verified domains**: the domains your organization proves it owns by publishing a DNS record. They are shared with [single sign-on](/settings/single-sign-on), so a domain verified once serves both.
+
+* A domain stays **Pending** until its DNS record is found.
+* A **Verified** domain is checked again regularly. If the record disappears, the domain shows a failing check, then loses its verification if the record stays missing. Keep the record in place.
+* Domain changes appear in the [security log](/settings/audit-log).
+
+**Example.** Acme sells a design tool and bills its customers with Meteroid. With white-labelling on and `acme.com` verified, a customer upgrading to Growth goes through a checkout with Acme's logo and colors, receives a receipt that reads as Acme's, and manages their subscription in a portal that shows only Acme. Nowhere do they see another company's name.
 
 <CardGroup cols={2}>
   <Card title="Branding" icon="palette" href="/settings/branding">

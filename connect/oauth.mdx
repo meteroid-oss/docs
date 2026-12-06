@@ -10,9 +10,25 @@ import { Screenshot } from "/snippets/screenshot.jsx";
 
 A **Standard account** is a Meteroid organization that its owner connects to your platform. Use Standard accounts when your users already bill with Meteroid. When they don't, create [Express accounts](/connect/express) for them instead.
 
+## The problem it solves
+
+Tools that work on billing data, such as analytics, revenue operations, CRM sync or accounting, need access to their users' Meteroid organizations. Asking users to create an API key and paste it into your product hands you full access, with no way to limit it, see who holds it or withdraw it cleanly.
+
+Standard accounts use OAuth 2.0, the same "Connect with…" flow your users know from other software: they see what you ask for, approve it, and can take it back at any time.
+
+## Who uses it
+
+* **Platforms and integrations** that read or write billing data for Meteroid customers.
+* **Your users' admins**, who decide which organization to connect and what your app may do in it.
+
 ## How it works
 
-Connection uses the OAuth 2.0 authorization code grant with PKCE. Your app sends the user to Meteroid's consent screen, where they see your app's name and the permissions requested, pick the organization to connect, and approve. Your server exchanges the returned code for tokens and calls the API on their behalf, held to the scopes they granted. Your platform or the user can disconnect at any time, which revokes every token of the connection.
+1. **Your app sends the user to Meteroid.** They see your app's name and the permissions you ask for.
+2. **The user picks the organization** to connect, and approves.
+3. **Your app receives tokens** and calls Meteroid on the user's behalf. Access tokens are short-lived and renewed with a refresh token.
+4. **Every call is held to the scopes** the user granted. An app that asked to read customers cannot create invoices.
+
+The flow follows the OAuth 2.0 authorization code grant with PKCE, so standard OAuth libraries work.
 
 <Screenshot
   id="connect/oauth/consent-screen"
@@ -29,7 +45,15 @@ Connection uses the OAuth 2.0 authorization code grant with PKCE. Your app sends
 | `customers:read`, `customers:write` | Customers. |
 | `billing:read`, `billing:write` | Subscriptions, invoices, plans, product families and usage. |
 
-A write scope includes the matching read scope.
+A write scope includes the matching read scope. Ask for the least your app needs: users approve narrow requests more readily.
+
+## Guardrails
+
+* Routes that move money directly are refused, whatever the scopes: recording or reversing payments, marking invoices paid or uncollectible, and changing a customer's credit, top-ups or spend limits.
+* Your app's credentials can be rotated; the old secret stops working at once.
+* Your platform or the user can **disconnect** at any time. Every token of the connection is revoked at once.
+
+**Example.** Acme Analytics builds revenue dashboards. A Meteroid customer clicks "Connect Meteroid" in Acme Analytics, picks their organization and approves `billing:read` and `customers:read`. Acme Analytics now reads their subscriptions and invoices every night, but cannot change anything. When the customer stops using Acme Analytics, they disconnect it from their own organization, and its access ends on the spot.
 
 <CardGroup cols={2}>
   <Card title="Express accounts" icon="user-plus" href="/connect/express">

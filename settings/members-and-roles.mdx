@@ -48,7 +48,26 @@ Every organization has two built-in roles, marked **System**:
 
 <Availability plan="Enterprise" />
 
-Custom roles give each team exactly the access it needs, e.g. a *RevOps* role, beyond the two built-in ones. Start from a template (**Finance**, **Support**, **Developer** or **Read-only**) and pick permissions group by group: most groups have a view and a manage permission, for example **View invoices** and **Manage invoices**.
+The two built-in roles are all or nearly all: as a team grows, giving a support agent or a contractor the **Member** role hands them refunds, API keys and the catalog. Custom roles give each team exactly the access its job needs, e.g. a *RevOps* role that manages quotes and subscriptions but not API keys, or an auditor role that can only read.
+
+**How it works**
+
+* A role is a set of **permissions**, organized by area: customers, billing, product catalog, analytics, usage events, developers, settings, members and the organization itself.
+* Most areas have a **view** and a **manage** permission, for example **View invoices** and **Manage invoices**, so a role can see without changing.
+* A role applies across every tenant of the organization, like the built-in ones. Changing a role's permissions applies at once to every member who holds it.
+* Nobody can grant a permission they don't hold themselves, so custom roles cannot be used to escalate access.
+* Deleting a role moves its members to another role you choose: nobody is left without one.
+
+New roles can start from a template, then be adjusted:
+
+| Template | Gives |
+| --- | --- |
+| **Finance** | Manage invoices, payments and billing settings; read customers, subscriptions and analytics |
+| **Support** | Read customers, subscriptions, invoices, quotes, catalog and usage events; resend invoices |
+| **Developer** | Manage API keys, webhooks and integrations; read usage events, catalog and customers |
+| **Read-only** | Every view permission, and nothing else |
+
+**Example.** Acme's support team should look up a customer's invoices and resend one, but never issue a credit note or change a price. Acme creates a *Support* role from the template and assigns it to its three agents. When an agent opens the catalog, they see the plans; the buttons to edit them are not there.
 
 To give your team custom roles, [talk to us](https://meteroid.com/talk-to-us).
 
