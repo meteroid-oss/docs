@@ -1,0 +1,71 @@
+---
+title: "Usage insights"
+description: "See what your customers use across every metric this month, what it bills, and who is rising or falling."
+---
+
+import { Availability } from "/snippets/availability.jsx";
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+The **Usage** tab of **Catalog > Metrics** answers "what are customers using, and what will it bill?" in one page: usage per metric this month against last month, usage charges on the open invoices, the top customers of each metric, and the biggest movers.
+
+<Availability />
+
+## Open the page
+
+Go to **Catalog > Metrics** and click the **Usage** tab. The page opens on the current month to date; pick one of the eleven months before in the month selector. Months are calendar months in UTC.
+
+<Screenshot
+  id="metering/usage-insights/usage-tab"
+  caption="Usage across metrics"
+  shows="Catalog > Metrics > Usage: 'December 2026 to date', the tiles Usage charges to date, Near their limit, Usage at risk and Latest event, then the Metrics table with API calls expanded to show its chart and top customers (Acme first)"
+/>
+
+## The tiles
+
+| Tile | What it shows |
+| --- | --- |
+| **Usage charges to date** | Usage priced on each open billing period's invoice so far, after line discounts and promotional credit, before tax. One line per currency, never converted. Follows each subscription's billing cycle, not the calendar month. Refreshed every 15 minutes |
+| **Near their limit** | Customers on course to reach a limit this billing cycle |
+| **Usage at risk** | Customers whose usage collapsed against their last cycle, or who are on course to fall short of their minimum commitment |
+| **Latest event** | How long ago the last event arrived. **No events in 24h** flags an integration that stopped sending |
+
+**Near their limit** and **Usage at risk** come from [Signals](/analytics/signals), part of Revenue Intelligence. Without it, the tiles say so.
+
+**Usage charges to date** is shown for the current month only, and needs access to subscriptions.
+
+## The metrics table
+
+One row per metric: those with usage first, then by charges:
+
+| Column | Meaning |
+| --- | --- |
+| **Metric** | The metric's name |
+| **Usage** | Its total this month, in its unit |
+| **Change** | Against the same point last month |
+| **Charges** | Its usage charges on open invoices |
+| **Customers** | How many customers used it |
+| **Top customer** | The customer using it most |
+| **Trend** | Daily usage this month |
+
+Click a row to see the month day by day against last month, and its top customers with their share of the total. Shares and changes are shown for metrics that add up (counts and sums), not for a maximum or a latest value.
+
+Today is still counting: the chart shows complete days.
+
+## Movers
+
+**Movers** lists the customers whose usage changed most against the same point last month, as **Rising** and **Falling**, across metrics that add up. Use it to spot an expansion to talk about, or a customer quietly leaving.
+
+## Who can see it
+
+The page needs the permission to read events. The charges need the permission to read subscriptions.
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Billable metrics" icon="chart-bar" href="/metering/billable-metrics">
+    Define and preview each metric.
+  </Card>
+  <Card title="Signals" icon="signal" href="/analytics/signals">
+    Get flagged when customers near a limit or fall away.
+  </Card>
+</CardGroup>

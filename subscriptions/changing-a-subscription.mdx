@@ -1,0 +1,169 @@
+---
+title: "Change a subscription"
+description: "Move a customer to another plan, amend their charges and add-ons, change their seats, add something for a period or give them an offer, with prorated invoices and credit notes."
+---
+
+Customers grow, shrink and negotiate. Meteroid changes a running subscription now or at the end of its period, and settles the money for you: an adjustment invoice for what is added, a credit note for the unused time of what is removed.
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+import { Availability } from "/snippets/availability.jsx";
+
+| To | Use |
+| --- | --- |
+| Move to another plan, option or version | [Change plan](#change-the-plan) |
+| Reprice, add or remove a charge or an add-on, change a level | [Amend subscription](#amend-a-subscription) |
+| Add or remove seats | [Seats](#change-seats) |
+| Give a discount, an add-on or feature access between two dates | [Add for a period](#add-something-for-a-period) |
+| Give a catalog offer or redeem a coupon | [Give an offer](#give-an-offer) |
+| Move many subscriptions to new prices | [Rollouts](/subscriptions/rollouts) |
+
+Customers can also change their own plan, seats and add-ons in the [customer portal](/portal/policies), within the rules you set.
+
+## How proration works
+
+A change **at the end of the billing period** bills nothing extra: the next period is invoiced at the new prices.
+
+A change **immediately** is prorated by days, the day of the change counting as unused:
+
+* What the old pricing billed in advance for the rest of the period is credited on a **credit note**, against the invoice that billed it. If that invoice was paid, the credit goes to the customer's balance and pays their invoices from then on. If it is still unpaid, the credit note reduces what they owe.
+* What the new pricing costs for the rest of the period is billed on an **adjustment invoice**, issued at once and charged to the saved payment method when the subscription collects payment automatically.
+* Usage is not prorated: it is billed in arrears, as always.
+
+## Change the plan
+
+<Steps>
+  <Step title="Choose the new plan">
+    On the subscription, choose **Actions > Change plan**. Pick the plan and its **Option**. The current plan is marked **Current**; choose it to move to its latest version.
+  </Step>
+  <Step title="Review the mapping">
+    **Review component mapping** shows how each charge of the current plan maps to the new one, matched by product. Set seats, levels and prices on the new plan where needed.
+  </Step>
+  <Step title="Choose when, and confirm">
+    Under **When to apply**, choose **Immediately** or **At end of billing period**. The **Proration summary** shows the credit, the charges and the net adjustment. Click **Apply plan change now** or **Schedule plan change**.
+  </Step>
+</Steps>
+
+<Screenshot
+  id="subscriptions/changing-a-subscription/plan-change-confirm"
+  caption="Confirming a plan change"
+  shows="Acme · Growth > Change plan, Review and apply step: Immediately selected, the Proration summary with Credits (unused old plan), Charges (new plan remainder) and Net adjustment"
+/>
+
+**Example.** Acme pays $300.00 a month for Growth, billed on the 1st. On June 16 you move them to Scale, $600.00 a month, **Immediately**. June has 30 days; 15 are left, June 16 included.
+
+| Proration summary | Calculation | Amount |
+| --- | --- | --- |
+| **Credits (unused old plan)** | $300.00 × 15 / 30 | −$150.00 |
+| **Charges (new plan remainder)** | $600.00 × 15 / 30 | $300.00 |
+| **Net adjustment** | | $150.00 |
+
+Acme receives a credit note of $150.00 against its June invoice, and an adjustment invoice of $300.00. Its July 1 invoice bills Scale at $600.00.
+
+Rules:
+
+* A subscription never changes currency: the new plan must have prices in the subscription's currency.
+* With a [minimum commitment](/contracts/minimum-commitments) on the subscription or the new plan, the change takes effect at the end of the period: a minimum applies to a whole period.
+* On an annual subscription, an immediate change asks you to confirm (**I understand, proceed anyway**): the prorated amounts can be large.
+* A change cancels the subscription's other scheduled changes; the confirmation lists them.
+* Through the API, a downgrade (any fixed fee, credit pack or billing period lower or dropped) takes effect at the end of the period.
+
+To change the plan on a later renewal rather than now, add a phase with **Edit schedule…**. See [Phases](/pricing/phases).
+
+## Amend a subscription
+
+An amendment changes the subscription's own pricing while keeping its plan: a price, a charge or an add-on added or removed, a level raised or lowered.
+
+<Steps>
+  <Step title="Edit">
+    Choose **Actions > Amend subscription**. Under **Components** and **Add-ons**, override prices, add or remove components and add-ons, or click **Change level**.
+  </Step>
+  <Step title="Review and apply">
+    Under **When to apply**, choose **Immediately** or **At end of billing period**. The **Proration summary** shows the **Credit (removed / replaced items)**, the **Charge (added / replaced items)**, the **Net adjustment**, and the **Adjustment invoice (charged now)** and **Credit note (issued now)** it issues. Click **Apply Amendment Now** or **Schedule Amendment**.
+  </Step>
+</Steps>
+
+A lower level takes effect at the end of the billing period. A price set by an amendment applies from the change on; later phases keep their own prices.
+
+**Example.** On June 16, you add the Support add-on ($100.00 a month) to Acme's Growth subscription, **Immediately**. The adjustment invoice bills $100.00 × 15 / 30 = $50.00 for June 16–30. From July, the add-on is on every invoice.
+
+## Change seats
+
+On a seat charge, click **Upgrade or downgrade** (the arrows beside the count), set the new count and confirm. The dialog shows the prorated charge and the days left in the period.
+
+For an increase that bills something, choose under **Billing and activation**:
+
+| Option | The new seats are |
+| --- | --- |
+| **Optimistic** | Active at once. An adjustment invoice bills the prorated amount. |
+| **After payment** | Active once the adjustment invoice is paid. Until then, the customer keeps the seats they had. |
+
+A decrease takes effect at the end of the period, unless the seat charge gives unused time back. The count stays within the charge's minimum and maximum.
+
+**Example.** Acme has 10 seats at $20.00 a seat a month. On June 16, you add 5: the adjustment invoice bills 5 × $20.00 × 15 / 30 = $50.00, and the next invoice bills 15 seats, $300.00.
+
+**View slot transactions** (the clock beside the count) lists past and scheduled seat changes.
+
+## Add something for a period
+
+<Availability />
+
+**Actions > Add for a period…** adds, between two dates:
+
+| Kind | What it gives |
+| --- | --- |
+| **Discount** | A percentage off one charge, such as a launch discount. |
+| **Add-on** | An add-on for a window of time, free or paid, ending or converting to paid. |
+| **Feature access** | Temporary access to a feature, until a date. |
+
+Each shows on the subscription's timeline. When dates must fall on a renewal, the editor says so and names the next one. To change prices over several periods (a ramp, a pilot), use **Edit schedule…**; see [Phases](/pricing/phases).
+
+## Give an offer
+
+<Availability />
+
+**Actions > Give…** gives the running subscription:
+
+* an **Offer** from your catalog (one without a trial): its discount, credit, add-on or feature access, or
+* a **Coupon**, by its code.
+
+See [Offers and trials](/pricing/offers-and-trials) and [Coupons](/pricing/coupons).
+
+## API
+
+Every change has a preview that writes nothing: add `/preview` to its path. Changes take an `Idempotency-Key` header and a `when`: `{"type": "immediate"}` or `{"type": "period_end"}`.
+
+| Change | Endpoint |
+| --- | --- |
+| Change plan | `POST /api/v2/subscriptions/{id}/plan-change` |
+| Amend | `POST /api/v2/subscriptions/{id}/amendments` |
+| Seats | `POST /api/v2/subscriptions/{id}/quantities/{quantity}` |
+| Level | `POST /api/v2/subscriptions/{id}/levels/{product}` |
+| Give an offer | `POST /api/v2/subscriptions/{id}/offers` |
+| Redeem a coupon | `POST /api/v2/subscriptions/{id}/coupons` |
+
+```bash
+curl https://api.meteroid.com/api/v2/subscriptions/acme-growth/plan-change \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Idempotency-Key: acme-to-scale" \
+  -H "Content-Type: application/json" \
+  -d '{ "plan": "scale", "option": "monthly", "when": { "type": "immediate" } }'
+```
+
+A seat change takes `set` (the new count) or `delta` (`"+3"`), and `activation`: `immediate` (the default) or `on_payment`.
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Cancel a subscription" icon="ban" href="/subscriptions/cancelling-a-subscription">
+    End a subscription, with its credit note.
+  </Card>
+  <Card title="Phases" icon="layer-group" href="/pricing/phases">
+    Prices that change over time on one subscription.
+  </Card>
+  <Card title="Rollouts" icon="route" href="/subscriptions/rollouts">
+    Move many subscriptions to new prices at once.
+  </Card>
+  <Card title="Credit notes" icon="receipt" href="/credit-notes/create-and-manage-credit-notes">
+    How credit notes reduce what is owed or add credit.
+  </Card>
+</CardGroup>

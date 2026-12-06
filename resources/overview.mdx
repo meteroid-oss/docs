@@ -1,0 +1,166 @@
+---
+title: "Resources"
+sidebarTitle: "Overview"
+description: "Model the workspaces, sites or projects your customers have several of, so each one can have its own subscription, limits and usage."
+---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+Many B2B products sell to a company that runs several **workspaces**, **sites**, **projects** or **environments**. Each one may be on its own plan, have its own limits and use its own share of the product, while the company stays one customer with one billing relationship. A **resource type** tells Meteroid what those things are, so it can bill, limit and report each one.
+
+## Do you need resource types?
+
+| Your situation | Resource types? |
+| --- | --- |
+| You bill and limit each customer as a whole | No. Skip this section |
+| One customer can hold several subscriptions of the same plan, one per workspace | Yes |
+| A limit applies to each workspace ("10 seats per workspace") | Yes |
+| You want usage on the invoice split by project, but priced as a whole | No: use a [usage breakdown](/metering/billable-metrics#grouping-and-breakdown) |
+
+A tenant without resource types sees almost none of this: the selects that could use one offer **New resource type…** at the bottom, and that is all.
+
+## The model
+
+A resource type sits one level below the customer. A customer has any number of resources of each type.
+
+```
+Acme (customer)
+├── Workspace "Design"     workspace_id = ws_design     environment = production
+├── Workspace "Marketing"  workspace_id = ws_marketing  environment = production
+└── Workspace "Sandbox"    workspace_id = ws_sandbox    environment = sandbox
+```
+
+A resource type has:
+
+| Part | What it is | Example |
+| --- | --- | --- |
+| **Name** and **Plural name** | What the app calls one and several. After setup, the app uses them everywhere: a **Workspaces** tab, "per workspace" | Workspace, Workspaces |
+| **Code** | The type's identifier in the API, fixed once created | `workspace` |
+| **Identified by** | The keys your events and checks name a resource with. The first is **canonical**, the others are **aliases** | `workspace_id`, then `ws` |
+| **Attributes** | Properties with a closed list of allowed values, which entitlements can depend on | `environment`: production, sandbox |
+
+A key belongs to one type only, across the whole tenant: two types cannot both be identified by `workspace_id`. A resource's key value is text up to 255 bytes, such as `ws_design`.
+
+Several types can coexist, such as Workspaces and Environments, each directly below the customer.
+
+## Stored and ad-hoc resources
+
+A resource can be stored in Meteroid, or named on the fly in an entitlement check.
+
+|  | Stored resource | Ad-hoc resource |
+| --- | --- | --- |
+| How it exists | Created in the app or with the API, for one customer | Named in a check only: `{"type": "workspace", "key": "ws_new"}`. Nothing is saved |
+| Can have its own subscription | Yes | No |
+| Can have an override of its own | Yes | No |
+| Attributes | Stored; they win over attributes a check asserts | Passed in the check |
+| Listed on the customer page | Yes | No |
+| Typical use | Workspaces you sell plans to | A limit per user or per API key: "100 requests a minute per API key", without storing every key |
+
+Meteroid never creates a resource by itself: an event or a check naming an unknown workspace creates nothing.
+
+### Rules for stored resources
+
+* **A resource stays with its customer.** To move a workspace to another customer, create it there and archive it here.
+* **Archive rather than delete.** A resource named by a subscription (other than an aborted one), a quote, a checkout session or an override cannot be deleted. Archive it: it keeps working for what already names it.
+* **Up to 10,000** stored resources per customer and type.
+* **An archived type** keeps working in checks and for its existing resources, but takes no new resource or entitlement.
+
+## Set up a resource type
+
+<Steps>
+  <Step title="Open the settings">
+    Go to **Settings > Data model > Resource types** and click **New resource type**.
+  </Step>
+  <Step title="Name it">
+    Fill **Name** and **Plural name**. The **Code** is suggested from the name; it cannot change later.
+  </Step>
+  <Step title="Add its keys">
+    In **Identified by**, type the property your app already uses for a workspace, such as `workspace_id`. Add aliases if some events or services call it differently.
+  </Step>
+  <Step title="Add attributes (optional)">
+    Click **Add attribute**, name it (`environment`) and list its allowed values.
+  </Step>
+  <Step title="Save">
+    Click **Create resource type**.
+  </Step>
+</Steps>
+
+You can also create a type without leaving a form: the **Billed to** select of a metric, **Applies per** of a feature and **Sold for** of a plan all end with **New resource type…**.
+
+### Changing a type later
+
+* **Keys.** Renaming the canonical key keeps the old one as an alias, so events and checks that use it keep working. Keys cannot change while a subscription for one of the type's resources prices a metric.
+* **Attribute values.** You can add values at any time. Removing a value that a resource or an entitlement condition uses is refused, and the usages are listed.
+* **Archive.** From the type's menu, **Archive**, then **Restore** to bring it back.
+
+The **Resources** count opens the type's detail: its resources across all customers, and **Used by**: the metrics attributed to it, the features applying per it and the plans sold for it.
+
+## On the customer page
+
+Each resource type adds a tab to the customer page, named with its plural: **Workspaces**.
+
+| Column or action | What it does |
+| --- | --- |
+| *Workspace* | Each workspace, by name or key |
+| **Subscription** | The workspace's own subscription, if any |
+| Usage columns | Up to three limits of your choice, used against allowed |
+| **Add workspace** | Store a new workspace: its key, an optional **Name** and its attributes |
+| **Evaluate…** | Check what an ad-hoc workspace would get |
+| Row menu | **Overrides…**, **Why this value…**, **New subscription** (for a workspace without one), **Edit**, **Archive** |
+
+Click a workspace to open its drawer: its key and attributes, its subscription, every feature it is entitled to, and its overrides.
+
+<Screenshot
+  id="resources/overview/customer-workspaces-tab"
+  caption="A customer's workspaces"
+  shows="Customer Acme > Workspaces tab: rows Design, Marketing and Sandbox, the Subscription column showing Growth for Design and Marketing and — for Sandbox, a Seats usage column (7 / 10, 4 / 10, 1 / 3), the Evaluate… and Add workspace buttons"
+/>
+
+## API
+
+Create the type once:
+
+```bash
+curl -X POST https://api.meteroid.com/api/v2/resource-types \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "code": "workspace",
+    "name": "Workspace",
+    "plural_name": "Workspaces",
+    "keys": ["workspace_id", "ws"],
+    "attributes": { "environment": ["production", "sandbox"] }
+  }'
+```
+
+Then store each workspace when your app creates it. `PUT` creates it (`201`) or updates its name and attributes (`200`), so it is safe to call on every change:
+
+```bash
+curl -X PUT https://api.meteroid.com/api/v2/customers/acme/resources/workspace/ws_design \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "Design", "attributes": { "environment": "production" } }'
+```
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /api/v2/resource-types`, `PATCH`, `…/archive`, `…/unarchive` | List, change, archive resource types |
+| `GET /api/v2/customers/{customer}/resources` | List a customer's resources, by `type`, paged |
+| `GET`, `PUT`, `DELETE /api/v2/customers/{customer}/resources/{type}/{key}` | Read, store, delete one resource |
+| `POST …/resources/{type}/{key}/archive`, `…/unarchive` | Archive or restore it |
+
+Wherever the API takes a resource (subscriptions, checks, overrides, usage reports), name it as `{"id": "res_…"}` or `{"type": "workspace", "key": "ws_design"}`.
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Usage attribution" icon="sitemap" href="/resources/usage-attribution">
+    Give each workspace its own subscription and bill its usage.
+  </Card>
+  <Card title="Entitlements" icon="key" href="/entitlements/overview">
+    Set limits per workspace.
+  </Card>
+  <Card title="Bill several workspaces" icon="building" href="/guides/bill-several-workspaces">
+    The end-to-end setup for one customer with several workspaces.
+  </Card>
+</CardGroup>

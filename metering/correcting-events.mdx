@@ -1,0 +1,104 @@
+---
+title: "Correcting events"
+description: "Amend or void usage events already received, so usage and draft invoices reflect what really happened."
+---
+
+import { Availability } from "/snippets/availability.jsx";
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+Sometimes your app sends a wrong event: a bug multiplies a value, a test customer's usage lands in production, a job reports twice under two ids. Correcting an event fixes usage, metrics and draft invoices without touching what was already invoiced.
+
+<Availability />
+
+## Why not resend the event?
+
+Meteroid keeps the **first** event it receives for an `event_id` and customer, and ignores later copies for 35 days. Sending a corrected event with the same `event_id` therefore changes nothing. You have two options:
+
+| Action | What it does | Where |
+| --- | --- | --- |
+| **Void** | Cancels the event: it stops counting everywhere | In the app or the API |
+| **Amend** | Replaces the event's timestamp and properties | The API |
+
+To change an event's code or customer, void it and send a new event under a new `event_id`.
+
+**Example.** Acme's storage exporter reported `disk = 4200000000000` instead of `4200` for November 4, under `event_id` `acme-2026-11-04-storage`. Amend that event with `"disk": 4200`. Acme's November draft invoice drops back to the right storage amount within seconds.
+
+## Void events in the app
+
+<Steps>
+  <Step title="Find the events">
+    Go to **Developers > Events** and filter by customer, event code or date.
+  </Step>
+  <Step title="Select them">
+    Tick the events and click **Void**, or open one event and click **Void event**.
+  </Step>
+  <Step title="Review and confirm">
+    The dialog counts the events, customers, event codes and time range, and shows **Left this month**. Click **Void event** (or **Void N events**).
+  </Step>
+  <Step title="Read the result">
+    Each event is listed as voided or refused, with the reason. Voided events leave the list within a few seconds.
+  </Step>
+</Steps>
+
+<Screenshot
+  id="metering/correcting-events/void-dialog"
+  caption="Voiding events"
+  shows="Developers > Events, three Acme api_call events selected, the Void 3 events dialog with Events 3, Customers 1, Event code api_call, Timestamps, Left this month 97 / 100"
+/>
+
+Voiding needs the permission to manage Developers settings.
+
+## Amend or void with the API
+
+Amend replaces the timestamp and all properties:
+
+```bash
+curl -X POST https://api.meteroid.com/api/v2/events/acme-2026-11-04-storage/amend \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customer": "acme",
+    "timestamp": "2026-11-04T22:00:00Z",
+    "properties": { "disk": 4200, "contract": "000044" }
+  }'
+```
+
+Void needs only the customer:
+
+```bash
+curl -X POST https://api.meteroid.com/api/v2/events/acme-2026-11-04-storage/void \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "customer": "acme" }'
+```
+
+Both answer `202` with the `ingested_at` of the queued change. `customer` is the Meteroid id or the alias, as when sending the event. An amend's new `timestamp` follows the same window as ingestion: the last 24 hours, or up to 13 months back with `"allow_backfilling": true`.
+
+| Status | Meaning |
+| --- | --- |
+| `404` | No event with this id for this customer yet. A just-sent event can take a moment to be found |
+| `409` | The event, or its new timestamp, is in an invoiced period |
+| `429` | This month's corrections are used up, or too many changes at once |
+
+## Rules
+
+* **35 days.** Only events received in the last 35 days can be corrected.
+* **Invoiced periods are closed.** An event dated in a period whose invoice is finalized cannot change, and an amend cannot move an event into such a period. When you void several events at once, the others are still voided.
+* **Draft invoices follow.** Metrics, alerts and draft invoices stop counting a voided event, and count an amended one with its new values. Finalized invoices never change: to refund an invoiced error, issue a [credit note](/credit-notes/create-and-manage-credit-notes).
+* **One change at a time.** Changes apply within a few seconds. Wait until one is visible before changing the same event again; if two arrive together, the latest wins.
+* **Voids are final.** A voided `event_id` stays reserved for 35 days after the event was received: sending it again is ignored. Send a replacement under a new id.
+
+## Monthly limit
+
+Each tenant can make a number of corrections each calendar month (UTC): 100 on Meteroid Cloud. Voids from the app and amends and voids from the API all count. The void dialog shows how many are left; once none are, **Void** shows **Limit reached** and the API answers `429` until the 1st of next month.
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Sending events" icon="paper-plane" href="/metering/sending-events">
+    Event ids, timestamps and deduplication.
+  </Card>
+  <Card title="Metering overview" icon="gauge" href="/metering/overview">
+    How events become invoice lines.
+  </Card>
+</CardGroup>

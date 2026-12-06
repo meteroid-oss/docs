@@ -1,0 +1,88 @@
+---
+title: "Sell prepaid usage credit"
+description: "Customers prepay for API usage, top up automatically when they run low, and stop at zero."
+---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+import { Availability } from "/snippets/availability.jsx";
+
+**The case.** You sell an API at $0.002 per request. Customers pay up front: they buy $100 of credit to start, their usage draws it down, and a card on file tops them back up to $100 when they fall below $20. A customer whose credit runs out is refused until they add more, so nobody runs up a bill they didn't plan for.
+
+## The result
+
+Acme buys $100 of credit, with automatic top-up to $100 below $20. In June it sends 60,000 requests:
+
+| When | Requests so far | Usage | Balance | What happens |
+| --- | --- | --- | --- | --- |
+| June 1 | 0 | $0.00 | $100.00 | Credit bought |
+| June 12 | 41,000 | $82.00 | $18.00 | Below $20: $82.00 is charged, the balance is back to $100.00 |
+| June 30 | 60,000 | $120.00 | $62.00 | The month's invoice is finalized |
+
+The June invoice (shown without tax):
+
+| Line | Amount |
+| --- | --- |
+| API requests: 60,000 × $0.002 | $120.00 |
+| Credits applied | −$120.00 |
+| **Amount due** | **$0.00** |
+
+Acme paid $182.00 in two top-ups, each with its own one-off invoice, and keeps $62.00 for July. Tax, if any, is charged on the usage invoice, and the credit pays the taxed total.
+
+If the card had failed on June 12, access checks would refuse Acme's requests once the balance reached zero, and resume as soon as credit is added.
+
+## Steps
+
+<Steps>
+  <Step title="Price the usage">
+    Create a [billable metric](/metering/billable-metrics) counting requests. Then go to **Catalog > Plans**, click **New plan**, name it "API", choose **Paid**, and create it. **Add a product**, choose **Usage**, pick the metric, **Per unit**, and a **Price per unit** of $0.002. See [Plans](/pricing/plans).
+  </Step>
+  <Step title="Stop at zero">
+    In the draft, click **Edit details** and set **When credit runs out** to **Deny access**. A plan without credit of its own defaults to **Allow overage**, which would invoice usage past zero instead. Publish the plan. See [When credit runs out](/credits/spend-limits#when-credit-runs-out).
+  </Step>
+  <Step title="Subscribe the customer">
+    Create the subscription on the "API" plan, from the app or with `POST /api/v2/subscriptions`.
+  </Step>
+  <Step title="Sell the first credit">
+    On the customer's **Credit** tab, click **+ Add credit**, choose **Sell credit** and **Charge now**. From your product, call `POST /api/v2/customers/{id}/top-ups` with `"amount": 10000`: without a saved card, the answer carries a `checkout_url` where the customer pays. See [Top-ups](/credits/top-ups).
+  </Step>
+  <Step title="Set up the automatic top-up">
+    Open the wallet settings, turn on **Automatic top-up**: **Top up when the balance falls below** $20, **Top up to a target balance** of $100, and tick **The customer agreed to automatic charges on these terms**. Or let customers set it themselves in the portal (next step).
+  </Step>
+  <Step title="Open the portal">
+    In **Settings > Customer portal**, section **Account**, set **Top up credit** and **Automatic top-up** to **Allowed**. Customers then buy credit and authorize their automatic top-up in the portal's **Credit** tab. See [Credit in the customer portal](/credits/customer-portal).
+  </Step>
+  <Step title="Gate requests in your product">
+    Before serving a request, call `GET /api/v2/customers/{id}/wallets/check`, and refuse the request when `allowed` is `false`. Listen to `wallet.depleted` and `wallet.recovered` to warn the customer in your product.
+  </Step>
+</Steps>
+
+<Screenshot
+  id="guides/prepaid-usage-credit/wallet"
+  caption="The customer's wallet"
+  shows="Customers > Acme > Credit: the USD wallet with a $62.00 balance, June usage of $120.00, the Automatic top-up band reading 'Top up to $100.00 when below $20.00' with an Active badge"
+/>
+
+<Availability product="Billing Plus" />
+
+Automatic top-up needs Billing Plus. The rest of this guide works in the Enterprise edition, with or without a license.
+
+## Variations
+
+| Variation | How |
+| --- | --- |
+| Sell credits rather than dollars | Define a [credit unit](/credits/credit-units) ("API credits"), price the usage charge in it, and sell the unit at a price per credit |
+| Include a monthly allowance | Add **Included credits** to the plan, e.g. $20 of credit every period. See [Credit in plans](/credits/credit-packs) |
+| Let usage run a little past zero | Choose **Allow overage up to a cap, then deny access**, e.g. a $50 cap per period |
+| Warn before the balance runs out | Add low-balance alerts in the wallet settings (e.g. `50, 20`), emailed to the customer |
+| Cap the monthly spend | Add a [spend limit](/credits/spend-limits#spend-limits) on usage charges |
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Prepaid credit" icon="coins" href="/credits/overview">
+    How credit works.
+  </Card>
+  <Card title="Top-ups" icon="arrow-up" href="/credits/top-ups">
+    One-off and automatic top-ups.
+  </Card>
+</CardGroup>

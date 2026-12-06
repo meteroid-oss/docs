@@ -1,171 +1,55 @@
 ---
-title: Glossary
+title: "Glossary"
+description: "The terms used in Meteroid and its documentation, with a link to the page that explains each."
 ---
 
-
-Billing can get **quite complex**. Learn more about Meteroid's key concepts and what they mean in the context of our platform.
-
-<Info>Something is still unclear? Don't hesitate to reach out to us at 👉 [**hey@meteroid.com**](#) for additional support.</Info>
-
-## Add-ons 
-
-An Add-on is an optional product or service that can be purchased in addition to a Subscription. Add-ons allow you to extend an End User's subscription with additional features, capacity, or services without requiring them to change Plans.
-
-Depending on its configuration, an Add-on can be purchased directly by the End User through the Customer Portal or assigned manually by an Account Manager to a subscription.
-
-## Account Manager
-
-In Meteroid, an Account Manager is the internal user (typically from your team) actively using Meteroid to manage and oversee the commercial relationship with a Customer.
-
-## Billing Cycle
-
-The Billing Cycle defines when Invoices are issued for a given Subscription. It can either be the 1<sup>st</sup> of the month or be based on the anniversary of the Subscription's start date.
-
-## Billing Entity
-
-A Billing Entity refers to the legal and financial entity responsible for issuing invoices, collecting payments, and managing tax obligations. It defines the company name, registered address, and the currency in which invoices are issued. In Meteroid, each invoice is linked to a specific Billing Entity.
-
-<Info>For more details, refer to **Settings > Merchant**.</Info>
-
-## Billing Period
-
-The **Billing Period** defines the timeframe for which price components are calculated. While Invoices in Meteroid are often issued on a monthly basis, different price components (e.g., subscription fees, usage-based charges) can have varying billing periods, such as monthly or annually and can be billed in advance or in arrear.
-
-* **Recurring charges** (e.g., subscriptions, slot-based pricing) are billed at the **begining** (in advance) of the billing period, which can be monthly, quarterly or annually.
-* **Non-recurring charges** (e.g., usage-based billing, overage charges) are billed at the **end** (in arrear) of the billing period, which is always monthly.
-
-## Check-out page
-
-The **Checkout Page** is where Customers review complete their purchase. In Meteroid, the checkout experience is fully connected to your product setup: any changes made in Meteroid—such as updating a plan’s pricing—will automatically reflect on your website. Likewise, events happening on your site, like a new customer or subscription, are instantly synced back to Meteroid.
-
-You can also generate a Checkout Page for a specific customer and share it as a link, making it easy to guide them through the purchase process.
-
-## Coupon
-
-A coupon is a way to give a discount to your customers. It can be either a fixed amount (a €10 coupon), or a percentage (10% off). It can also be limited in time or used a limited number of time.
-
-## Customer (or End User)
-
-In Meteroid, Customers are the End User of the services you are selling. You can assign them Subscriptions or bill them for one-time payments.
-
-## Customer Portal
-
-The Customer Portal is a self-service space where End Users can independently manage their relationship with your product. Through the Portal, End Users can:
-
-* View, download, and pay their invoices
-* Monitor the status of their subscriptions
-* Update their billing information
-* Add and manage payment methods
-
-## Credit Note
-
-A Credit Note is a commercial document issued by a seller to a buyer. It serves as a formal notification that the customer has been credited a specific amount against a sale that has already been invoiced and, critically, paid or partially paid. It effectively reduces the customer's accounts receivable balance with the seller.
-
-## Credit (prepaid)
-
-Value a Customer holds with you, applied automatically to their invoices and usage. Customers buy it, receive it with a Plan, or get it from you. Credit is held in **wallets**, in a currency or in a credit unit you define. See [Prepaid credit](/credits/overview).
-
-## Entitlements
-
-An Entitlement defines what a Customer is allowed to access, use, or consume as part of a Subscription. Entitlements in Meteroid can be managed in the Features section.
-
-Examples of entitlements include:
-
-* API access
-* Storage limits
-* Access to premium features
-* Usage quotas
-
-## Grace Period
-
-The Grace Period is the time frame before an invoice is considered finalized and officially due by the Customer. In Meteroid, the Grace Period can be configured per Invoicing Entity under Settings > Invoices > Grace Period
-
-## Invoice
-
-Meteroid allow you to bill your customers easily for many different products and pricing models. The Invoice is the document sent to your customers that details the products or services delivered, the total amount due, and the payment method and deadline.
-
-## Invoicing Entity
-An Invoicing Entity represents the legal and financial entity responsible for issuing Invoices to Customers. Each entity has its own billing details (legal name, address, VAT number...). Companies operating in multiple regions or countries can create in the Settings > Invoice section multiple Invoicing Entities to comply with local regulations and currencies.
-
-## Meteroid
-
-**Meteroid** is a billing platform designed for B2B SaaS companies. It helps manage pricing, Subscriptions, Invoicing, and Usage-Based Billing. Unlike a Payment Service Provider (PSP) such as Stripe or PayPal, Meteroid doesn’t process payments directly—instead, it connects with your PSP to track payments and update invoice statuses automatically. With Meteroid, your teams can automate recurring billing, configure complex pricing models, and provide customers with a seamless billing experience—all without relying on engineering.
-
-## Metric
-
-A Metric in Meteroid represents consumption data or a metered feature (e.g., number of API calls, GB used). It is built by filtering and aggregating raw events sent to Meteroid.
-
-Metrics are the foundation for implementing Usage-Based Billing (UBB) or Hybrid pricing models, enabling you to charge Customers based on actual usage.
-
-## MRR
-
-The Monthly Recurring Revenue (MRR) is a measure of your monthly recurring subscription revenue. It includes subscription rates, slot-based prices, capacity commitments (the monthly tier price being included but not overage charges) and additional recurring charges. On the contrary, it excludes usage-based billing and one-time charges.
-
-## Net Terms
-
-**Net Terms** refer to the number of days a customer has to pay an invoice after it is issued. It defines the payment due date, impacting cash flow and financial planning. In Meteroid, Net Terms can be defined at different levels:
-
-* **Invoicing Entity** (Settings > Invoices) – Applies as a general rule for all invoices.
-* **Plan** (Product Catalog > Plan) – Allows specific payment terms per Plan.
-
-📌 **Priority Rule:** If Net Terms are defined in a Plan, they take precedence over the Invoicing Entity's default Net Terms. Otherwise, the default terms from the Invoicing Entity apply.
-
-## Plan
-
-Plans represent the functionality of a product that customers are billed for during a pre-defined time period (*e.g* monthly or annually).
-
-Meteroid allows your teams to manage plans, their content, price and trial configuration without requiring additional engineering changes.
-
-## Pricing model
-
-A pricing model refers to the strategy used to determine how a product or service will be priced. It can include various approaches such as:
-
-* subscription-based pricing models: Customers pay a fixed recurring fee (e.g., monthly or annually) to access a product or service.
-* usage-based pricing models: Also known as pay-as-you-go, this model charges Customers based on how much they use a product or service (e.g., number of API calls, GB of storage, minutes used).
-* hybrid (mix of both) pricing models combine subscription fees with usage-based components. For example, a Customer might pay a base monthly rate for core features and an additional fee based on usage.
-
-Read our [Blog Articles](https://www.meteroid.com/blog) for insights into Pricing Models. Moreover, we explain in more details the different pricing models supported by Meteroid in the *Modelling your Pricing* section.
-
-## Product
-
-Products in Meteroid represent a product or service that you offer to your Customers.
-
-## Product Line
-
-**Product Line** in Meteroid represents a category or grouping of related Plans. Each Plan is created within a specific Product Line, allowing you to organize offerings more effectively—for example, grouping by service types like “Operations” or “Support,” with Plans such as Starter, Pro, or Advanced under each.
-
-End users can subscribe independently to multiple Plans across different Product Lines, enabling flexible bundling and modular access to your products or services.
-
-Product Lines can be defined in Settings. Once defined, Metrics and Plans can be assigned to a given Product Line. If no Product Line is specified, Meteroid automatically assigns the "Default" Product Line.
-
-## Purchase Order Number
-
-A **Purchase Order (PO) number** is a unique reference communicated by the Customer to their Account Manager. It allows the Customer's finance department to internally link the Invoice they receive back to the original contract or quote signed, facilitating efficient approval and payment processing. For many large companies, a valid PO number is mandatory to process and approve supplier invoices.
-
-## Quote
-A Quote, is a document issued from a business to a potential Customer outlining how much the requested products or services will cost. Quotes are issued early in the sales process, and help the Customer determine if they would like to continue with the purchase.
-
-
-## Subscription
-
-In Meteroid, a subscription connects a customer to a specific plan, specifying what products or services Customers can access and how they are charged. Customers can have multiple subscriptions and manage them flexibly—pause, cancel, or adjust as needed.
-
-## Subscription (Sales-led)
-
-These apply to customers with ad-hoc, bespoke contracts. Sales-led subscriptions in Meteroid are used when the **price and content of Plans are negotiated individually** with each customer, leading to variations in pricing and structure. This approach is common in enterprise or high-touch sales opportunities.
-
-## Subscription (Self-served)
-
-These are for standard-priced, self-service paying customers. Self-served subscriptions in Meteroid are designed to enable customers to subscribe to your Plan independently, without sales interaction. This model relies on **standardized pricing and offerings**, making it easy to scale.
-
-## Tenant
-
-A Tenant in Meteroid represents a separate environment used to manage and test your billing configuration. You can create multiple Tenants—for example, for Production, Development, or Sandbox purposes—each with its own settings and data.
-
-## Trial Period
-
-The **Trial Period** allows customers to use a Plan for free for a defined period before billing starts. It helps customers evaluate the service before committing to a paid subscription. Trial duration and conditions can be configured per Plan in Meteroid.
-
-📌 For more details, refer to the **Product Catalog > Pricing** section.
-
-          
+The words Meteroid uses in the app and in these docs, in alphabetical order.
+
+| Term | Meaning |
+| --- | --- |
+| **Account hierarchy** | Parent and child customers, for groups that buy through several companies. [Account hierarchy](/customers/account-hierarchy) |
+| **Activation** | How new customers progress from sign-up to their first revenue, in Intelligence. [Activation](/analytics/activation) |
+| **Add-on** | An optional product added to a subscription without changing its plan, such as extra storage. [Add-ons](/pricing/add-ons) |
+| **Billable metric** | A count or sum of usage events, such as "API calls" or "GB stored", that usage charges price. [Billable metrics](/metering/billable-metrics) |
+| **Billing period** | The span a charge covers. Fixed fees and seats are usually billed in advance, usage in arrears. [Charges](/pricing/charges) |
+| **Charge** | One priced line of a plan: a fixed fee, seats, usage, usage levels, included usage or credits. [Charges](/pricing/charges) |
+| **Checkout** | The page where a customer reviews a plan, enters a payment method and subscribes. [Check-out](/subscriptions/check-out) |
+| **Contract term** | The committed length of a subscription, with its renewal, notice period and uplift. [Contract terms](/contracts/contract-terms) |
+| **Coupon** | A code that gives a discount, credit or an offer to the customer who redeems it. [Coupons](/pricing/coupons) |
+| **Credit note** | A document that corrects or refunds a finalized invoice. [Credit notes](/credit-notes/create-and-manage-credit-notes) |
+| **Credit pack** | Credit sold or included with a plan, add-on or subscription, once or every period. [Credit packs](/credits/credit-packs) |
+| **Credit unit** | A unit of credit you define, such as "API credits", to price and grant usage in. [Credit units](/credits/credit-units) |
+| **Customer** | The company or person you bill, with their billing details, currency and payment methods. [Managing customers](/customers/managing-customers) |
+| **Customer portal** | The pages where customers see invoices, pay, manage payment methods and, if you allow it, change their subscription. [Customer portal](/portal/overview) |
+| **Entitlement** | What a customer may use: a feature turned on, or a limit. [Entitlements](/entitlements/overview) |
+| **Event** | One record of usage sent by your product, with a code, a customer, a time and properties. [Sending events](/metering/sending-events) |
+| **Event correction** | An amendment or void of an event already ingested. [Correcting events](/metering/correcting-events) |
+| **Feature** | Something your product gates: a switch, a limit or a value, granted by plans and overrides. [Features](/entitlements/features) |
+| **Grant** | One amount of credit in a wallet, with its own type, expiry and scope. Also the trial, discount, credit, feature or add-on an offer gives. [Wallets and grants](/credits/wallets-and-grants) |
+| **Invoicing entity** | The legal company that issues invoices, with its details, numbering and bank account. [Business details](/settings/business-details) |
+| **Minimum commitment** | A minimum amount billed per period: if charges fall short, the shortfall is invoiced. [Minimum commitments](/contracts/minimum-commitments) |
+| **MRR** | Monthly recurring revenue: recurring fees normalized to a month, excluding usage and one-off charges. [Reports](/analytics/reports) |
+| **Net terms** | Days a customer has to pay an invoice after it is finalized. [Invoice settings](/settings/invoices-settings) |
+| **Offer** | A trial and grants packaged together, given by a plan at the start, a coupon or a purchase link. [Offers and trials](/pricing/offers-and-trials) |
+| **Phase** | A dated stretch of a plan, quote or subscription with its own prices, such as a three-month introductory price. [Phases](/pricing/phases) |
+| **Plan** | A priced package of products customers subscribe to, versioned and priced per currency. [Plans](/pricing/plans) |
+| **Plan option** | A variant of a plan with its own prices, such as Monthly and Annual. [Currencies and options](/pricing/currencies-and-options) |
+| **Portal policy** | What customers may do themselves in the portal, per action: allowed, ask your team, or hidden. [Portal policies](/portal/policies) |
+| **Product** | Something you charge for, such as a platform fee, seats or API calls, priced in plans. [Pricing overview](/pricing/overview) |
+| **Product line** | A group of plans for one product you sell. Customers can subscribe to several product lines. [Tenants](/settings/tenants) |
+| **Purchase link** | A shareable link to a checkout for one plan, optionally with an offer applied at purchase. [Storefront](/pricing/storefront) |
+| **Quote** | A priced proposal the customer signs, which becomes a subscription. [Quotes](/quotes/introduction) |
+| **Rate card** | Prices of one metric by dimension, such as a price per region, reused across plans. [Rate cards](/pricing/rate-cards) |
+| **Resource** | Something a customer owns that you bill or limit separately: a site, a workspace, a project. [Resources](/resources/overview) |
+| **Resource type** | The kind of resource, with its keys and attributes, defined in **Settings > Resource types**. [Resources](/resources/overview) |
+| **Rollout** | Moving live subscriptions to a new price: a new version, another plan or an indexation. [Rollouts](/subscriptions/rollouts) |
+| **Segment** | A saved group of customers, defined by filters. [Segments](/analytics/segments) |
+| **Signal** | A customer event your team should act on, such as an expansion opportunity or a payment risk. [Signals](/analytics/signals) |
+| **Spend limit** | Thresholds on a customer's usage charges, per currency, that alert you or tell your product to stop usage. [Spend limits](/credits/spend-limits) |
+| **Storefront** | The plans you sell self-serve, in order, and their public pricing page. [Storefront](/pricing/storefront) |
+| **Subscription** | A customer, or one of their resources, on a plan from a start date. [What is a subscription](/subscriptions/what-is-a-subscription) |
+| **Target** | A goal on a revenue or metric figure, with an owner. [Targets](/finance/targets) |
+| **Tenant** | A separate billing workspace (Production, Development, Sandbox…) with its own data and keys. [Tenants](/settings/tenants) |
+| **Trial** | A period where the customer uses a plan before paying, set in an offer. [Offers and trials](/pricing/offers-and-trials) |
+| **Volume agreement** | Usage of several subscriptions counted together to reach volume tiers. [Volume agreements](/contracts/volume-agreements) |
+| **Wallet** | Where a customer's prepaid credit is held, in a currency or a credit unit. [Wallets and grants](/credits/wallets-and-grants) |

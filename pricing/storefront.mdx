@@ -1,0 +1,153 @@
+---
+title: "Storefront and purchase links"
+sidebarTitle: "Storefront"
+description: "Choose which plans are sold self-serve or through sales, design your pricing page, and sell a plan from a public purchase link."
+---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+The Storefront is where you decide what customers can buy on their own. Its ordered list of plans drives your public pricing page and the upgrades customers see in the portal. Plans sold through your team appear with a contact button instead of a price. Purchase links sell one plan from a URL, without a pricing page.
+
+## The plan ladder
+
+Go to **Catalog > Plans** and switch the view to **Storefront**. Pick the **Product line**: each line has its own ladder and pricing page.
+
+**Plans on offer** lists the plans in the order the pricing page shows them. Customers upgrade down the list. Drag a plan above **Not on offer** to put it on offer, below to take it off.
+
+| Plan state | Shows |
+| --- | --- |
+| **Active** | Live on the pricing page and in the portal |
+| **Contact sales** | On the pricing page with a contact button; not offered in the portal |
+| **Draft** | Goes live once published |
+| **Inactive** | Hidden from customers |
+
+A plan with no price in a visitor's currency is hidden for them, unless it is sold through sales. Archiving a plan takes it off the ladder.
+
+**Example.** The Analytics line sells:
+
+| Order | Plan | How it's sold | Card reads |
+| --- | --- | --- | --- |
+| 1 | Starter | Self-serve | Free |
+| 2 | Growth | Self-serve, **Most popular** | $49 / month |
+| 3 | Scale | Self-serve | $199 / month |
+| 4 | Enterprise | Contact sales, price hidden | Custom pricing, **Contact sales** |
+
+A Starter customer can upgrade to Growth or Scale from the portal. Enterprise appears on the pricing page only; its button leads to your contact link.
+
+<Screenshot
+  id="pricing/storefront/ladder"
+  caption="The Storefront"
+  shows="Catalog > Plans > Storefront, product line 'Analytics': Plans on offer Starter, Growth (Most popular), Scale, Enterprise (Contact sales), then the Not on offer band; the Pricing page preview on the right in USD, Monthly"
+/>
+
+## Edit a plan's card
+
+Open the plan's menu on the ladder and choose **Edit the card…**, or open **Pricing page** under the plan's **More for this plan**. Editing the card never makes a new plan version.
+
+| Field | Description |
+| --- | --- |
+| **How it's sold** | **Self-serve**: customers sign up and upgrade to it themselves. **Contact sales**: visitors contact your team; not offered in the portal |
+| **Contact link** | Where a contact-sales button leads |
+| **Price** | Shown on the card, or hidden: the card reads "Custom pricing" |
+| **Tagline** | One line under the name |
+| **Button** | The button's label. Empty: **Get started**, or **Contact sales** |
+| **Most popular** | Highlights the card. One plan per product line |
+| **Highlights** | Lines on the card: a feature the plan grants, or free text |
+| **On the card** | The order its charges read. The first leads the card; one-time fees and credit packs never lead. Hidden usage still reads "+ usage" |
+
+A plan with usage levels shows a level picker on its card, and can lead past the largest level to a contact-sales plan.
+
+## Pricing page switches
+
+| Switch | Choices |
+| --- | --- |
+| **Options** | The plan options a visitor can switch between (Monthly, Annual). **Automatic** or **Custom** |
+| **Currencies** | The currencies a visitor can switch between. **Automatic** or **Custom** |
+
+The option switch compares each plan's fixed fees with 12 months of its monthly price. The preview shows the **Pricing page** or the **Portal**, in any currency, with your branding: theme, roundness and accent colour, which you can save to an invoicing entity's branding.
+
+## Publish the pricing page
+
+Meteroid serves the page's content; your website renders it.
+
+- From your server, read `GET /api/v2/pricing-pages/{family}` with a secret API key and cache it.
+- From the browser, read the same page on the client API with a publishable key. Create one in **Developers > API keys**.
+
+```bash
+curl "https://api.meteroid.com/api/v2/pricing-pages/analytics?currency=USD&option=annual" \
+  -H "Authorization: Bearer $METEROID_API_KEY"
+```
+
+A plan is on the page once it is on offer, published and not archived. Each card lists its items (base price, per seat, usage, one-time, credit pack) in the page's currency and option.
+
+## Purchase links
+
+A purchase link is a public URL anyone can use to buy a plan, with no account. Each purchase creates a customer and a subscription to the plan. Use links for campaigns, partners or a plan you keep off the pricing page.
+
+<Steps>
+  <Step title="Open the plan">
+    Open a published plan. Under **More for this plan**, open **Purchase links**.
+  </Step>
+  <Step title="Create the link">
+    Click **New purchase link** and fill in the fields below.
+  </Step>
+  <Step title="Share it">
+    Click **Create link** and copy the URL. **Copy campaign link…** adds campaign parameters to it.
+  </Step>
+</Steps>
+
+| Field | Description |
+| --- | --- |
+| **Name** | Internal, to tell your links apart |
+| **Success URL** | Where buyers land after paying. Empty: the default confirmation page |
+| **Cancel URL** | Where buyers go if they leave the checkout |
+| **Buyers** | **Companies and individuals**, **Companies only**, or **Individuals only** |
+| **Company tax ID** | **Not asked**, **Optional** or **Required** |
+| **Require a billing address** | The full address, instead of the country only |
+| **Allow coupon codes** | Buyers can enter a coupon code at checkout |
+| **Option** (under **More options**) | The plan option sold. **Default**: the plan's default |
+| **Applied at purchase** (under **More options**) | An offer or a coupon given with every purchase |
+
+| Action | Effect |
+| --- | --- |
+| **Edit** | Changes the link's settings |
+| **Regenerate URL** | Issues a new URL; the current one stops working at once |
+| **Archive** | The link stops working. Purchases already started can still complete |
+
+Purchase links are not available for draft plans or custom plans.
+
+## API
+
+Put a plan on the ladder and edit its card with its listing:
+
+```bash
+curl -X PATCH https://api.meteroid.com/api/v2/plans/scale \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Content-Type: application/merge-patch+json" \
+  -d '{
+    "listing": { "self_serve_rank": 3, "tagline": "For larger teams", "popular": false }
+  }'
+```
+
+| `listing` field | Description |
+| --- | --- |
+| `self_serve_rank` | Its place on the ladder (1 first). `null` takes it off |
+| `tagline`, `popular`, `cta_label` | The card's tagline, highlight and button label |
+| `sales_led`, `hide_price`, `contact_url` | Sold by contacting sales, price hidden, where the button leads |
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Plans" icon="layer-group" href="/pricing/plans">
+    Publish plans before putting them on offer.
+  </Card>
+  <Card title="Portal policies" icon="sliders" href="/portal/policies">
+    What customers can change themselves.
+  </Card>
+  <Card title="Check-out" icon="cart-shopping" href="/subscriptions/check-out">
+    How a customer pays when subscribing.
+  </Card>
+  <Card title="Offers and trials" icon="gift" href="/pricing/offers-and-trials">
+    Offers applied at purchase.
+  </Card>
+</CardGroup>

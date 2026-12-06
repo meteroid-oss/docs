@@ -1,45 +1,72 @@
 ---
-title: Invoices settings
+title: "Invoices settings"
+description: "Set invoice numbering, payment terms, footers, language and structured e-invoicing for each invoicing entity."
 ---
 
-The Settings > Invoices section allows you to configure key invoice-related details.
+import { Screenshot } from "/snippets/screenshot.jsx";
 
-By clicking "Default" (upper right) and selecting "New Invoicing Entity," you can create an additional invoicing entity. You'll need to enter:
+Invoices settings decide how the invoices of an invoicing entity are numbered, when they are due, what they print at the bottom and in which format they are sent.
 
-* **Name** – Used internally in Meteroid (only the name in Settings > Merchant appears on invoices sent to customers).
-* **Incorporation country** – Determines the default currency in which this invoicing entity will bill. You can always change the currency for a specific plan by going to Product Catalog > Currency.
+Open **Settings > Billing > Invoices**. Settings apply to the invoicing entity picked in the selector at the top.
 
-In Settings > Invoices, you can also update the following settings:
+<Screenshot
+  id="settings/invoices-settings/invoice-settings"
+  caption="Invoice settings of an invoicing entity"
+  shows="Settings > Billing > Invoices for Acme Inc.: the Invoice settings section with the invoice number pattern INV-{YYYY}-{number:6}, grace period, net terms and default invoice language"
+/>
 
-* **Invoice number pattern** – Defines how invoice numbers appear in Billing > Invoices.
-* **Grace period** – The time frame before an invoice is considered finalized and officially due.
-* **Net terms** – The number of days customers have to pay their invoice.
+## Invoice settings
 
-📌 **Priority Rule**: If **Net Terms** are defined at the **Plan level** (in **Product Catalog > Plan**), they will override the Net Terms of the invoicing entity. Otherwise, the default Net Terms from the invoicing entity apply.
+| Setting | What it does |
+| --- | --- |
+| **Invoice number pattern** | How invoice numbers are built. `{number}` is required; `{number:6}` pads it to 6 digits; `{YYYY}`, `{MM}` and `{DD}` add the date. Example: `INV-{YYYY}-{number:6}`. |
+| **Credit note number pattern** | The same for credit notes, with their own sequence. Example: `CN-{number:6}`. |
+| **Grace period** | Hours a draft invoice waits before it is finalized, so you can still correct it. |
+| **Net terms** | Days customers have to pay after the invoice date. |
+| **Default invoice language** | The language invoices are issued in when the customer has no preference. For a Belgian entity, check the language law before changing it. See [Invoice language](/invoices/managing-invoices). |
 
-* **Invoice footer** – Space for additional or legal information, which appears at the bottom of invoices. This could include: headquarters address, legal registration number, juridical status (e.g., SAS, GmbH, Ltd.), VAT number or any other compliance-required text. The footer can be written separately for each language you invoice in. 
+Net terms set on a plan version or a subscription replace the entity's.
 
-* **Default invoice language** – The language documents from this invoicing entity are issued in, unless the Customer has their own preference. Meteroid supports eight languages; see [Invoice language](https://docs.meteroid.com/invoices/managing-invoices#invoice-language) for how a document's language is resolved.
+## Other options
 
-📌 **Best Practice:** Write an **invoice footer for every language you invoice in**. A document renders its footer in the language it was issued in, and falls back where you haven't written one — so a missing translation means legal mentions in the wrong language.
+* **Consolidate recurring invoices**: groups the recurring invoices of a customer's subscriptions into one when they share the invoice date, currency, payment method, net terms and auto-advance setting. Requires Billing Plus. See [Consolidation](/invoices/consolidation).
+* **Require billing information at checkout**: customers must give a billing email and a full address (street, postal code, city and country) before they pay.
+* **Minimum charge**: when the amount due is below it, nothing is collected and the amount carries over to the next invoice. Your payment provider's own minimums still apply. Requires Contracts.
 
-* **Structured e-invoicing**
-    * if set as **Off — PDF only** (default): invoices are issued as a regular PDF.
-    * if set as **Factur-X / ZUGFeRD (France, Germany)**: Meteroid embeds an EN 16931-compliant XML file inside the invoice PDF.
-        📌 **Note:** Draft invoices are checked against the format's requirements, and anything missing is surfaced on the draft while it can still be corrected. Generating the e-invoice never blocks the invoice itself from being issued. See [The compliance report](https://docs.meteroid.com/invoices/managing-invoices#the-compliance-report).
+## Structured e-invoicing
 
-📌 **Note**: Need another EN 16931 format — XRechnung for German public-sector buyers, or Peppol BIS Billing 3.0 to send over the Peppol network? Tell us at 👉 [**hey@meteroid.com**](mailto:hey@meteroid.com).
+Choose the format invoices are issued in:
 
-# Consolidating Recurring Invoices
+| Format | Use it for |
+| --- | --- |
+| **Off — PDF only** | A regular PDF. The default. |
+| **Factur-X / ZUGFeRD (France, Germany)** | A PDF with an EN 16931 XML file embedded. |
+| **XRechnung (Germany, public sector)** | German public-sector buyers. Also needs your invoice contact in [Business details](/settings/business-details) and a buyer reference (Leitweg-ID) on each customer. |
 
-By default, Meteroid creates one invoice per Subscription. You can instead consolidate invoices by enabling "Consolidate recurring invoices" in Settings > Invoices.
+Drafts are checked against the format, and missing fields are shown on the draft so you can fill them before it is finalized. An invoice that can't be expressed in the format is still issued.
 
-When enabled, Meteroid automatically groups recurring invoices from multiple Subscriptions into a single invoice, provided the Subscriptions share the same billing properties:
-* Customer
-* Invoice date
-* Currency
-* Payment method
-* Net terms
-* Auto-advance setting
+## Invoice footer
 
-If any of these properties differ, separate invoices are generated.
+The footer holds legal and practical mentions printed at the bottom of invoices: legal form, registration, capital, payment instructions.
+
+* Write **Additional information** and **Legal information** for the default footer.
+* Click **Add language** to write a footer in another language. An invoice uses the footer of its language, and the default footer when there is none.
+
+<Tip>
+Write a footer in every language you invoice in, so legal mentions always match the invoice language.
+</Tip>
+
+<CardGroup cols={2}>
+  <Card title="Managing invoices" icon="file-invoice" href="/invoices/managing-invoices">
+    Drafts, finalization and the compliance report.
+  </Card>
+  <Card title="Consolidation" icon="layer-group" href="/invoices/consolidation">
+    One invoice for several subscriptions.
+  </Card>
+  <Card title="Business details" icon="building" href="/settings/business-details">
+    The company printed on invoices.
+  </Card>
+  <Card title="Payment methods" icon="credit-card" href="/settings/payment-methods">
+    How invoices get paid.
+  </Card>
+</CardGroup>

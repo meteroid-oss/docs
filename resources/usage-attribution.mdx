@@ -1,0 +1,129 @@
+---
+title: "Usage attribution"
+description: "Give each workspace its own subscription, route each event to the subscription that bills it, and find usage no subscription bills."
+---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+When one customer runs several workspaces, each can be on its own plan and get its own invoice. Usage attribution is how Meteroid decides which subscription pays for each event: the workspace's own subscription, the customer's, or none.
+
+The examples on this page use a resource type **Workspace**, identified by `workspace_id`. See [Resources](/resources/overview) to set one up.
+
+## Subscriptions for a workspace
+
+A subscription is for **the whole customer** or for **one stored workspace** of that customer. This is how one customer holds several subscriptions of the same plan: Acme can have Growth for its Design workspace and Growth again for Marketing, each billed on its own.
+
+| Rule | Detail |
+| --- | --- |
+| Chosen at creation | **Subscribed for** in the subscription form: **Customer**, or a workspace |
+| Fixed once active | A draft can change it. To serve another workspace, end the subscription and create one for that workspace |
+| One at a time | A workspace has one live subscription at a time. Creating a second one over the same dates is refused: change the first one's plan instead |
+| Carried through | A quote and a checkout session can be for a workspace. The subscription they create keeps it |
+| Side by side | The customer can also hold subscriptions for the whole customer, such as a platform fee |
+
+To subscribe a workspace, start from its row on the customer page (**New subscription** in its menu), or pick it under **Subscribed for** when creating a subscription. **New workspace** in that picker stores a new workspace on the spot.
+
+### Sold for
+
+A plan can be **Sold for** a resource type (in the plan's **Entitlements** section). It preselects **Subscribed for** in the subscription form and drives warnings; it never blocks a sale.
+
+| Warning | Means |
+| --- | --- |
+| *Growth is sold for a workspace.* | The subscription is for the whole customer, or for another type |
+| *Checks of SSO without a workspace return "Needs a workspace".* | The plan grants a customer-level feature that only workspace subscriptions would include |
+| *API calls is not attributed to workspaces: never billed for a workspace.* | The plan prices a metric attributed to the customer, which a workspace subscription never bills |
+
+A plan sold for a type cannot carry "across all workspaces" values: customer-wide caps belong on customer plans and overrides.
+
+In the API, a sale that triggers a warning still succeeds, with `warnings: ["plan_sold_for_mismatch"]` or `["metric_not_attributed"]` (and `metrics_not_attributed` listing the metric codes).
+
+## How an event finds its subscription
+
+A metric is **Attributed to** the customer (the default) or to a resource type. See [Billable metrics](/metering/billable-metrics#attributed-to).
+
+**Attributed to the customer:** every event goes to the customer's own subscriptions that price the metric. Workspace subscriptions never bill it.
+
+**Attributed to Workspace:** for each event, Meteroid:
+
+<Steps>
+  <Step title="Reads the workspace">
+    The value of `workspace_id` (or the first of the type's keys present, canonical first; or the property the metric names).
+  </Step>
+  <Step title="Bills the workspace's subscription">
+    If the customer has a stored workspace with that key, and its subscription prices the metric at the event's time, the event goes there.
+  </Step>
+  <Step title="Falls back to the customer">
+    Otherwise (no key, an unknown key, or a workspace without a subscription pricing the metric) the event goes to the customer's own subscriptions pricing the metric.
+  </Step>
+  <Step title="Or stays unattributed">
+    If none prices it, no subscription bills the event. It shows as unattributed usage.
+  </Step>
+</Steps>
+
+### Example
+
+**API calls** is attributed to Workspace and priced at $0.002 per call in Growth. In March, Acme sends:
+
+| Events | Count | Billed by | Amount |
+| --- | --- | --- | --- |
+| `workspace_id = ws_design` | 300,000 | Growth for Design | $600.00 |
+| `workspace_id = ws_marketing` | 120,000 | Growth for Marketing | $240.00 |
+| `workspace_id = ws_sandbox` (no subscription) | 15,000 | None: unattributed | — |
+| no `workspace_id` | 5,000 | None: unattributed | — |
+
+If Acme also had a subscription for the whole customer pricing **API calls**, the last 20,000 calls would go to it: $40.00.
+
+## Unattributed usage
+
+Usage no subscription bills is not lost: it is stored, and the customer page shows it.
+
+* A banner at the top of the customer's **Overview** reads *Unattributed usage this month: API calls*.
+* The **Unattributed usage** section lists it per month: **Metric**, **Period**, **Priced by** (the subscriptions that price the metric but did not get these events) and **Quantity**.
+
+<Screenshot
+  id="resources/usage-attribution/unattributed-usage"
+  caption="Usage no subscription bills"
+  shows="Customer Acme > Overview: the yellow banner 'Unattributed usage this month: API calls', and the Unattributed usage section for December 2026 with API calls, Dec 1 – Dec 31, Priced by Growth (Design), Growth (Marketing), 20,000 calls"
+/>
+
+To bill it, fix the cause:
+
+| Cause | Fix |
+| --- | --- |
+| The workspace exists but has no subscription | Subscribe the workspace, or create a subscription for the whole customer that prices the metric |
+| The key matches no stored workspace | Store the workspace, or fix the key your app sends |
+| Events carry no key | Add `workspace_id` to the events, or let a customer subscription bill them |
+
+Through the API: `GET /api/v2/customers/{customer}/usage/unattributed?from=2026-12-01&to=2027-01-01`.
+
+## Rules once usage is invoiced
+
+Attribution never moves usage that an invoice has already finalized.
+
+* **Changing a metric's attribution** applies to periods not finalized yet: their draft invoices are recomputed, and the form lists how many before you save. Once a workspace subscription prices the metric, its attribution is fixed: create a new metric instead.
+* **A workspace subscription bills from when its start is settled**: its start date for one that starts on a date, or the moment of checkout, payment or manual activation otherwise. It stops at its cancellation or end date.
+* **Changes that would move invoiced usage are refused**: a cancellation dated back over an invoiced period, or a new workspace subscription starting over usage the customer's subscription already invoiced. Usage would otherwise be billed twice, or never.
+* **Resource type keys** cannot change while a workspace subscription prices a metric.
+
+## Limits count usage, whoever bills it
+
+Entitlement limits read the same events, but count by workspace, not by subscription. A "1,000,000 API calls per workspace" limit counts every event naming that workspace, whichever subscription bills it, or none. A customer-wide cap counts all the customer's events, unattributed ones included.
+
+When several subscriptions include a feature, the workspace's own subscriptions decide its value first, then the customer's, the best value winning. See [Checking access](/entitlements/checking-access#which-subscription-decides).
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Resources" icon="cubes" href="/resources/overview">
+    Set up resource types and store workspaces.
+  </Card>
+  <Card title="Bill several workspaces" icon="building" href="/guides/bill-several-workspaces">
+    The setup end to end, with the invoices.
+  </Card>
+  <Card title="Creating a subscription" icon="file-signature" href="/subscriptions/creating-a-subscription">
+    The subscription form, including **Subscribed for**.
+  </Card>
+  <Card title="Billable metrics" icon="chart-bar" href="/metering/billable-metrics">
+    **Attributed to** and its preview.
+  </Card>
+</CardGroup>

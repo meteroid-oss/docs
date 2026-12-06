@@ -1,192 +1,109 @@
 ---
-title: Customer emails
+title: "Customer emails"
+description: "Choose which emails your customers receive, who they come from, and whether they go out at all."
 ---
 
-In the **Settings > Customer emails** section, you choose which emails your Customers receive, who they come from, and when payment reminders go out.
+import { Availability } from "/snippets/availability.jsx";
+import { Screenshot } from "/snippets/screenshot.jsx";
 
-Customer emails are configured **per invoicing entity**. To switch to another invoicing entity, use the selector in the upper right.
+Meteroid emails your customers when an invoice is ready, a payment fails, a trial ends or a quote is waiting. This page decides whether those emails reach customers, which ones are sent, to whom, and how they look.
 
-The section has four tabs: **Emails**, **General**, **Payment reminders** and **Activity**.
+Open **Settings > Customer experience > Customer emails**.
 
-# Email delivery
+## Email delivery
 
-At the top of the section, a status bar shows where customer emails go. Unlike the tabs below, this setting applies to the **whole workspace** (tenant), across every invoicing entity. To change it, click **Change**.
-
-There are three delivery modes:
+The strip at the top of the page shows where customer emails go. It applies to the whole tenant, across every invoicing entity. Click **Change** to switch mode.
 
 | Mode | What happens |
-|---|---|
-| **Live** | Emails go to your Customers. |
-| **Test mode** | Only your team and the **test recipients** you list receive emails. Emails to anyone else are not sent, and are recorded as skipped on the invoice or quote. |
-| **Off** | No customer email is sent. Each one is recorded as skipped on the invoice or quote, and payment reminders are paused. |
+| --- | --- |
+| **Live** | Emails go to your customers. |
+| **Test** | Only your team and the test recipients you list receive emails. Others are skipped and recorded in **Activity**. |
+| **Off** | No customer email is sent. Each one is recorded as skipped, and payment reminders are paused. |
 
-* **Test recipients**: in **Test mode**, add the email addresses allowed to receive emails, or a whole domain with `@example.com` (up to 50). Members of your organization always receive test emails.
-* **Only Production workspaces can go Live.** Development and Sandbox workspaces use **Test mode** or **Off**. Switching to **Live** asks for confirmation.
-* New Production workspaces start in **Live**, other workspaces in **Test mode**.
+* **Test recipients**: up to 50 email addresses, or whole domains written `@example.com`. Members of your organization always receive test emails.
+* **Only a production tenant can go Live.** A sandbox never emails customers. Switching to **Live** asks you to confirm with **Go live**.
+* New tenants other than production start in **Test**. A tenant promoted to production stays in **Test** until you set it **Live**.
 
-💡 **Note**: The delivery mode only applies to emails sent to your Customers. Alert emails sent to your team are not affected.
+In a tenant other than production, emails carry a test banner and documents and portal pages are marked as test.
 
-💡 **Note**: In **Test mode** or **Off**, a warning is shown when you send a quote to a Customer.
+Delivery applies to customer emails only. Alerts sent to your team, configured in [Notifications](/settings/notifications), are not affected.
 
-# Emails
+## Payment reminders without Portal
 
-This section lists every email Meteroid can send to your Customers, grouped by topic. Each email can be switched on or off individually.
+Without the Portal product, this page holds email delivery and one switch: **Payment reminders**. When it is on, customers with an unpaid invoice are reminded 3 days before the due date, on the due date, and 7 and 14 days after it.
 
-Each email shows a **PDF attached** label when the document (invoice, credit note…) is attached to it.
+## Customize emails
 
-Click an email to see a **preview** of it, rendered with your branding. From the preview, you can also send yourself a test email.
+<Availability product="Portal" />
 
-## Choose who receives an email
+With Portal, the page has three tabs: **Emails**, **General** and **Activity**.
 
-Under each email, the **Send to** button lets you restrict who receives it:
+### Emails
+
+Every email Meteroid sends to customers, grouped by topic. Each one can be switched on or off.
+
+| Group | Emails |
+| --- | --- |
+| Invoices & credit notes | Invoice ready, Receipt, Credit note issued |
+| Payments | Payment failed, Authentication required |
+| Collections | Payment reminders, scheduled in [Payment recovery](/retention/payment-recovery) |
+| Quotes | Quote ready, Quote accepted |
+| Subscriptions | Cancellation confirmed, Card expiring, Renewal reminder (lead time set in **Settings > Billing > Renewals**), Price change notice |
+| Trials | Trial started, Trial ending (7 days before the end), Trial ended |
+| Prepaid balance | Low balance, Automatic top-up failed |
+| Spend limits | Spend limit alert, Spend limit reached |
+
+* **PDF attached** marks emails that carry the document.
+* **Editable copy** marks emails whose text you can rewrite. Placeholders such as the checkout link or the portal sign-in link are filled in when the email is sent.
+* Click an email to preview it with your branding and send yourself a test. **Expand** opens every group.
+
+<Screenshot
+  id="settings/customer-emails/emails-tab"
+  caption="Customer emails, Emails tab"
+  shows="Settings > Customer experience > Customer emails > Emails: the delivery strip in Test mode, the Invoices & credit notes and Payments groups with their switches, PDF attached and Editable copy chips, and the Send to button on Invoice ready"
+/>
+
+#### Choose who receives an email
+
+The **Send to** button under an email restricts who gets it:
 
 * **Everyone**: every email of this kind is sent.
 * **Everyone except**: emails matching the conditions are skipped.
 * **Only**: only emails matching the conditions are sent.
 
-Conditions can be based on the **plan type**, the **plan**, the **invoice kind** (subscription, one-off, consolidated), the **payment method**, the **amount due**, the **currency**, the Customer's **country**, a specific **Customer**, or a custom propertyof the Customer. While you build the conditions, Meteroid shows an estimation of how many emails they would affect.
+Conditions use the **Plan type**, **Plan**, **Invoice kind**, **Payment method**, **Amount due**, **Currency**, **Country**, a given **Customer**, or a **Customer property**. Meteroid estimates how many emails the conditions affect.
 
-# General
+### General
 
-This tab sets how your emails are addressed and what they look like.
+**Sender**
 
-## Sender
+* **Sender address**: on Meteroid Cloud, a shared Meteroid domain. Self-hosted, the address set in `MAILER_CUSTOMER_FROM_ADDR`.
+* **Sender name**: the name customers see.
+* **Reply-to**: where customer replies go.
+* **Bcc**: up to 5 addresses copied on every customer email.
 
-* **Sender address**: by default, emails are sent from a shared Meteroid address. The sender name below is shown in front of it.
+**Languages**: each email is sent in one language, picked per customer among the customer-facing languages set in [Branding](/settings/branding).
 
-💡 **Note**: Meteroid can send emails from a custom domain. Contact your account manager to enable this feature.
+**Branding in emails**: the **Logo** and **Brand colour** come from [Branding](/settings/branding), and the **Footer** (legal name and address) from [Business details](/settings/business-details).
 
-* **Sender name**: the name your Customers see as the sender (up to 80 characters).
-* **Reply-to**: the address your Customers' replies go to.
-* **Bcc**: every customer email is copied to these addresses.
+### Activity
 
-## Languages
+Switch between:
 
-Each email is sent in a single language, chosen for each Customer among the customer-facing languages of the invoicing entity. The default and additional languages are set in [Branding](https://docs.meteroid.com/settings/branding).
+* **Sent**: emails sent, with recipients and date.
+* **Skipped**: emails not sent, with the related document, the customer and the reason, for example *Customer emails are off for this workspace*, *Test mode: no allowed recipient*, *This email type is turned off*, *No recipient email address* or *Excluded by the email's "Send to" rules*.
 
-## Branding in emails
-
-Emails reuse the invoicing entity's branding: **logo** and **brand colour** come from [Branding](https://docs.meteroid.com/settings/branding), and the **footer** (legal name and address) comes from [Merchant](https://docs.meteroid.com/settings/merchant).
-
-💡 **Note**: Meteroid's branding ("Powered by Meteroid" at the bottom of the invoices) can be removed from emails. Contact your account manager to enable this feature.
-
-# Payment reminders
-
-Payment reminders are emails sent before and after an invoice's due date, until it is paid. They apply to **invoices paid by bank transfer**, and to invoices **whose automatic payment failed**. Invoices charged automatically don't receive reminders.
-
-Payment reminders are **off by default**. Turn them on with the switch at the top of the **Payment reminders** tab.
-
-## Sending time
-
-Next to **Send reminders at**, choose the hour and the time zone at which reminders go out (09:00 by default).
-
-## Reminder sequences
-
-A **sequence** is a series of reminder emails, each sent a given number of days before or after the due date.
-
-Meteroid provides a default sequence, **Everyone else**, which applies to every open invoice that no other sequence claims. It sends 4 reminders:
-
-* 3 days before the due date,
-* on the due date,
-* 7 days after the due date,
-* 14 days after the due date.
-
-💡 **Note**: The default sequence is **disabled** at first, like the reminders themselves. To start sending reminders, turn on the switch at the top of the tab **and** enable the default sequence (or one of your own).
-
-You can edit it, and create other sequences for specific groups of Customers (e.g. enterprise customers, a given country…) by clicking **New sequence**.
-
-## Create or edit a sequence
-
-A sequence has:
-
-* **Name**: e.g. *Enterprise customers*.
-* **Enabled**: a disabled sequence is skipped, and its invoices fall through to the next matching sequence.
-* **Audience**: the conditions an invoice must match to follow this sequence. The conditions are the same as for [Choose who receives an email](#choose-who-receives-an-email). Meteroid shows how many open invoices they match.
-* **Steps**: the reminders to send (up to 20). For each step, set **When** it is sent: a number of days before the due date, on the due date, or a number of days after it.
-
-💡 **Note**: To send no reminders to a group of Customers, create a sequence for them, keep it enabled, and leave it with no steps.
-
-## Which sequence applies?
-
-Sequences are checked **in order**, from top to bottom: the **first enabled sequence whose audience matches** the invoice is used. The default sequence, **Everyone else**, always comes last. Use the arrows to change the order.
-
-A Customer can also be assigned a specific sequence, which takes precedence over audiences. See [Reminders for a Customer](#reminders-for-a-customer).
-
-## When are reminders sent?
-
-### When an invoice starts receiving reminders
-
-An invoice enters its reminder sequence once it is **finalized**, has a **due date**, and its PDF has been generated, and:
-
-* it is paid by **bank transfer** or through the payment link (no automatic payment), **or**
-* it was charged automatically and the payment **failed** (payment status **Errored**).
-
-Reminders must also be switched on, an enabled sequence must match the invoice, and the Customer must not be set to **No reminders**.
-
-### On which dates
-
-Each step is sent on its **date**, at the **sending time** set for the invoicing entity (see [Sending time](#sending-time)). The date is counted from the invoice's **due date**.
-
-For example, with the default sequence, an invoice due on March 10 and a sending time of 09:00:
-
-| Step | Sent on |
-|---|---|
-| 3 days before | March 7, 09:00 |
-| Due day | March 10, 09:00 |
-| 7 days after | March 17, 09:00 |
-| 14 days after | March 24, 09:00 |
-
-A few rules apply:
-
-* **No reminder before the invoice exists.** A step whose date falls before the invoice was finalized is never sent. For example, an invoice due on receipt doesn't get the "3 days before" reminder.
-* **No catch-up of past steps.** When an invoice enters its sequence late, the steps whose date has already passed are skipped. If every step has already passed, the invoice gets no reminders.
-* **No burst of reminders.** If several steps were missed (for example, while reminders were paused), only the most recent one is sent.
-* **Spacing between emails.** A reminder is never sent within 20 hours of another email sent to the Customer about the same invoice (e.g. *Invoice ready*): it is postponed.
-* If the **due date is before the finalization date** (for example, a backdated invoice), the dates are counted from the finalization date instead.
-
-### When reminders stop or start again
-
-Reminders **stop** when:
-
-* the invoice is **paid**, **voided** or marked **uncollectible**,
-* the Customer **disputes** a payment (e.g. a card chargeback): reminders stay stopped until you restart them from the invoice,
-* you stop them on the invoice, the Customer is set to **No reminders**, or the sequence is archived.
-
-Reminders **start again** when the invoice becomes unpaid again, for example after a payment is reversed or returned by the bank.
-
-## Reminder content
-
-By default, each step sends a **built-in reminder**, already translated into every language.
-
-To write your own, enter a **Subject** and a **Message** for the step. You can insert variables (e.g. `{{customer_name}}`, `{{invoice_number}}`) by clicking them. The amount, the due date, a **Pay** button and the invoice PDF are always added below your message.
-
-💡 **Note**: A step with custom content needs it in **every enabled language**. A warning is shown on the sequence when a language is missing.
-
-## Reminders on an invoice
-
-The **Payment reminders** section of an invoice shows its reminder status: which sequence it follows and why, and when the next reminder is due. You can preview the next reminder, and:
-
-* **Pause** reminders for 7, 14 or 30 days, then **Resume** them,
-* **Stop** reminders for this invoice, then **Restart** them if needed,
-* **Send now**, to send the next reminder immediately.
-
-When an invoice can't receive reminders, the reason is shown (e.g. *charged automatically*, *no due date*, *customer opted out*).
-
-💡 **Note**: When a Customer disputes a payment (e.g. a card chargeback), reminders stop for the invoice. They don't restart on their own: restart them once the dispute is settled.
-
-## Reminders for a Customer
-
-On the Customer page, you can choose how payment reminders apply to this Customer:
-
-* **Default**: the audience rules pick the sequence for each invoice.
-* **Specific sequence**: always use this sequence, whatever the audiences say.
-* **No reminders**: this Customer never receives payment reminders.
-
-💡 **Note**: **No reminders** also stops invoices already in progress. The other options only apply to new invoices.
-
-# Activity
-
-The **Activity** tab lists the emails of the invoicing entity. Use the switch at the top to show:
-
-* **Sent**: the emails sent to your Customers, with their recipients and date.
-* **Skipped**: the emails that were not sent, with the date, the email type, the related document (invoice, credit note or quote), the Customer and the reason. For example: *Customer emails are off for this workspace*, *Test mode: no allowed recipient*, *This email type is turned off*, *No recipient email address*, or *Excluded by the email's "Send to" rules*.
+<CardGroup cols={2}>
+  <Card title="Payment recovery" icon="rotate" href="/retention/payment-recovery">
+    Reminder sequences and payment retries.
+  </Card>
+  <Card title="Branding" icon="palette" href="/settings/branding">
+    Logo, colors and languages.
+  </Card>
+  <Card title="Tenants" icon="layer-group" href="/settings/tenants">
+    Production and test tenants.
+  </Card>
+  <Card title="Go live" icon="rocket" href="/guides/go-live">
+    Switch emails to Live when you launch.
+  </Card>
+</CardGroup>

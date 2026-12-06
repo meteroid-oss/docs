@@ -1,44 +1,100 @@
 ---
-title: Managing Subscriptions
+title: "Manage a subscription"
+description: "Read a subscription's page, activate it, share its checkout link, edit its billing settings and sync it to HubSpot."
 ---
 
-## Subscriptions Statuses
+A subscription's page shows what the customer pays now, what changes next and what is owed, and holds every action you take on it. Open it from **Billing > Subscriptions**, or from the customer's page.
 
-To manage subscriptions in Meteroid, go to the **Billing > Subscriptions** section. Here, you’ll find all current and past subscriptions with their associated statuses:
+import { Screenshot } from "/snippets/screenshot.jsx";
 
-* **Pending Activation**: The subscription has a start date in the future. It is scheduled but not yet active. No billing occurs until activation.
-* **Pending Charge**: The subscription is awaiting payment before becoming active. Once the first payment is confirmed, the subscription is activated.
-* **Trial Active**: The subscription is currently in a trial period. No charges are issued during this time.
-* **Trial Expired**: The trial period has ended, and the Customer has not subscribed to a paid plan.
-* **Active**: The subscription is live. The customer is billed according to the pricing defined in the subscribed plan. This status is set automatically at the **later of** (i) the subscription’s activation date, or (ii) the payment confirmation date. It can also be set manually by Account Managers.
-* **Suspended**: The subscription has encountered a payment failure (e.g., unsuccessful retries via credit card or direct debit).
+## The subscription page
 
-💡 **Note**: Meteroid does not currently enforce entitlement revocation—access is not automatically cut off—but billing retries continue.
+<Screenshot
+  id="subscriptions/managing-a-subscription/detail"
+  caption="A subscription's page"
+  shows="Billing > Subscriptions > Acme · Growth: the header with the Active badge and key facts (MRR, Next invoice, Outstanding, Renews), the Timeline below it, the Actions menu open in the top bar"
+/>
 
-* **Cancelled**: The subscription was manually terminated and will no longer generate charges.
-* **Completed**: The subscription has reached its predefined end date and is now inactive. No further billing occurs. By default, customers reaching the end of a paid plan are downgraded to the Free Plan (if available). Meteroid triggers an alert to the Account Manager **one month before expiration**. This status is set **automatically**.
-* **Superseded**: A new subscription has replaced this one, due to a self-serve plan change (e.g., upgrade, downgrade) or Plan migration. The old subscription is marked as **superseded** and no longer billed.
-* **Paused** *(Coming Soon)*: This will be a manual action. A paused subscription is not billed during the pause period, and once resumed, the remaining duration continues from where it was left. For example, pausing a 12-month plan at month 3 means 9 months remain when resumed.
+| Part | What it shows |
+| --- | --- |
+| **Header** | The plan, its status badge (with **Past due** when an invoice is overdue or a payment failed), and the key facts: **MRR**, the next invoice, **Outstanding**, and when it starts, renews, ends or its trial ends. |
+| **Timeline** | Phases, the prices each charge bills over time, dated add-ons, discounts and promotions, and the contract term. See [Phases](/pricing/phases). |
+| **Pricing** | Each charge, seats with their controls, add-ons, coupons and grants. |
+| **Usage** | Usage this period against what the plan includes, and usage limits. |
+| **Invoices** | Every invoice the subscription issued. |
+| **Sidebar** | **Term** (with **Undo cancellation** while a cancellation is pending), **Customer** and their other subscriptions, **Details** (ID, plan, version, currency), **Billing** (billing day, payment, invoice settings, **Subscribed for**), **Integrations**, custom properties and **Activity**. |
 
-## Cancel a subscription
+## Actions
 
-You can cancel any active subscription directly from its detail view and clicking Actions > Cancel Subscription.
+The top bar holds a primary button when one action is the obvious next step, and the **Actions** menu for the rest.
 
-You can choose when the cancellation should take effect:
+| Action | When it shows | What it does |
+| --- | --- | --- |
+| **Copy checkout link** | Pending, waiting for checkout | Copies the link to send the customer. See [Share the checkout link](#share-the-checkout-link). |
+| **Activate Subscription** | Pending, created with **Manual start** | Starts it now. |
+| **Open checkout** | Pending, waiting for checkout | Opens the checkout page. |
+| **Sync to Hubspot** | HubSpot connected | Sends the subscription to its HubSpot deal. |
+| **Edit billing settings** | Always | See [Edit billing settings](#edit-billing-settings). |
+| **Give…** | Always | Gives an offer or redeems a coupon. See [Give an offer](/subscriptions/changing-a-subscription#give-an-offer). |
+| **Add for a period…**, **Edit schedule…** | Always | Dated discounts, add-ons and feature access; phases. See [Changing a subscription](/subscriptions/changing-a-subscription#add-something-for-a-period). |
+| **Add to volume agreement…** | Volume agreements in use | See [Volume agreements](/contracts/volume-agreements). |
+| **Change plan** | Active or in trial | See [Change plan](/subscriptions/changing-a-subscription#change-the-plan). |
+| **Amend subscription** | Active or in trial | See [Amend a subscription](/subscriptions/changing-a-subscription#amend-a-subscription). |
+| **Cancel subscription** | Not cancelled or ended | See [Cancel a subscription](/subscriptions/cancelling-a-subscription). |
 
-* **Immediately**: billing stops and the subscription ends right away.
-* **At the end of the billing period**: the subscription remains active until the current billing cycle closes
-* **On a specific date**: choose a future date at which the cancellation becomes effective.
+A scheduled change (a plan change, an amendment, a seat change, a cancellation) is listed on the page with a button to cancel it before it applies.
 
-Once cancelled, the subscription will stop generating new invoices according to its cancellation rule.
+## Activate a subscription
 
-Furthermore, Meteroid follows the below rules to cancel a subscription:
+A subscription created with **Manual start** stays **Pending** until you start it. Open it and choose **Actions > Activate Subscription**. It becomes **Active**, or starts its trial.
 
-* If the Customer has already been invoiced for unused time a Credit Note needs to be issued by Account Managers
+Through the API: `POST /api/v2/subscriptions/{id_or_external_id}/activate`, with an `Idempotency-Key` header.
 
-    Example: The Customer is billed on January 1st for the full month. The subscription is cancelled on January 15th. A manual credit note must be created for the unused period (Jan 15–31).
+## Share the checkout link
 
-* If the Customer has *not yet* been invoiced, a prorated invoice is automatically generated by Meteroid. This occurs when cancellation impacts a future billing period that has not yet been billed.
+A subscription created with **At checkout** stays **Pending** until the customer pays. Click **Copy checkout link** and send it, or **Actions > Open checkout** to see the page the customer sees. Once they pay, the subscription becomes **Active**. See [Check-out](/subscriptions/check-out).
 
-    Example: The Customer is billed monthly on the 1st of each month. On January 1st, the subscription is cancelled effective February 15th. On February 1st, Meteroid automatically generates a prorated invoice covering only Feb 1–15.
+## Edit billing settings
 
+**Actions > Edit billing settings** changes how the subscription's next invoices are issued and paid. Invoices already issued keep their settings.
+
+| Field | What it does |
+| --- | --- |
+| **Payment methods** | **Online (card / direct debit)**, **Bank transfer** or **External**. |
+| **Charge automatically** | Charges invoices to the customer's saved payment method. Online payment methods only. |
+| **Auto-advance invoices** | Finalizes draft invoices automatically. Off: each waits for your review. |
+| **Net terms (days)** | Days until an invoice is due; 0 is due on issue. |
+| **Purchase order**, **Invoice memo** | Printed on every invoice. |
+| **Subscribed for** | The resource the subscription is for. Editable until it is active. |
+
+Through the API, `PATCH /api/v2/subscriptions/{id_or_external_id}` merges `invoicing` field by field:
+
+```bash
+curl -X PATCH https://api.meteroid.com/api/v2/subscriptions/acme-growth \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "invoicing": { "purchase_order": "PO-2026-114" } }'
+```
+
+The same call sets `payment_methods`, `end_date` (a date that cuts no period already billed), `resource` (before activation), `custom_properties` and `external_id`.
+
+## Sync to HubSpot
+
+With the [HubSpot integration](/integrations/hubspot) connected, new subscriptions sync to their HubSpot deal on their own. **Actions > Sync to Hubspot** sends one again, for example a subscription created before you connected HubSpot. Its HubSpot ID shows under **Integrations** in the sidebar.
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Change a subscription" icon="arrows-left-right" href="/subscriptions/changing-a-subscription">
+    Plan changes, amendments, seats and offers.
+  </Card>
+  <Card title="Cancel a subscription" icon="ban" href="/subscriptions/cancelling-a-subscription">
+    Options, credit notes and contract terms.
+  </Card>
+  <Card title="Renewals" icon="calendar" href="/subscriptions/renewals">
+    Terms renewing or ending, and their notices.
+  </Card>
+  <Card title="Invoices" icon="file-invoice" href="/invoices/managing-invoices">
+    What a subscription bills.
+  </Card>
+</CardGroup>

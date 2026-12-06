@@ -1,27 +1,34 @@
 ---
 title: "Credit units"
-description: "Your own currency of credit: price usage in it, include it in plans, and sell it."
+description: "Define your own currency of credit: price usage in it, include it in plans, and sell it."
 ---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
 
 A **credit unit** is a currency of credit you define, such as "API credits". You price usage in it, include it in plans, and sell it at a price you set per currency. Customers see their usage and allowance in credits: only what their credits don't cover is billed in money.
 
 ## Defining a credit unit
 
-Go to **Settings > Credit > Credit units** and click **Add credit unit**.
-
-<Frame>
-  <img src="/public/meteroid-credits-units.png" alt="Credit units in Meteroid's settings" />
-</Frame>
+Go to **Settings > Credit** and click **Add credit unit**.
 
 | Field | Description |
 | --- | --- |
-| **Code** | 4 to 16 characters, e.g. `API_CREDITS`. Cannot be changed |
-| **Name (singular / plural)** | E.g. "API credit" / "API credits". Shown to customers, can be renamed |
-| **Symbol** | Optional |
+| **Code** | 4 to 64 characters: letters, digits or `_`, starting with a letter, e.g. `API_CREDITS`. Cannot be changed |
+| **Name (singular)** / **Name (plural)** | E.g. "API credit" / "API credits". Shown to customers, can be renamed |
+| **Symbol (optional)** | Up to 8 characters |
 | **Precision** | Decimal places, 0 to 6. Cannot be changed |
-| **Value per credit** | What one credit is worth in your default currency, e.g. `0.01`. Tick **No money value** for a free allowance only |
+| **Value per credit** | What one credit is worth in your default currency, e.g. `0.01`. Tick **No money value (free allowance only)** for an allowance that is never sold, and whose overage is billed only where a plan sets its own price per credit |
 
-To sell a unit, click the tag icon on its row and set a **value per credit** in each currency you sell it in, and a **tax product**, whose tax category applies to every sale. Both are required: customers in other currencies can't buy the unit.
+To sell a unit, click the tag icon on its row (**Sell API credits**):
+
+* set a value per credit in each currency you sell it in. Customers in other currencies can't buy the unit;
+* under **Tax product**, pick the **Product** whose tax category and accounting code apply to every sale. Without one, the unit can't be sold.
+
+<Screenshot
+  id="credits/credit-units/sell-unit"
+  caption="Selling a credit unit"
+  shows="Settings > Credit > Credit units > tag icon on API credits: the Sell API credits dialog with a USD price of $0.01 and the Tax product section with a product chosen"
+/>
 
 Archiving a unit stops new prices, packs, grants and sales in it. Existing credit keeps working.
 
@@ -29,39 +36,72 @@ Archiving a unit stops new prices, packs, grants and sales in it. Existing credi
 
 A unit's value per credit is used for sales (top-ups and purchases), for overage, and to show the money equivalent of a balance. It can be overridden:
 
-* **per plan**, for overage only: the component's **Overage price per credit**,
-* **per customer**: the **Agreed price per credit**, in the wallet settings. It replaces the list price for this customer's purchases, top-ups and overage.
+* **per plan**, for overage only: the charge's **Overage price per credit**,
+* **per customer**: the **Agreed price per credit**, in the wallet settings. It replaces the list price for this customer's purchases, top-ups and overage, before tax.
 
 ## Pricing usage in credits
 
-In the plan editor:
+In a plan draft:
 
-* on a **usage-based** component, choose **Priced in** "&lt;your unit&gt;",
-* on a **capacity** component, choose **Overage priced in** "&lt;your unit&gt;" (the capacity fee stays in money).
+* on a usage charge, set **Priced in** to your unit,
+* on a capacity charge, set **Overage priced in** to your unit (the capacity fee stays in money).
 
-Each period, usage is priced in credits, paid from the customer's credit, and only the credits not covered are billed in money, at the customer's agreed price, else the component's overage price, else the unit's value. When the plan denies access at zero, usage that still arrives is billed at the component's overage price only, and not billed if it has none.
+Each period, usage is priced in credits, paid from the customer's credit, and only the credits not covered are billed in money: at the customer's agreed price, else the charge's overage price, else the unit's value. When the plan denies access at zero, usage that still arrives is billed at the charge's overage price only, and not billed if it has none.
 
-**Example.** A $49 plan with 5,000 included credits a month, set to **Invoice the overage** at $0.01 a credit:
+**Example.** A $49 plan with 5,000 included credits a month, set to **Allow overage** at $0.01 a credit:
 
 | Month | Credits used | Covered by credit | Overage | Invoice (before tax) |
 | --- | --- | --- | --- | --- |
 | 1 | 5,480 | 5,000 | 480 × $0.01 = $4.80 | $53.80 |
 | 2 | 4,380 | 4,380 | — | $49.00 |
 
-The invoice line reads e.g. "5,480 API credits used, 5,000 paid with credit".
+<Screenshot
+  id="credits/credit-units/unit-wallet"
+  caption="A credit unit wallet"
+  shows="Customers > Acme > Credit: the API credits wallet with 5,000 included credits and purchased credits listed in the Grants tab"
+/>
 
-<Frame>
-  <img src="/public/meteroid-credits-unit-wallet.png" alt="A customer's credit unit wallet, with included and purchased credits" />
-</Frame>
+## Funding a credit unit wallet
 
-## Funding a credit-unit wallet
-
-* **Included credit pack** in a plan (promotional, not taxed),
-* **Paid credit pack** in a plan, or a **sale** from the dashboard, the portal or an automatic top-up: taxed when sold, with the unit's tax product,
-* **Add credit** > **Free credit** (promotional).
+| Source | Type | Tax |
+| --- | --- | --- |
+| **Included credits** in a plan | Promotional | Not taxed |
+| **Credit pack** in a plan, or a sale from the dashboard, the portal, the API or an automatic top-up | Paid | Taxed when sold, under the unit's tax product |
+| **Add credit** > **Free credit** | Promotional | Not taxed |
 
 Credits covered by the wallet are never taxed again when they are used.
 
 <Note>
   A credit note on a line priced in credits only credits the money billed for overage. To give credits back, void the invoice or add free credits.
 </Note>
+
+## API
+
+`POST /api/v2/credit-units` creates a unit, with `code`, `name`, `plural_name`, `precision`, and optionally `symbol`, `product` and `prices` (one price per currency):
+
+```bash
+curl -X POST https://api.meteroid.com/api/v2/credit-units \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "code": "API_CREDITS",
+    "name": "API credit",
+    "plural_name": "API credits",
+    "precision": 0,
+    "product": "api-credits",
+    "prices": { "USD": "0.01" }
+  }'
+```
+
+`PATCH /api/v2/credit-units/{id_or_code}` changes the names, symbol, product or prices.
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Credit in plans" icon="box" href="/credits/credit-packs">
+    Include or sell credits in a plan.
+  </Card>
+  <Card title="Top-ups" icon="arrow-up" href="/credits/top-ups">
+    Sell credits outside a plan.
+  </Card>
+</CardGroup>

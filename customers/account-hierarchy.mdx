@@ -1,0 +1,69 @@
+---
+title: "Account hierarchy"
+description: "Group customers under the customer that holds them, so you see an entity's accounts and reach the entity from any of them."
+---
+
+An account hierarchy places customers under a parent customer: a group and its subsidiaries, or the company that signed a contract and the accounts it runs under it. Each account stays a customer of its own, invoiced separately with its own bill-to, tax details and payment.
+
+import { Availability } from "/snippets/availability.jsx";
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+<Availability product="Contracts" />
+
+## How it works
+
+* A customer has at most one **parent**. A parent can have any number of child **accounts**, and a child can itself be a parent: there is no depth limit.
+* The hierarchy is organizational only. Invoices, payment, payment reminders and tax stay per customer: a child's invoices are never billed to its parent.
+* Signals, revenue and usage stay on each account.
+
+**Example.** Acme Group signs for three teams, each billed on its own:
+
+| Customer | Parent | Invoiced to | Plan |
+| --- | --- | --- | --- |
+| Acme Group | – | – | – |
+| Acme France | Acme Group | Acme France SAS, Paris, FR VAT number | Growth, €900 a month |
+| Acme US | Acme Group | Acme Inc, Delaware | Scale, $2,400 a month |
+| Acme US Labs | Acme US | Acme Inc, Delaware | Starter, $99 a month |
+
+Acme France gets one invoice of €900 plus French VAT; Acme US and Acme US Labs each get their own USD invoice. Acme Group's page lists **Accounts**: Acme France and Acme US. Acme US Labs reads **Parent**: Acme Group / Acme US.
+
+To bill several accounts together on volume, put their subscriptions in a [volume agreement](/contracts/volume-agreements); its owner is usually the parent, but neither feature needs the other.
+
+## Set a parent
+
+<Steps>
+  <Step title="Open the child customer">
+    Go to **Customers** and open the account that belongs under another.
+  </Step>
+  <Step title="Edit Parent">
+    In the **Details** sidebar, click the pencil next to **Parent** and select the parent customer.
+  </Step>
+  <Step title="Check the result">
+    **Parent** shows the chain up to the top customer. The parent's page lists the account under **Accounts**.
+  </Step>
+</Steps>
+
+<Screenshot
+  id="customers/account-hierarchy/parent-row"
+  caption="A customer's parent"
+  shows="Customers > Acme US Labs: the Details sidebar, Parent row reading 'Acme Group / Acme US' with the pencil and remove icons"
+/>
+
+To move an account, pick another parent. To take it out of the hierarchy, click the cross next to **Parent**. You need the permission to manage customers.
+
+## Rules
+
+* The parent is a customer of the same tenant, not archived, and not the customer itself.
+* A customer cannot be placed under one of its own accounts: Meteroid refuses a cycle.
+* Deleting a parent moves its accounts to the top. Archiving a parent keeps its accounts under it, but an archived customer takes no new account.
+* An existing hierarchy stays visible even without Contracts; only changing it needs it.
+* The API does not expose the hierarchy yet.
+
+<CardGroup cols={2}>
+  <Card title="Manage customers" icon="users" href="/customers/managing-customers">
+    The customer page and its fields.
+  </Card>
+  <Card title="Volume agreements" icon="layer-group" href="/contracts/volume-agreements">
+    Price several subscriptions on their combined volume.
+  </Card>
+</CardGroup>

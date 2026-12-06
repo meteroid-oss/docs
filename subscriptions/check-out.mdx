@@ -1,21 +1,114 @@
 ---
-title: Check-out
-description: Meteroid provides a **hosted check-out page** that lets your End Users subscribe and complete purchases securely.
+title: "Check-out"
+description: "Let customers pay on a hosted checkout page before their subscription starts, from a link you send or a session your product creates."
 ---
 
+A checkout is a hosted page where a customer reviews what they buy, enters their billing details and pays. The subscription starts once they have paid, so you never bill a customer who has no payment method.
 
-When assigning a Subscription, you can create a checkout session—this generates a shareable public page where End Users can:
+import { Screenshot } from "/snippets/screenshot.jsx";
 
-* Review their subscription details (e.g., plan, pricing)
-* Enter their billing information
-* Select a payment method
-* Complete the purchase
+## Two ways to send a customer to checkout
 
-The checkout page is optimized for seamless payments and supports multiple payment methods, including credit cards, direct debits, and bank transfers. You can enable one or multiple methods based on your preferences in the payment settings (Settings > Payment Methods).
+| | A subscription waiting for checkout | A checkout session |
+| --- | --- | --- |
+| Created | In the app or the API, with **At checkout** (`activation: on_checkout`) | Through the API, `POST /api/v2/checkout-sessions` |
+| Before payment | The subscription exists, **Pending** | No subscription yet |
+| After payment | The subscription becomes **Active** | The subscription is created |
+| Best for | Deals your team sets up, then sends a link | Sign-up and upgrade flows in your product |
 
-You can customize the look and feel of your checkout session to match your brand identity and provide a consistent experience for End Users. Customization is managed directly from the **Settings > Branding** section (see [Branding](/settings/branding)).
+For a public link that anyone can use to buy a plan, without creating anything first, use a purchase link. See [Storefront](/pricing/storefront).
 
-Once the Subscription is confirmed, Meteroid will automatically update the subscription status and billing information—ensuring a smooth, real-time experience for both Account Managers and End Users.
+Checkout needs a card or direct debit provider connected, such as [Stripe](/integrations/stripe) or [GoCardless](/integrations/gocardless). The page uses your [branding](/settings/branding).
 
-📌 Payments are processed by your chosen Payment Service Provider (PSP) and not by Meteroid. Meteroid supports integrations with providers such as Stripe to handle payment execution.
-          
+## What the customer sees
+
+<Screenshot
+  id="subscriptions/check-out/checkout-page"
+  caption="The hosted checkout page"
+  shows="The checkout page for Acme on Growth, monthly: the order summary with the Add promotion code link, billing details, and the card payment form with the total due"
+/>
+
+1. **The order**: the plan, its charges, what is due today and what recurs, and the trial if there is one.
+2. **Billing details**: name, legal name, address and tax number, used on the invoices.
+3. **Payment**: card or direct debit, as the subscription's payment methods and your [payment settings](/settings/payment-methods) allow.
+4. **A promotion code**: **Add promotion code** applies a coupon before paying. It is hidden when the subscription already has a coupon. See [Coupons](/pricing/coupons).
+
+After paying, the customer sees a confirmation, or is sent to your `success_url`.
+
+## Start a subscription at checkout from the app
+
+<Steps>
+  <Step title="Create the subscription">
+    In **Billing > Subscriptions > New subscription**, set **When it starts** to **At checkout**. The subscription is created **Pending**.
+  </Step>
+  <Step title="Send the link">
+    On the subscription, click **Copy checkout link** and send it to the customer. **Actions > Open checkout** opens the page yourself.
+  </Step>
+  <Step title="The customer pays">
+    The subscription becomes **Active**.
+  </Step>
+</Steps>
+
+## Create a checkout session through the API
+
+A session names the purchase as `POST /api/v2/subscriptions` does: the customer, the plan and option, seats, levels, add-ons, coupons, its offer and trial.
+
+```bash
+curl https://api.meteroid.com/api/v2/checkout-sessions \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customer": "acme",
+    "plan": "growth",
+    "option": "monthly",
+    "quantities": { "seats": "5" },
+    "success_url": "https://app.acme.example/billing?checkout=done",
+    "cancel_url": "https://app.acme.example/billing",
+    "expires_in_hours": 24
+  }'
+```
+
+Redirect the customer to the `url` in the response. Once paid, the session names its `subscription`.
+
+| Field | Meaning |
+| --- | --- |
+| `success_url` | Where the customer is sent once paid, with `checkout_session_id` appended. Absolute http(s) URL. |
+| `cancel_url` | Offered to the customer to leave without paying. |
+| `expires_in_hours` | 1 to 8760; 1 by default; 0 for never. |
+| `start_date` | When billing starts: today or later, up to 60 months ahead. The day it is paid when left out or already passed. |
+| `coupons` | Coupons by id or code, redeemed when it is paid. |
+| `metadata` | Your own key-value data, read back as sent. |
+
+| Session status | Meaning |
+| --- | --- |
+| `created` | Waiting for the customer. |
+| `awaiting_payment` | Paid and being confirmed, or failed and open to a retry. |
+| `completed` | Paid: the subscription is created. |
+| `expired` | Past its expiry, unpaid. |
+| `cancelled` | Cancelled before it was paid: `POST /api/v2/checkout-sessions/{id}/cancel`. |
+
+`GET /api/v2/checkout-sessions/{id}` reads a session; `GET /api/v2/checkout-sessions` lists them, filtered by customer.
+
+## Rules
+
+* **No backdating.** A checkout starts on the day it is paid or later, never in the past. To start a subscription in the past, create it directly; see [Backdating](/subscriptions/creating-a-subscription#backdating).
+* **Currency.** A checkout is sold in the customer's currency when the plan has prices in it.
+* **Direct debit settles later.** A direct debit takes days to clear. The checkout completes when the debit is submitted: the customer is told their payment is processing, and the subscription starts. If the debit fails later, the invoice is unpaid and the subscription shows **Past due**.
+* **Payments go through your provider.** Meteroid never holds the money: your payment provider collects it.
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Storefront" icon="store" href="/pricing/storefront">
+    Pricing pages and purchase links.
+  </Card>
+  <Card title="Create a subscription" icon="plus" href="/subscriptions/creating-a-subscription">
+    Every way to start a subscription.
+  </Card>
+  <Card title="Payment methods" icon="credit-card" href="/settings/payment-methods">
+    Card, direct debit and bank transfer.
+  </Card>
+  <Card title="Offers and trials" icon="gift" href="/pricing/offers-and-trials">
+    Trials that ask for a card at sign-up.
+  </Card>
+</CardGroup>

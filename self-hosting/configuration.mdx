@@ -46,7 +46,7 @@ evaluated in UTC.
 | `METEROID_PUBLIC_URL` | `https://app.meteroid.com` | Public URL of the web app, used in the links Meteroid generates (emails, portal, checkout). |
 | `METEROID_REST_API_EXTERNAL_URL` | `http://127.0.0.1:8080` | Public URL of the REST API, used for file links in the portal and for the OAuth and SSO callbacks. |
 | `METEROID_REST_API_LISTEN_ADDRESS` | `127.0.0.1:8080` | Address the REST API listens on. In a container, `0.0.0.0:<port>`. |
-| `OPENEXCHANGERATES_API_KEY` | none | An [Open Exchange Rates](https://openexchangerates.org) key for currency rates. Without it, Meteroid uses its own public rates service, meant for testing. |
+| `OPENEXCHANGERATES_API_KEY` | none | An [Open Exchange Rates](https://openexchangerates.org) key for the hourly currency rates. Without it, Meteroid uses its own public rates API (see Exchange rates below). |
 | `REDIS_URL`, `REDIS_PASSWORD` | none | Redis, sharing rate limits and caches across replicas. The API enforces rate limits only with it; without it, no rate limits apply. |
 | `MAILER_SMTP_HOST` | none | SMTP server. Without it, no email is sent. |
 | `MAILER_FROM` | none | Sender of account and alert emails, for example `Billing <billing@example.com>`. **Required once `MAILER_SMTP_HOST` is set**: the process refuses to start without it. |
@@ -61,6 +61,20 @@ evaluated in UTC.
 | `MAILER_SMTP_TLS` | `true` | Use TLS with the SMTP server. |
 | `MAILER_CUSTOMER_FROM_ADDR` | the address of `MAILER_FROM` | Address customer emails (invoices, receipts, reminders) are sent from, behind each invoicing entity's sender name. |
 | `MAILER_REPLY_TO` | none | Reply-To of account and alert emails. |
+
+**Exchange rates**
+
+Meteroid converts currencies for reporting. At its first start, the API loads historical rates;
+then the worker takes current rates every hour.
+
+| Variable | Default | Description |
+|---|---|---|
+| `METEROID_RATES_URL` | `https://api.metero.id/oss/v1` | Rates API of the historical backfill, always read, and of the hourly rates without `OPENEXCHANGERATES_API_KEY`. Set it to a rates API you host for an offline installation. When it cannot be reached, the API logs a warning, starts anyway and retries the backfill at its next start. |
+
+A custom rates API must answer like the default one: `GET {url}/historical-rates` returns the
+history as Parquet (`base_currency` USD, `timestamp` in Unix seconds, a column per currency), and
+`GET {url}/rates/{base}?symbols=…` the latest rates as Open Exchange Rates-style JSON (`base`,
+`rates`, `timestamp`).
 
 **Object storage**
 
@@ -82,6 +96,9 @@ evaluated in UTC.
 | `OAUTH_HUBSPOT_CLIENT_ID`, `OAUTH_HUBSPOT_CLIENT_SECRET` | none | OAuth app of the HubSpot connector. |
 | `OAUTH_PENNYLANE_CLIENT_ID`, `OAUTH_PENNYLANE_CLIENT_SECRET` | none | OAuth app of the Pennylane connector. |
 | `ENABLE_MULTI_ORGANIZATION` | `false` | Allow several organizations on the installation. Takes effect only on the Enterprise images, with a license that includes several organizations; ignored by the open-source edition. |
+| `ORGANIZATIONS_PER_USER` | `10` | With several organizations: how many a user may admin, those deleted in the last day included. `0` for no limit. |
+| `ORGANIZATION_LIMIT_EXEMPT_DOMAINS` | none | Comma-separated email domains whose users have no organization limit. |
+| `PORTAL_LEGACY_TOKENS_ACCEPTED_UNTIL` | none | A date (`2027-03-31`). After it, portal links issued as non-expiring tokens by earlier releases stop working. |
 | `ADMIN_ORGANIZATION_ID` | none | Enterprise images with several organizations: the organization whose admins are the installation's platform admins. They manage its [license](/self-hosting/editions#license-your-installation). |
 
 **Outgoing webhooks**
@@ -121,9 +138,11 @@ are counted per tenant, except the client routes, counted per customer.
 | Variables (Production, other tenants) | Defaults | Limit |
 |---|---|---|
 | `RATE_LIMIT_REST_PROD_RPS`, `RATE_LIMIT_REST_NO_PROD_RPS` | `100`, `25` | REST API requests per second, per tenant. |
-| `RATE_LIMIT_REST_PROD_METERING_RPS`, `RATE_LIMIT_REST_NON_PROD_METERING_RPS` | `500`, `125` | Requests per second to the event ingestion routes (`/api/v1/events/`), per tenant, instead of the limit above. |
+| `RATE_LIMIT_REST_PROD_METERING_RPS`, `RATE_LIMIT_REST_NON_PROD_METERING_RPS` | `500`, `125` | Requests per second to the event ingestion routes (`/api/v1/events/`, `/api/v2/events/`), per tenant, instead of the limit above. |
 | `RATE_LIMIT_REST_PROD_METERING_EPS`, `RATE_LIMIT_REST_NON_PROD_METERING_EPS` | `5000`, `1250` | Ingested events per second, per tenant, on top of the request limit. |
 | `RATE_LIMIT_REST_CLIENT_PROD_RPS`, `RATE_LIMIT_REST_CLIENT_NON_PROD_RPS` | `20`, `5` | Requests per second on the browser-facing client routes, per customer. |
+| `RATE_LIMIT_REST_PUBLISHABLE_PROD_RPS`, `RATE_LIMIT_REST_PUBLISHABLE_NON_PROD_RPS` | `50`, `10` | Requests per second on the client API's public routes, per publishable key. |
+| `RATE_LIMIT_REST_PROD_CHECK_RPS`, `RATE_LIMIT_REST_NON_PROD_CHECK_RPS` | `1000`, `250` | Entitlement and wallet checks per second, per tenant, in a bucket of their own. |
 | `RATE_LIMIT_REST_PROD_USAGE_COSTS_RPM`, `RATE_LIMIT_REST_NON_PROD_USAGE_COSTS_RPM` | `600`, `120` | Usage cost reads per minute, per tenant. |
 | `RATE_LIMIT_GRPC_RPM` | `60` | gRPC API requests per minute, per method, counted per signed-in user, per portal or checkout session, or per client IP address on the purchase-link calls. |
 
@@ -132,10 +151,13 @@ are counted per tenant, except the client routes, counted per customer.
 | Variable | Default | Description |
 |---|---|---|
 | `RECONCILIATION_ENABLED` | `true` | Poll payment providers for transactions stuck in pending. |
-| `DRAFT_REFRESH_ENABLED`, `DRAFT_REFRESH_CRON` | `true`, `25 * * * *` | Refresh stale draft invoices. |
-| `PAYMENT_REMINDERS_ENABLED`, `PAYMENT_REMINDER_SWEEP_CRON` | `true`, `*/15 * * * *` | Send due payment reminders (dunning). Each invoicing entity's send window still applies. |
+| `BILLING_CONTROLLER_SWEEP_CRON` | `41 3 * * *` | Daily sweep that recomputes when each subscription is next billed. |
+| `PAYMENT_REMINDERS_ENABLED`, `PAYMENT_REMINDER_SWEEP_CRON` | `true`, `*/15 * * * *` | Send due payment reminders. Each invoicing entity's send window still applies. |
+| `CARD_EXPIRY_NOTICES_ENABLED`, `CARD_EXPIRY_SWEEP_CRON` | `true`, `20 8 * * *` | Notify customers whose card is about to expire. |
+| `ENTITLEMENT_VALIDITY_SCAN_CRON` | `*/5 * * * *` | Apply entitlements that start or end at a given date. |
 | `VAT_REVALIDATION_CRON` | `0 4 * * *` | Re-validate customers' VAT numbers. |
 | `TENANT_DELETION_CLEANUP_CRON` | `0 3 * * FRI` | Permanently delete the tenants scheduled for deletion. |
+| `SANDBOX_SEED_CONCURRENCY` | `2` | Sandbox tenants filled with sample data at once, per worker replica. |
 
 **Instance bootstrap (API)**
 
@@ -157,9 +179,11 @@ stands down. Re-running it converges on the same objects.
 
 | Variable | Default | Description |
 |---|---|---|
-| `METEROID_TELEMETRY` | `on` in the official images | The [anonymous daily report](/self-hosting/telemetry), sent by the worker. `off` turns it off. |
+| `METEROID_TELEMETRY` | `on` in the official images, off in builds from source | The [anonymous daily report](/self-hosting/telemetry), sent by the worker. `off` turns it off. |
 | `METEROID_TELEMETRY_DEBUG` | none | Log the report instead of sending it. |
 | `DO_NOT_TRACK` | none | Any value other than empty, `0`, `false`, `off` or `no` turns the report off. |
+| `ANALYTICS_ENABLED` | none | `false` turns the report off, as it turned off the tracking of earlier releases. |
+| `METEROID_DEPLOYMENT` | set by the image or chart | How the installation is deployed (`docker-compose`, `helm`), reported in the telemetry. |
 | `TELEMETRY_TRACING_ENABLED`, `TELEMETRY_METRICS_ENABLED` | `false` | Export OpenTelemetry traces and metrics. |
 | `TELEMETRY_OTEL_ENDPOINT` | `http://127.0.0.1:4317` | OTLP (gRPC) collector endpoint. |
 
@@ -170,13 +194,14 @@ The open-source edition does not read these.
 | Variable | Default | Description |
 |---|---|---|
 | `LICENSE_KEY` | none | An offline license. Read at startup: changing it needs a restart. Without a valid license, the installation runs on the free tier. |
-| `LICENSE_ACTIVATION_CODE` | none | An activation code, redeemed by the worker when the installation holds no online license yet. You can also enter it in **Settings → License**. |
+| `LICENSE_ACTIVATION_CODE` | none | An activation code, redeemed by the worker when the installation holds no online license yet. You can also enter it in **Settings > License**. |
 | `LICENSE_SERVER_URL` | `https://api.meteroid.com` | The server an online license is activated and refreshed against. |
+| `QUOTE_SEAL_SIGNING_KEY` | none | Base64 of a 32-byte Ed25519 seed that seals the certificates of verified quote signatures. Unset, certificates are issued unsealed. Generate one with `openssl rand -base64 32`. |
 | `ANALYTICS_API_EXTERNAL_URL` | `METERING_API_EXTERNAL_URL` | Address of the analytics service. The Enterprise metering API serves it, so leave it unset. |
 | `ANALYTICS_PROJECTION_ENABLED` | `true` | Copy billing data into ClickHouse for Intelligence. Set `false` to keep billing data out of ClickHouse. |
 | `ANALYTICS_ALERTS_ENABLED` | `true` | Evaluate Intelligence alerts. |
-| `TARGET_SNAPSHOT_CRON` | `15 * * * *` | When daily target snapshots are taken (Steering). |
-| `CUSTOMER_ACTIVATION_CRON` | `40 * * * *` | When customer activation is derived (Customer signals). |
+| `TARGET_SNAPSHOT_CRON` | `15 * * * *` | When daily [target](/finance/targets) snapshots are taken. |
+| `CUSTOMER_ACTIVATION_CRON` | `40 * * * *` | When customer [activation](/analytics/activation) is derived. |
 
 ## Metering API
 
@@ -206,6 +231,7 @@ The open-source edition does not read these.
 | `CLICKHOUSE_CONSUMER_INSERT_QUORUM` | `auto` | Replicas that must confirm an event insert. `auto` is a majority. On two replicas, `1` keeps ingesting during a replica outage, at the risk of duplicates. |
 | `CLICKHOUSE_CONSUMER_INSERT_QUORUM_TIMEOUT_MS` | `30000` | Timeout of that confirmation. |
 | `CLICKHOUSE_CONSUMER_INSERT_RETRY_BUDGET_MS` | `240000` | How long a failed insert is retried before the consumer restarts. |
+| `CLICKHOUSE_CONSUMER_FLUSH_INTERVAL_MS` | `500` | Longest wait before a batch of events is written to ClickHouse. |
 | `KAFKA_RAW_TOPIC` | `meteroid-events-raw` | Topic usage events go through. |
 | `KAFKA_SECURITY_PROTOCOL`, `KAFKA_SASL_MECHANISM` | none | Kafka security, for example `SASL_PLAINTEXT` and `SCRAM-SHA-512`. |
 | `KAFKA_SASL_USERNAME`, `KAFKA_SASL_PASSWORD` | none | Kafka credentials. |
@@ -213,7 +239,22 @@ The open-source edition does not read these.
 | `KAFKA_PRODUCER_QUEUE_MIB` | `400` | Producer buffer size, in MiB. |
 | `KAFKA_MESSAGE_TIMEOUT_MS` | `20000` | Delivery timeout of an event to Kafka. |
 | `KAFKA_COMPRESSION_CODEC` | `none` | `none`, `gzip`, `snappy`, `lz4` or `zstd`. |
+| `KAFKA_CONSUMER_GROUP` | `clickhouse-events-raw` | Consumer group that writes events to ClickHouse. |
 | `TELEMETRY_TRACING_ENABLED`, `TELEMETRY_METRICS_ENABLED`, `TELEMETRY_OTEL_ENDPOINT` | as above | OpenTelemetry export. |
+
+### Events archive
+
+The metering API can copy the raw events topic to object storage, the log Kafka and ClickHouse are
+rebuilt from after a disaster. It is off until `EVENTS_ARCHIVE_URL` is set. With Helm, set
+`metering.eventsArchive.*`.
+
+| Variable | Default | Description |
+|---|---|---|
+| `EVENTS_ARCHIVE_URL` | none | `s3://<bucket>/<prefix>`, or `file:///<path>`. |
+| `EVENTS_ARCHIVE_S3_ENDPOINT`, `EVENTS_ARCHIVE_S3_REGION` | none | Endpoint and region of an S3-compatible bucket. |
+| `EVENTS_ARCHIVE_S3_ACCESS_KEY_ID`, `EVENTS_ARCHIVE_S3_SECRET_ACCESS_KEY` | none | Its credentials. |
+| `EVENTS_ARCHIVE_FLUSH_SECONDS` | `60` | The recovery point: events reach the bucket at most this late. |
+| `EVENTS_ARCHIVE_MAX_BATCH_MIB` | `16` | Largest file written at once, in MiB. |
 
 ## Web
 

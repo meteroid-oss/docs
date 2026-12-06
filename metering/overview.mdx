@@ -1,0 +1,88 @@
+---
+title: "Metering"
+sidebarTitle: "Overview"
+description: "Understand how usage events become metrics, usage lines and invoices, and what happens to late or repeated events."
+---
+
+Metering turns what your customers do in your product into amounts on their invoices. Your app sends a **usage event** each time something billable happens. Meteroid counts the events with **metrics**, prices the counts with the plan's usage charges, and puts the result on the customer's invoice.
+
+## From event to invoice
+
+| Step | What it is | Example |
+| --- | --- | --- |
+| **Event** | One thing that happened, sent by your app: an event code, a customer, a time, properties | `api_call` for Acme at 09:12, `{"endpoint": "/search", "workspace_id": "ws_design"}` |
+| **Metric** | A rule that filters and aggregates events of one code over a billing period | **API calls**: count of `api_call` events |
+| **Usage charge** | A price on a metric, in a plan | $0.002 per call |
+| **Usage line** | The metric's total for the period, priced, on the invoice | API calls · 40,000 × $0.002 · $80.00 |
+
+You send raw events and Meteroid does the arithmetic. Do not pre-aggregate: send one event per call, per job or per gigabyte reported, and let the metric sum or count them.
+
+One event can feed several metrics. An `api_call` event can count toward **API calls** and, with a filter on `endpoint`, toward **Search calls**.
+
+## A worked example
+
+Acme is on the Growth plan: a $49.00 monthly fee, billed in advance, and **API calls** at $0.002 per call, billed in arrears.
+
+In March, Acme's app sends 40,000 `api_call` events. The invoice that closes March shows:
+
+| Line | Amount |
+| --- | --- |
+| API calls, March, 40,000 × $0.002 | $80.00 |
+| Growth, monthly fee, April | $49.00 |
+| **Total** | **$129.00** |
+
+The draft invoice updates as events arrive, so Acme's usage to date is visible all month. When the period ends, the invoice is finalized and its usage no longer changes.
+
+## Events are counted once
+
+Every event carries an `event_id` you choose. Meteroid keeps the **first** event it receives for an `event_id` and customer, and ignores any later copy for 35 days, even if its values differ.
+
+This makes sending safe to retry: if a request times out, send the same batch again. Events already received count once.
+
+<Warning>
+  To fix an event that was already received, do not resend it with the same `event_id`: the copy is ignored. Amend or void it instead. See [Correcting events](/metering/correcting-events).
+</Warning>
+
+## Late events
+
+An event's timestamp decides which billing period it counts in, not the time it arrives.
+
+| The event arrives | It is |
+| --- | --- |
+| While its period's invoice is still a draft | Counted on that draft |
+| After its period's invoice was finalized | Stored, but never billed: a finalized invoice does not change |
+| More than 24 hours after its timestamp | Refused, unless you send it with `allow_backfilling` (up to 13 months back) |
+
+To give late events time to arrive, set a **Grace period (hours)** in **Settings > Billing > Invoices**: a period's invoice waits that long after the period ends before it is finalized. See [Invoice settings](/settings/invoices-settings).
+
+## Who pays for an event
+
+By default, an event counts toward the subscriptions of the customer it names. When one customer has several workspaces, sites or projects, each with its own subscription, a metric can be **attributed to** a resource type: each event then goes to the subscription of the workspace it names. See [Usage attribution](/resources/usage-attribution).
+
+## Where usage shows
+
+| Where | What you see |
+| --- | --- |
+| **Developers > Events** | Every event received, live, with its properties. Rejected events of the last 24 hours |
+| **Catalog > Metrics** | Each metric's definition, with a preview of its usage |
+| **Catalog > Metrics > Usage** | Usage of every metric this month, with charges and top customers. See [Usage insights](/metering/usage-insights) |
+| The customer page, **Usage & revenue** | The customer's usage per metric |
+| The customer page, **Overview** | **Unattributed usage**: usage no subscription bills |
+| A draft invoice | Usage lines priced so far |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Billable metrics" icon="chart-bar" href="/metering/billable-metrics">
+    Define what to count: aggregations, filters, units and grouping.
+  </Card>
+  <Card title="Sending events" icon="paper-plane" href="/metering/sending-events">
+    Send events from your app with the API, or import a CSV.
+  </Card>
+  <Card title="Correcting events" icon="pen-to-square" href="/metering/correcting-events">
+    Amend or void events already received.
+  </Card>
+  <Card title="Usage attribution" icon="sitemap" href="/resources/usage-attribution">
+    Bill each workspace or site on its own subscription.
+  </Card>
+</CardGroup>

@@ -1,0 +1,164 @@
+---
+title: "Phases"
+description: "Change what a subscription bills over time: intro prices, ramps, yearly increases, and deals signed with a price schedule."
+---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+import { Availability } from "/snippets/availability.jsx";
+
+A phase is a stretch of a subscription with its own terms: other prices, charges added or removed, a seat floor, a minimum, a discount or temporary access. Use phases for an intro price, a ramp over the first year, a pilot followed by the full plan, or a price increase each year.
+
+<Availability />
+
+## How phases work
+
+You set phases in three places. They use the same model and the same editor.
+
+| Where | Called | Applies to |
+| --- | --- | --- |
+| A plan | **Pricing over time** | Every new subscription to that version, counted from its billing start |
+| A subscription | **Timeline** | That subscription only |
+| A quote | **Price schedule** | The subscription the quote converts to, once signed |
+
+A phase states what the subscription bills for its window. What it leaves out bills as sold. Editing one phase never changes another.
+
+A phase can:
+
+- reprice any charge, with any pricing model, as an amount or (on a plan sold in several currencies) a share of the list price;
+- add or remove a charge or an add-on for its window;
+- set a seat floor ("at least 10 seats");
+- set or end a [minimum commitment](/contracts/minimum-commitments);
+- give promotions: a discount, credit or feature access, ending with the phase at the latest;
+- switch the subscription to another plan from its start.
+
+## Example: an intro price
+
+Platform lists at $500 a month. New customers pay $250 for 3 months, then $400 until the end of the first year, then the list price.
+
+| Phase | Months | Platform | Billed over the phase |
+| --- | --- | --- | --- |
+| Intro | 1 to 3 | $250 | $750.00 |
+| Year 1 | 4 to 12 | $400 | $3,600.00 |
+| List price | From month 13 | $500 | $500.00 a month |
+
+The first year bills $4,350.00 instead of $6,000.00 at list price. Seats and usage bill as sold throughout.
+
+## Phases on a plan
+
+<Steps>
+  <Step title="Open a draft">
+    Open the plan in a draft. Under the prices, find **Pricing over time**.
+  </Step>
+  <Step title="Add phases">
+    Click **Add an intro price** (or **Edit phases** when some exist). Set the month each phase starts from and the price of each charge in it. A charge left at **List price** bills as listed.
+  </Step>
+  <Step title="Use the full schedule for more">
+    Click **Full schedule** to add or remove charges and add-ons, seat floors, a minimum, promotions or a plan switch.
+  </Step>
+  <Step title="Publish">
+    Phases are part of the version. New subscriptions on it start with them; existing ones keep theirs.
+  </Step>
+</Steps>
+
+On a published plan, **Phases** shows the schedule above the prices, in months from each subscription's billing start. A subscription created from the plan can change its phases at creation (they show **Changed from the plan**), or later on its timeline.
+
+<Screenshot
+  id="pricing/phases/plan-pricing-over-time"
+  caption="A plan's intro price"
+  shows="Plan Growth draft > Pricing over time: phases 'Intro' (months 1–3, Platform $250), 'Year 1' (months 4–12, Platform $400), 'List price' (from month 13)"
+/>
+
+## A subscription's timeline
+
+The **Timeline** on a subscription shows its phases, the price each charge bills over time, dated add-ons and discounts, promotions and the contract term, with a line for today.
+
+| Action | Use it to |
+| --- | --- |
+| **Edit schedule…** | Open the schedule editor: add, change or remove phases |
+| **Add for a period…** | Add one dated item: a **Discount** on one charge, an **Add-on** for a window (free or paid, ending or converting to paid), or **Feature access** until a date |
+| **Give…** | Give an offer or redeem a coupon. See [Offers and trials](/pricing/offers-and-trials#give-an-offer) |
+
+### The schedule editor
+
+One column per phase (its label, start and length: a duration, **Until cancelled** or **Forever**), one row per item:
+
+| Rows | What you set |
+| --- | --- |
+| **Charges** | The price of each charge in each phase, or **Not in this phase** |
+| **Add-ons** | Add-ons added, priced or removed for a phase |
+| **Seats, at least** | The seat floor |
+| **Minimum and plan** | The minimum commitment and a plan switch |
+| **Discounts and features** | Promotions given with the phase |
+
+The footer shows **Billed over the phase**, **Recurring a month** and the **Contract value**. Review the invoices before and after, then **Apply changes**.
+
+Started phases stay as signed. To change a running phase from a given day, edit it from that day: Meteroid adds a phase starting inside the period, settled on that day like an immediate amendment.
+
+## A quote's price schedule
+
+On a quote, **Price schedule** holds the phases the customer signs. It starts **When signed** (or on the quote's start date), and **Start from the plan's ramp** copies the plan's phases to adjust them. When the quote is signed and converted, the schedule is written on the subscription. See [Quotes](/quotes/create-and-manage-quotes).
+
+## Rules
+
+| Rule | Detail |
+| --- | --- |
+| Phase starts | In whole months from the billing start (a free trial's end), and a whole number of every period the phase's charges bill on: a 6-month phase on an annual fee is refused |
+| Renewal dates | A phase starts on a renewal. Only a phase marked prorated starts inside a period |
+| Billing day | A subscription with phases bills on its start day |
+| Absolute terms | Each phase states its own prices. A charge it leaves out returns to its price as sold |
+| Amendments | A one-off amendment is permanent: a phase still to start keeps its own price for the charges it reprices |
+| Inside a period | A phase starting inside a period under a minimum only adds or raises charges |
+| Promotions | End with their phase at the latest |
+| Several currencies | On a plan sold in several currencies, plan phases take shares of the list price, not amounts |
+
+## Phases, coupons or rollouts
+
+| You want | Use |
+| --- | --- |
+| A different price for months 1–3 on every new subscription | Plan phases |
+| A negotiated ramp for one customer | Subscription phases, or a quote's price schedule |
+| A percentage off for N months, redeemed with a code | A [coupon](/pricing/coupons) |
+| A price increase for existing customers | A [rollout](/subscriptions/rollouts) |
+| A price increase at each contract renewal | The term's uplift. See [Contract terms](/contracts/contract-terms) |
+
+## API
+
+Set a plan draft's phases:
+
+```bash
+curl -X PUT https://api.meteroid.com/api/v2/plans/growth/draft/phases \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "phases": [
+      { "offset_months": 0, "label": "Intro", "charges": [{ "plan_charge": "platform", "price": "250" }] },
+      { "offset_months": 3, "label": "Year 1", "charges": [{ "plan_charge": "platform", "price": "400" }] },
+      { "offset_months": 12, "label": "List price" }
+    ]
+  }'
+```
+
+| Endpoint | Does |
+| --- | --- |
+| `PUT /api/v2/plans/{id_or_code}/draft/phases` | Replaces the draft's phases; `[]` removes them |
+| `POST /api/v2/subscriptions` with `phases` | Creates a subscription with its own phases instead of the plan's |
+| `GET /api/v2/subscriptions/{id_or_external_id}/phases` | Reads the timeline |
+| `POST /api/v2/subscriptions/{id_or_external_id}/phases/preview` | Previews an edit |
+| `POST /api/v2/subscriptions/{id_or_external_id}/phases` | Applies an edit. Needs an `Idempotency-Key` header |
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Startup ramp" icon="rocket" href="/guides/startup-ramp">
+    A discounted first year, step by step.
+  </Card>
+  <Card title="Contract terms" icon="file-signature" href="/contracts/contract-terms">
+    Term, renewal, notice and uplift.
+  </Card>
+  <Card title="Offers and trials" icon="gift" href="/pricing/offers-and-trials">
+    Trials and grants at the start of a subscription.
+  </Card>
+  <Card title="Changing a subscription" icon="pen" href="/subscriptions/changing-a-subscription">
+    Amend a subscription or change its plan.
+  </Card>
+</CardGroup>

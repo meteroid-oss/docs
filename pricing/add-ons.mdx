@@ -1,0 +1,119 @@
+---
+title: "Add-ons"
+description: "Sell optional extras on top of a plan, set how many a subscription can hold, and let customers add them from the portal."
+---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+An add-on is an extra a customer can attach to a subscription: priority support, an extra workspace pack, a premium module. It has its own price and entitlements, and you choose which plans offer it.
+
+## How add-ons work
+
+| Setting | Choices |
+| --- | --- |
+| Charge | Any charge kind: a fixed fee, seats, usage. See [Charges](/pricing/charges) |
+| **Prices** | One price per currency and billing period |
+| **Per subscription** | **One**, **Up to** N, or **Any number** |
+| **Self-serve** | **Themselves, from their portal**, or **No, your team adds it** |
+| Entitlements | The features it grants. See [Granting access](/entitlements/granting-access) |
+| **Offered with** | The plans whose subscriptions can hold it |
+
+A subscription sees an add-on where it has a price in the subscription's currency, on the billing period of the option bought. An add-on charging per seat is held once and bills the subscription's seat count.
+
+**Example.** Priority support at $199 a month, **One** per subscription, offered with Growth. A Growth customer billed on the 1st adds it on March 16:
+
+| Invoice | Line | Amount |
+| --- | --- | --- |
+| March 16 (adjustment) | Priority support, March 16 to 31: $199 × 16/31 | $102.71 |
+| April 1 | Growth fees + Priority support (April) | Growth + $199.00 |
+
+Removing an add-on mid-period credits its unused advance.
+
+## Create an add-on
+
+<Steps>
+  <Step title="Open the add-ons">
+    Go to **Catalog > Add-ons** and click **New add-on**.
+  </Step>
+  <Step title="Name and price it">
+    Name a new add-on, or pick a catalog product for it to sell. Choose what it charges for, its price and **Currency**. Other currencies are priced once it is created.
+  </Step>
+  <Step title="Set how it is sold">
+    Under **How it is sold**, set **Per subscription** and **Self-serve**. Pick its **Product line**.
+  </Step>
+  <Step title="Create">
+    Click **Create add-on**. On its page, add prices in other currencies and billing periods, and its entitlements.
+  </Step>
+</Steps>
+
+Changes on the add-on page apply at once. Subscriptions that already have the add-on keep their price.
+
+<Screenshot
+  id="pricing/add-ons/new-add-on"
+  caption="Creating an add-on"
+  shows="Catalog > Add-ons > New add-on: name 'Priority support', A fixed fee $199 every month, Currency USD, Per subscription One, Self-serve on"
+/>
+
+## Offer it with a plan
+
+1. Open the plan in a draft.
+2. Under **More for this plan**, open **Add-ons** and pick the add-ons to offer.
+3. Publish the draft.
+
+The add-ons a plan offers are part of its version. Free plans offer no priced add-on. To stop offering an add-on with a plan, remove it from the add-on's **Offered with** list or from the plan's next version; subscriptions that have it keep it at their price.
+
+## Add it to a subscription
+
+| Where | How |
+| --- | --- |
+| Creating the subscription | Pick the add-ons and their quantity |
+| An existing subscription | **Amend subscription**. See [Changing a subscription](/subscriptions/changing-a-subscription) |
+| For a period only | **Add for a period…** > **Add-on**: free or paid, then ending or converting to its catalog price. See [Phases](/pricing/phases#a-subscriptions-timeline) |
+| With an offer | An **Add-on** grant, free for a while. See [Offers and trials](/pricing/offers-and-trials) |
+| By the customer | In the portal, when **Self-serve** is on. See [Portal policies](/portal/policies) |
+
+## API
+
+```bash
+curl https://api.meteroid.com/api/v2/add-ons \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "code": "priority-support",
+    "name": "Priority support",
+    "charge": {
+      "product": "support",
+      "preset": "flat_fee",
+      "prices": [
+        { "currency": "USD", "cadence": "monthly", "model": { "type": "flat", "price": "199" } }
+      ]
+    },
+    "max_instances": 1,
+    "self_serviceable": true,
+    "entitlements": [{ "feature": "priority_support", "value": { "type": "on" } }]
+  }'
+```
+
+| Endpoint | Does |
+| --- | --- |
+| `POST /api/v2/add-ons`, `PATCH /api/v2/add-ons/{id_or_code}` | Creates or edits an add-on |
+| `POST /api/v2/add-ons/{id_or_code}/archive`, `…/unarchive` | Archives or unarchives it |
+| `add_ons` on a plan draft | The add-ons a version offers: `[{ "add_on": "priority-support" }]` |
+| `add_ons` on `POST /api/v2/subscriptions` | The add-ons a new subscription holds |
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Plans" icon="layer-group" href="/pricing/plans">
+    The plan's extras and versions.
+  </Card>
+  <Card title="Coupons" icon="ticket" href="/pricing/coupons">
+    Discounts scoped to add-ons.
+  </Card>
+  <Card title="Granting access" icon="key" href="/entitlements/granting-access">
+    The features an add-on grants.
+  </Card>
+  <Card title="Changing a subscription" icon="pen" href="/subscriptions/changing-a-subscription">
+    Add or remove add-ons on a subscription.
+  </Card>
+</CardGroup>

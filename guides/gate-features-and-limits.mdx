@@ -1,0 +1,141 @@
+---
+title: "Gate features and limits"
+description: "Grant SSO, seats and API calls through your plans, check them from your app, and keep counts accurate, from the catalog to the code."
+---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+## The case
+
+Your product has three plans. SSO is for the top plan only, each workspace has a seat limit, and API calls are limited per month. Today these rules live in your code, so every pricing change needs a release. You want the plans in Meteroid to decide, and your app to ask.
+
+## The result
+
+| Feature | Starter | Growth | Scale |
+| --- | --- | --- | --- |
+| **SSO** | Off | Off | On |
+| **Seats**, per workspace | 3 | 10 | 25 |
+| **API calls**, per month | 100,000 | 1,000,000 | 1,000,000, then overage |
+
+Your app checks SSO at login, seats before inviting a member, and API calls at the edge. When Acme upgrades its Design workspace from Growth to Scale, the next check answers 25 seats and SSO on, with no change in your code.
+
+## Steps
+
+<Steps>
+  <Step title="Create the features">
+    Go to **Catalog > Features** and click **New feature** three times:
+
+    * **SSO**: **On/off**.
+    * **Seats**: **Usage limit**, **Unit** "seats", **How usage is counted** **By your app**, **Applies per** Workspace, **Alerts at (%)** 80, 100.
+    * **API calls**: **Usage limit**, **From usage events**, **Metric** API calls, **Resets** **Each billing period**, **When the limit is reached** **Deny access**, **Grace (%)** 10.
+
+    See [Features](/entitlements/features).
+  </Step>
+  <Step title="Grant them in each plan">
+    On a draft of each plan, open the **Entitlements** section and click **Add entitlement** for each row of the table above. On Scale's **API calls** row, click **Override policy** and choose **Allow overage**. Publish each plan.
+  </Step>
+  <Step title="Price the overage">
+    Usage past an **Allow overage** limit is billed only if the plan prices it. On Scale, add a usage charge on API calls whose first 1,000,000 calls are free. See [Charges](/pricing/charges).
+  </Step>
+  <Step title="Check from your app">
+    Call the check before each gated action, from your backend with a secret key (below).
+  </Step>
+  <Step title="Report seat counts">
+    Tell Meteroid when a member joins or leaves a workspace (below).
+  </Step>
+</Steps>
+
+<Screenshot
+  id="guides/gate-features-and-limits/growth-entitlements"
+  caption="Growth's entitlements"
+  shows="Plan Growth, draft, Entitlements section: rows SSO · Set to off, Seats · Each workspace · Set to 10, API calls · Set to 1,000,000 with the feature's policy Each billing period, Deny access, Grace 10%"
+/>
+
+## Check before each action
+
+```bash
+curl -X POST https://api.meteroid.com/api/v2/customers/acme/entitlements/check \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "feature": "seats", "resource": { "type": "workspace", "key": "ws_design" } }'
+```
+
+Act on `allowed`. When it is `false`, `reason` tells you what to show:
+
+| `reason` | Show |
+| --- | --- |
+| `limit_reached` | "Your workspace has used its 10 seats. Upgrade for more." |
+| `not_entitled` | An upgrade prompt for the plan that includes the feature |
+| `not_subscribed` | A plan picker for this workspace |
+| `usage_unavailable` | Your fallback, then retry at `retry_at` |
+| `resource_required` | Nothing to the user: your code left out the workspace |
+
+See [Checking access](/entitlements/checking-access#reasons) for every reason and field.
+
+## Report seat counts
+
+Seats are counted by your app. When a member joins Design, add one; when one leaves, add minus one. The `Idempotency-Key` makes retries safe:
+
+```bash
+curl -X POST https://api.meteroid.com/api/v2/customers/acme/entitlements/seats/usage \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Idempotency-Key: member-joined-usr_8812-ws_design" \
+  -H "Content-Type: application/json" \
+  -d '{ "add": "1", "resource": { "type": "workspace", "key": "ws_design" } }'
+```
+
+Once a day, send the true count with `{"set": "8", …}` to correct any drift. See [Report counts from your app](/entitlements/checking-access#report-counts-from-your-app).
+
+API calls need no reporting: the events you already send for billing count against the limit.
+
+## Cache what can be cached
+
+At login, read every feature at once and keep it:
+
+```bash
+curl "https://api.meteroid.com/api/v2/customers/acme/entitlements?resource[type]=workspace&resource[key]=ws_design" \
+  -H "Authorization: Bearer $METEROID_API_KEY"
+```
+
+* Use the snapshot for **SSO** and other on/off or value features. Refresh it with `If-None-Match` and its `etag`: `304` means nothing changed.
+* Check **Seats** and **API calls** before each use: usage is not part of the etag. Never cache an answer that allows when `near_limit` is true.
+* Decide a fallback for when Meteroid cannot answer: allow for SSO and API calls, so an outage never locks customers out, and refuse new seats.
+
+## Example month
+
+On Growth, Acme makes API calls through the month:
+
+| Usage | Check answer | What happens |
+| --- | --- | --- |
+| 800,000 | Allowed | Webhook `entitlement.usage_threshold_reached` at 80%, if the feature alerts at 80 |
+| 1,050,000 | Allowed, within the 10% grace | |
+| 1,100,000 | Refused, `limit_reached`, `retry_at` the next period | Your edge returns 429 with an upgrade link |
+
+On Scale, the same month never refuses: calls past 1,000,000 come back `in_overage: true`, and the usage charge bills them.
+
+## Variations
+
+**A design partner needs more.** On the customer's **Entitlements** tab, add an override: **Seats**, **Raise to** 20, with an end date. The partner keeps 20 seats even on Growth, and gets 25 if they move to Scale. See [Granting access](/entitlements/granting-access#overrides).
+
+**A seat pack.** Create an add-on "Extra seats" that **Adds** 5 seats. Each pack bought raises the workspace's limit by 5. See [Add-ons](/pricing/add-ons).
+
+**A cap across all workspaces.** Add **Seats**, **Across all workspaces**, on the customer's plan or as an override. A check then passes only when the workspace and the customer both have room. See [Bill several workspaces](/guides/bill-several-workspaces#variations).
+
+**Fewer seats in sandboxes.** On Growth, add a second **Seats** row, **Only when…** environment is `sandbox`, **Set to** 3. The more specific row wins for sandbox workspaces.
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Entitlements overview" icon="key" href="/entitlements/overview">
+    How rows from plans, add-ons and overrides combine.
+  </Card>
+  <Card title="Features" icon="toggle-on" href="/entitlements/features">
+    Counting, resets and behaviour at the limit.
+  </Card>
+  <Card title="Checking access" icon="shield-check" href="/entitlements/checking-access">
+    The check, the snapshot and count reports.
+  </Card>
+  <Card title="Webhooks" icon="bell" href="/developers/webhooks">
+    Receive limit alerts in your systems.
+  </Card>
+</CardGroup>

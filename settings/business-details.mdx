@@ -1,0 +1,84 @@
+---
+title: "Business details"
+description: "Set the legal identity, contacts and accounting currency printed on your invoices, for each invoicing entity."
+---
+
+import { Availability } from "/snippets/availability.jsx";
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+Your business details are the company your customers buy from: its legal name, address, tax numbers and contacts. Meteroid prints them on every invoice, credit note and quote, and uses the billing country to work out tax.
+
+Each set of details belongs to an **invoicing entity**. Most companies have one. Add more when you sell through several legal companies, for example a US and a French subsidiary, each with its own invoices, numbering and bank accounts.
+
+<Availability product="Billing Plus" />
+
+Every workspace has one invoicing entity. More entities come with Billing Plus.
+
+Open **Settings > Workspace > Business details**.
+
+<Screenshot
+  id="settings/business-details/billing-details"
+  caption="Business details of the default invoicing entity"
+  shows="Settings > Workspace > Business details for Acme Inc.: the entity selector with the Default badge, the Billing details section with legal name, address and VAT number, and the Invoice contact section"
+/>
+
+## Billing details
+
+| Field | What it is for |
+| --- | --- |
+| **Legal name** | The company name printed on invoices. |
+| **Invoice entity ID** | The entity's ID, to copy into API calls. |
+| **Address line 1**, **Address line 2**, **Zip code**, **State**, **City** | The address printed on invoices. |
+| **Country** | The incorporation country. Set when the entity is created and can't be changed. |
+| **VAT number / Tax ID** | Printed on invoices. Needed for reverse charge and e-invoicing. |
+| **National company registration number** | For example a SIREN in France or a company number in the UK. |
+
+## Invoice contact
+
+**Contact name**, **Phone** and **Email** are printed on invoices. The portal also points customers to this contact when they want to downgrade or need more credit.
+
+## E-invoicing address
+
+Fill these when your customers send or receive structured e-invoices:
+
+* **Scheme**: the CEF EAS code of the address, for example `0225`.
+* **Address**: your identifier in that scheme.
+
+The invoice format itself is chosen in [Invoices settings](/settings/invoices-settings).
+
+## Accounting currency
+
+The **Accounting currency** of the entity comes from its billing country, and is fixed once set.
+
+## Add an invoicing entity
+
+<Steps>
+  <Step title="Open the entity selector">
+    Click the entity selector at the top of the page, then **New invoicing entity**.
+  </Step>
+  <Step title="Describe the company">
+    Enter the **Legal name** and the **Incorporation country**. For Belgium and Switzerland, also pick the **Invoice language**: Belgian language law decides which language invoices must use, so check it before choosing.
+  </Step>
+  <Step title="Create it">
+    Click **Create entity**, then fill in its billing details, branding and payment methods.
+  </Step>
+</Steps>
+
+The first entity carries the **Default** badge: new customers are linked to it unless you pick another. When you reach your limit, the selector shows how many invoicing entities your organization can hold per tenant.
+
+Each entity has its own [branding](/settings/branding), [invoice settings](/settings/invoices-settings) and [payment methods](/settings/payment-methods).
+
+<CardGroup cols={2}>
+  <Card title="Branding" icon="palette" href="/settings/branding">
+    Logo, colors and language of invoices, emails and portals.
+  </Card>
+  <Card title="Invoices settings" icon="file-invoice" href="/settings/invoices-settings">
+    Numbering, net terms, footers and e-invoicing.
+  </Card>
+  <Card title="Payment methods" icon="credit-card" href="/settings/payment-methods">
+    Route cards, direct debit and bank transfers.
+  </Card>
+  <Card title="Taxes" icon="percent" href="/finance/taxes">
+    How tax is calculated from these details.
+  </Card>
+</CardGroup>

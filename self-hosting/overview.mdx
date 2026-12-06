@@ -26,7 +26,7 @@ They run their migrations when they start, and each can run several replicas. Th
 | ClickHouse with Keeper | Usage events |
 | Kafka, or a compatible broker such as Redpanda | Usage event ingestion |
 | S3-compatible object storage, or a local directory on one machine | Invoice PDFs, logos, uploaded files |
-| Redis (optional) | API rate limits across replicas |
+| Redis (optional) | API rate limits: without it, the API is not rate limited |
 | SMTP server (optional) | Emails |
 
 ## Ways to deploy
@@ -50,8 +50,9 @@ The open-source edition, built from
 [meteroid-oss/meteroid](https://github.com/meteroid-oss/meteroid) under AGPL-3.0, contains
 what a single-entity business needs to bill its customers end to end, and we publish its images.
 The default images run the Enterprise edition: it is free for companies under 50 employees and
-€2M in annual revenue, adds features such as credit units and packs, portal self-service,
-revenue reports and tax reports, and a license unlocks the rest. Both receive every bug fix and security
+€2M in annual revenue, adds features such as offers, rollouts, phases, credit units and packs,
+portal self-service and embedding, finance exports and revenue reports, and a license unlocks the
+rest, product by product. Both receive every bug fix and security
 patch.
 
 In production, we recommend the Enterprise edition with the Helm chart, or
@@ -65,6 +66,11 @@ and `latest` tags to it. Pin the exact version in your deployment and change it 
 upgrade, so that every process runs the same release and nothing changes on a restart.
 
 The Helm chart is versioned with Meteroid: chart `2.0.0` runs the `2.0.0` images.
+
+Upgrades are forward-only: the processes migrate the database when they start, and going back
+means restoring a backup taken before the upgrade. A release whose migrations change what the
+previous release reads needs its API and worker stopped before the new ones start: read the
+release notes, and back up first.
 
 ## Next steps
 

@@ -1,33 +1,82 @@
 ---
-title: Tenants
+title: "Tenants"
+description: "Keep production billing apart from development, staging and sandbox environments, and promote a tenant when it is ready."
 ---
 
-Meteroid allows you to manage multiple environments through Tenants. To create a new Tenant, click Tenant (upper left) > New Tenant.
-<Frame>
-<img
-  src="/public/meteroid-new-tenant.png"
-  alt="New tenants in Meteroid"
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+A tenant is one billing environment of your organization. Your production tenant bills real customers; other tenants let you build and test plans, integrations and emails without touching them.
+
+Each tenant has its own customers, plans, subscriptions, invoices, API keys and integrations. Nothing is shared between tenants.
+
+## Environments
+
+| Environment | Use it to |
+| --- | --- |
+| **Production** | Bill your customers for real and send them their emails. On Meteroid Cloud, your first production tenant comes from [going live](/guides/go-live). |
+| **Development** | Build and test your setup. |
+| **Sandbox (with data)** | Explore Meteroid with sample data. One per organization: you can create a new one once it is deleted. |
+| **Staging**, **QA** | Rehearse changes before production. Requires the Platform product. |
+
+Tenants other than production start with customer emails in Test mode: only your team receives them. See [Customer emails](/settings/customer-emails).
+
+API keys show the environment in their prefix: `prod`, `stg`, `qa`, `dev`, `sand` or `demo`.
+
+### Payment credentials
+
+* A production tenant takes live payment credentials only.
+* Other tenants take test credentials only. Live payment credentials can only be used by a production tenant.
+* The [test gateway](/integrations/test-gateway) is never available in production.
+
+## Create a tenant
+
+Open the tenant switcher at the top left and click **New tenant**. Enter a **Tenant name**, pick an **Environment**, and click **Create tenant**.
+
+<Screenshot
+  id="settings/tenants/new-tenant"
+  caption="Creating a tenant"
+  shows="The New tenant dialog: Tenant name Acme Staging, the Environment options Production, Development, Sandbox (with data), Staging and QA, and the Create tenant button"
 />
-</Frame>
-When creating a Tenant, you can choose from three types of environments:
 
-* **Production** – Your live environment, connected to real Customers and payment providers.
-* **Development** – A test environment to simulate your setup.
+## Tenant settings
 
-<Info>You cannot connect a Stripe account in Development mode. </Info>
+Open **Settings > Workspace > General**.
 
-* **Sandbox** – A pre-filled demo environment with fake data, ideal to explore how Meteroid works.
+* **Organization**: the **Company trade name** used in the app (invoices use the legal name from [Business details](/settings/business-details)), the **Tenant name**, the **Tenant slug** and the **Reporting currency** used across dashboards and reports.
+* **Currencies**: the currencies customers can be billed in. A currency can't be removed once a customer uses it.
+* **Product lines**: a product line groups the plans its customers move between, e.g. Starter, Growth and Scale of one product. Most workspaces need one; more come with Billing Plus.
+* **Pending deletion**: tenants deleted in the last 24 hours, which you can restore.
 
-In **Settings > General**, you can further personalize each Tenant’s settings:
+## Promote to production
 
-* **Company Trade Name** – This name is used within the Platform but does not appear on invoices. To update invoice details, go to Settings > Merchant.
-* **Tenant Name** – You can modify this field as needed. To create a new tenant, go to **Tenant > New Tenant** (upper left).
-* **Tenant Slug** – Customize the tenant slug name. Different tenant types (e.g., Production, Staging, Development, QA) can be created for various use cases.
+A tenant you set up and tested can become your production tenant, so you don't rebuild it. In the danger zone of **Settings > Workspace > General**, click **Promote to production**.
 
-💡 Only changes in Production Tenants affect End Users and financial transactions.
+* Everything stays: customers, plans, subscriptions and settings.
+* API keys become production keys.
+* Payment providers stay connected: replace their test keys with live ones. Disconnect the test gateway first.
+* Customer emails stay with your team until you set them **Live**.
+* A production tenant can't be deleted.
+* Invoices finalized before the promotion don't count as production revenue.
 
-* **Reporting Currency** – This currency is used exclusively for reporting and dashboards presented in the Reports section. It does not affect Plans & Invoices.
+A checklist then walks you through what is left before billing for real.
 
-<mark></mark>
+## Regenerate or delete
 
-📌 Note: Only Customers are shared across Tenants. All other data (Plans, Subscriptions, Metrics, Invoices, etc.) is Tenant-specific and cannot be accessed across environments.
+* **Regenerate sandbox** deletes the sandbox and creates it again with fresh sample data.
+* **Delete tenant** is for admins, and for tenants other than production. Deleting your last tenant deletes the organization.
+* **Delete organization** deletes every tenant and the organization.
+
+<CardGroup cols={2}>
+  <Card title="Go live" icon="rocket" href="/guides/go-live">
+    From test setup to real billing.
+  </Card>
+  <Card title="Customer emails" icon="envelope" href="/settings/customer-emails">
+    Test mode and going Live.
+  </Card>
+  <Card title="Members and roles" icon="users" href="/settings/members-and-roles">
+    Who can access the organization.
+  </Card>
+  <Card title="API" icon="code" href="/developers/api">
+    Keys per tenant and environment.
+  </Card>
+</CardGroup>

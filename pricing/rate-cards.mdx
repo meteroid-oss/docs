@@ -1,0 +1,170 @@
+---
+title: "Rate cards and rates by dimension"
+sidebarTitle: "Rate cards"
+description: "Price usage by event properties such as region or tier, share one table of rates across plans, and keep rates up to date from a date."
+---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+Some usage is priced by what it is: calls from one region cost more than another, a premium tier more than a standard one. A rate card holds one rate per combination of event properties and prices that usage for every plan that uses it. Changing a rate on the card reprices all those plans from a date, with no new plan version.
+
+## Rates in a plan or on a card
+
+A usage charge priced **By dimension** takes its **Rates** from one of two places:
+
+|  | **Rates in this plan** | **From a rate card** |
+| --- | --- | --- |
+| Where rates live | In the plan version | On the card, under the metric |
+| Shared by several plans | No | Yes |
+| Change a rate | New plan version, or the product's **Rates by dimension** | On the card, from a date |
+| Best for | A few rates, specific to one plan | Many rates, changed often, the same across plans |
+
+## How a rate is found
+
+A card is **Rated by** one to four event properties, in order. Each row has a key: one pattern per property.
+
+| Pattern | Matches |
+| --- | --- |
+| `eu-west` | Exactly that value |
+| `eu-*` | Any value starting with `eu-` |
+| `*` | Any value, or none. A row of `*` everywhere is the "any other" rate |
+
+When several rows match, the most specific on the first property wins, then on the next. Rates are per a unit size (per call, per 1,000, per 1,000,000).
+
+**Example.** A card for API calls, rated by `region` then `tier`, per 1,000 calls, in USD:
+
+| Key | Rate per 1,000 |
+| --- | --- |
+| `eu-*`, `*` | $0.40 |
+| `eu-west`, `premium` | $0.90 |
+| `us-*`, `*` | $0.30 |
+| `*`, `*` | $0.50 |
+
+In March, a customer makes 2,000,000 calls in `eu-west` premium, 1,000,000 in `eu-central` standard and 500,000 in `ap-south`:
+
+| Usage | Matching row | Amount |
+| --- | --- | --- |
+| 2,000,000 `eu-west`, `premium` | `eu-west`, `premium` | 2,000 × $0.90 = $1,800.00 |
+| 1,000,000 `eu-central`, `standard` | `eu-*`, `*` | 1,000 × $0.40 = $400.00 |
+| 500,000 `ap-south` | `*`, `*` | 500 × $0.50 = $250.00 |
+| **Total** |  | **$2,450.00** |
+
+Usage no row matches either **Holds the invoice** until you add a rate, or is **Left unbilled**. You choose when you create the card.
+
+## Create a rate card
+
+A card rates one metric that adds up: a sum or a count, without a segmentation matrix.
+
+<Steps>
+  <Step title="Open the metric">
+    Go to **Catalog > Metrics** and open the metric. Under **Rate cards**, click **New rate card**.
+  </Step>
+  <Step title="Describe it">
+    Enter a **Name** and a **Code**, choose the properties it is **Rated by** (the first decides between equally specific rows), the unit size and what unmatched usage does.
+  </Step>
+  <Step title="Enter the rates">
+    Type the rates, one row per key and a column per currency, or **Import rates** from a CSV file.
+  </Step>
+  <Step title="Use it in a plan">
+    In a plan draft, add a **Usage** charge on the metric, priced **By dimension**, with **Rates** set to **From a rate card**.
+  </Step>
+</Steps>
+
+A plan can scale the card's rates (1.2 bills 20% above the card) and override a few keys with its own rates. A price set in a plan can also be saved as a new card with **Save as a rate card**.
+
+<Screenshot
+  id="pricing/rate-cards/rate-card-sheet"
+  caption="A rate card"
+  shows="Catalog > Metrics > API calls > Rate cards > 'API rates': the Rates tab with rows eu-*/*, eu-west/premium, us-*/*, */* and a USD column, the 'Changes apply' date set to the first of next month"
+/>
+
+## Change rates
+
+On the card, type a new rate to set it, clear a rate to remove its row, and pick when **Changes apply** (today by default). Nothing changes until you save.
+
+| Rule | Detail |
+| --- | --- |
+| From a date | A change applies from today or a later day. Earlier days keep their rates |
+| Mid-period | A period a change falls in is split: each part is billed at the rates of its first day |
+| First rate of a key | May start on a past day, so usage held for a missing rate bills at it |
+| Removal | From its day, the key matches nothing and its usage falls to the next matching row |
+| History | The **History** tab lists every change with who made it. **Export CSV** downloads the rates |
+
+**Example.** `us-*` goes from $0.30 to $0.35 per 1,000 from March 15. A customer with 1,400,000 `us-east` calls before the 15th and 1,700,000 after is billed 1,400 × $0.30 + 1,700 × $0.35 = $420.00 + $595.00 = $1,015.00 for March.
+
+## Keep rates by dimension up to date
+
+A product priced **By dimension** with rates in its plans lists its rows under **Rates by dimension**, on the product's page in **Catalog > Products**. When the metric gains or loses dimension values, each row shows a status:
+
+| Status | Meaning |
+| --- | --- |
+| **Active** | The value has a rate |
+| **Missing** | A value of the metric has no rate yet, typically after adding values to the metric |
+| **Orphaned** | A value removed from the metric still has a rate |
+
+<Steps>
+  <Step title="Add the missing rows">
+    Click **Add missing**, select the rows and enter their rates (or a **Default price**).
+  </Step>
+  <Step title="Preview">
+    Click **Preview**: it shows the rows to add or remove, the prices and subscriptions affected and the impacted plans and versions.
+  </Step>
+  <Step title="Apply from a date">
+    Set **Effective from** (today or later) and click **Apply**. Every plan using the product gets the rows, with no new version.
+  </Step>
+</Steps>
+
+Orphaned rows are removed the same way, with **Remove N orphaned row(s)**. To change an existing rate in a plan, publish a new plan version, or move the rates to a rate card.
+
+## API
+
+```bash
+curl https://api.meteroid.com/api/v2/rate-cards \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "code": "api-rates",
+    "name": "API rates",
+    "metric": "api-calls",
+    "dimensions": ["region", "tier"],
+    "unit_size": "1000",
+    "on_unmatched": "hold"
+  }'
+
+curl -X PATCH https://api.meteroid.com/api/v2/rate-cards/api-rates/rates \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "effective_from": "2027-03-15",
+    "rates": [
+      { "key": ["us-*", "*"], "currency": "USD", "rate": "0.35" },
+      { "key": ["*", "*"], "currency": "USD", "rate": "0.50", "label": "Any other" }
+    ]
+  }'
+```
+
+| Endpoint | Does |
+| --- | --- |
+| `POST /api/v2/rate-cards` | Creates a card: `metric`, `dimensions`, `unit_size`, `on_unmatched` (`hold` or `ignore`) |
+| `PATCH /api/v2/rate-cards/{id_or_code}/rates` | Sets or removes rates from `effective_from` |
+| `GET /api/v2/rate-cards/{id_or_code}/changes` | Lists the changes |
+| `POST /api/v2/rate-cards/{id_or_code}/archive`, `…/unarchive` | Archives or unarchives |
+
+In a plan, a charge uses a card with `"model": { "type": "rate_card", "rate_card": "api-rates", "multiplier": "1.2" }`, or holds its own rates with `"type": "dimension_rates"`.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Charges" icon="calculator" href="/pricing/charges">
+    Pricing models, including By dimension.
+  </Card>
+  <Card title="Billable metrics" icon="chart-line" href="/metering/billable-metrics">
+    The metric and properties a card rates.
+  </Card>
+  <Card title="Sending events" icon="paper-plane" href="/metering/sending-events">
+    Put the dimension values in event properties.
+  </Card>
+  <Card title="Rollouts" icon="arrows-rotate" href="/subscriptions/rollouts">
+    Move subscriptions to a new plan version.
+  </Card>
+</CardGroup>

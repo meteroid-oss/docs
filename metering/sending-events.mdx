@@ -1,0 +1,150 @@
+---
+title: "Sending events"
+description: "Send usage events from your app with the ingest API, or import them from a CSV file, and find the ones Meteroid rejected."
+---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+Your app reports usage by sending **events** to Meteroid: one per API call, job, token batch or measurement. Metrics read them to compute what each customer owes. This page covers what an event contains, how to send it, and how to see what was rejected.
+
+## What an event contains
+
+| Field | Required | What it is |
+| --- | --- | --- |
+| `event_id` | Yes | Your unique id for the event, 1 to 255 characters. A UUID or ULID is recommended |
+| `code` | Yes | The event code metrics read, such as `api_call` |
+| `customer` | Yes | The customer, by its Meteroid id (`cus_…`) or its **Alias (external ID)** |
+| `timestamp` | No | When it happened, RFC 3339 (`2026-11-26T09:12:44Z`). The time Meteroid receives it when left out |
+| `properties` | No | Key-value pairs metrics filter, aggregate and group by: `{"tokens": 1832, "model": "large"}` |
+
+Property values are strings, numbers or booleans. Meteroid stores them as text: `1832`, `true`.
+
+<Tip>
+  Name customers by the id you already have: set it as the customer's **Alias (external ID)** when you create them in Meteroid, and send it as `customer`. You never need to store Meteroid ids in your app.
+</Tip>
+
+### Choosing the event id
+
+Meteroid keeps the first event it receives for an `event_id` and customer, and ignores later copies for 35 days. Build the id from your own record (the request id, the job id, `"{workspace}-{day}-storage"`) so a retry or a re-run of your exporter sends the same id and is counted once.
+
+### Naming a workspace, site or project
+
+When a metric is attributed to a resource type, put the resource's key in the properties: `{"workspace_id": "ws_design"}`. The event then counts toward that workspace's subscription. See [Usage attribution](/resources/usage-attribution).
+
+## Send events with the API
+
+`POST /api/v2/events/ingest` takes 1 to 500 events, with a body of 1 MB at most.
+
+```bash
+curl -X POST https://api.meteroid.com/api/v2/events/ingest \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "events": [
+      {
+        "event_id": "01JDQ6K3W8Z4N2V7R5T9X1M3B6",
+        "code": "api_call",
+        "customer": "acme",
+        "timestamp": "2026-11-26T09:12:44Z",
+        "properties": { "endpoint": "/search", "workspace_id": "ws_design" }
+      }
+    ]
+  }'
+```
+
+The response says how many events were accepted:
+
+```json
+{ "accepted": 1, "rejected": [] }
+```
+
+| Option | Default | Effect |
+| --- | --- | --- |
+| `allow_backfilling` | `false` | Accept timestamps up to 13 months in the past, instead of 24 hours |
+| `allow_partial_failures` | `false` | Ingest the valid events of a batch and list the others in `rejected`. Without it, one invalid event refuses the whole batch |
+
+A refused batch answers `422`, each invalid event at its position (`/events/3/customer`). Fix them and send the batch again: events already received count once.
+
+### Timestamps
+
+* Without `allow_backfilling`, a timestamp must be between 24 hours ago and 1 hour from now.
+* With it, up to 13 months back.
+* An event dated in a period whose invoice is already finalized is stored, but never billed. See [Late events](/metering/overview#late-events).
+
+### Throughput
+
+Each tenant has a limit of events per second.
+
+| Status | Meaning | What to do |
+| --- | --- | --- |
+| `429` | Too many requests or events | Retry after a short wait, with backoff |
+| `413` | The batch holds more events than the per-second limit lets one request count | Split the batch |
+| `503` | Metering is briefly unavailable | Retry the same batch |
+
+Retrying is always safe: events are deduplicated by `event_id` and customer.
+
+### API v1
+
+`POST /api/v1/events/ingest` still works. It takes 1 to 100 events, names the customer in `customer_id` (Meteroid id or alias), and takes properties as strings. New integrations should use v2.
+
+## Import events from a CSV file
+
+Use a CSV import to load history or to fix a gap after an outage.
+
+<Steps>
+  <Step title="Prepare the file">
+    Include a header row. Lines starting with `#` are ignored.
+
+    | Column | Required | Notes |
+    | --- | --- | --- |
+    | `event_code` | Yes | The event code |
+    | `customer_id` | Yes | The Meteroid customer id or alias |
+    | `event_id` | No | Generated when empty. Set it to make re-imports safe |
+    | `timestamp` | No | ISO 8601. The import time when empty |
+    | any other column | No | Becomes a property of the event |
+  </Step>
+  <Step title="Upload it">
+    Go to **Developers > Events**, click **Import CSV**, choose the file and its delimiter. Check **Reject on error** to refuse a whole chunk when one row is invalid; otherwise valid rows are imported and errors reported.
+  </Step>
+  <Step title="Follow the import">
+    The import runs as a batch job. Follow its progress, and see each failed row with its error, in [Batch jobs](/settings/batch-jobs).
+  </Step>
+</Steps>
+
+Imported events can be dated up to 13 months back. Importing the same file twice is flagged; rows with an `event_id` already received are ignored either way.
+
+## Check what arrived
+
+**Developers > Events** lists every event received, newest first. Filter by customer, event code and date, sort by event time or by arrival, and click **Live** to watch events stream in. Open an event to see its properties.
+
+When events were rejected in the last 24 hours, a notice at the top of the page counts them by reason:
+
+| Reason | Usual cause |
+| --- | --- |
+| **Unknown customer** | The `customer` matches no Meteroid id or alias. Create the customer, or fix the alias |
+| **Invalid timestamp** | Older than 24 hours without `allow_backfilling`, or more than 1 hour ahead |
+| **Invalid event** | A missing or malformed field |
+| **Other** | Anything else |
+
+<Screenshot
+  id="metering/sending-events/events-page"
+  caption="Events, with the rejected-events notice"
+  shows="Developers > Events: the list of api_call events for Acme with their properties, and the yellow notice '12 events rejected in the last 24 h · Unknown customer 12' above the list"
+/>
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Billable metrics" icon="chart-bar" href="/metering/billable-metrics">
+    Turn events into billable quantities.
+  </Card>
+  <Card title="Correcting events" icon="pen-to-square" href="/metering/correcting-events">
+    Amend or void events already received.
+  </Card>
+  <Card title="API" icon="code" href="/developers/api">
+    Authentication, keys and the API reference.
+  </Card>
+  <Card title="Usage attribution" icon="sitemap" href="/resources/usage-attribution">
+    Route events to each workspace's subscription.
+  </Card>
+</CardGroup>

@@ -1,11 +1,103 @@
 ---
-title: What is a subscription?
+title: "What is a subscription?"
 sidebarTitle: "Overview"
+description: "Understand how a subscription ties a customer to a plan, how it moves through its statuses, and how its billing periods are cut."
 ---
 
-In Meteroid, **a subscription connects a Customer to a specific Plan**, specifying what products or services they can access and how they are charged.
+A subscription is what a customer bought: one plan, at one price, in one currency, from a start date until it is cancelled or ends. It decides what Meteroid invoices, when, and what the customer can use.
 
-Subscriptions can start immediately or be scheduled to begin in the future. Similarly, cancellations can take effect instantly or be scheduled for a later date. A Customer can have one or multiple subscriptions active at the same time. As Invoices are handled at the subscription level, a Customer will receive a separate Invoice for each Subscription.
+import { Screenshot } from "/snippets/screenshot.jsx";
 
-Meteroid’s flexible subscription model allows you to manage different payment cadences, renewal rules, and make changes easily as your business or Customers' needs evolve.
+## What a subscription holds
 
+| Part | What it is |
+| --- | --- |
+| **Customer** | Who pays. A customer can hold several subscriptions at once. |
+| **Plan, version and option** | What is sold, at the prices of one published version, for one option (e.g. Monthly or Annual). See [Plans](/pricing/plans). |
+| **Its own pricing** | Seats, levels, prices overridden, charges and add-ons added or removed for this customer only. The plan itself never changes. |
+| **Dates** | When it starts, how long it lasts, and its billing day. |
+| **Billing configuration** | Net terms, payment method, whether invoices are finalized and charged automatically, purchase order, invoice memo. |
+| **Subscribed for** | The whole customer, or one of the customer's resources (a workspace, a project). See [Subscriptions for a resource](#subscriptions-for-a-resource). |
+
+A subscription keeps the plan version it was sold on. Publishing a new version changes nothing for existing customers until you move them with a [rollout](/subscriptions/rollouts).
+
+Each subscription is invoiced on its own: a customer with two subscriptions receives two invoices per period, unless you merge them with [invoice consolidation](/invoices/consolidation).
+
+## Lifecycle and statuses
+
+<Screenshot
+  id="subscriptions/what-is-a-subscription/list"
+  caption="The subscriptions list"
+  shows="Billing > Subscriptions: the list with Acme rows in Active, Trial, Pending and Canceled, one Active row showing the red Past due badge"
+/>
+
+| Status | Meaning |
+| --- | --- |
+| **Pending** | Created but not started: its start date is ahead, or it waits for the customer's checkout or for you to activate it. Nothing is billed. |
+| **Trial** | In its trial. A free trial bills nothing; a paid trial bills its trial price. |
+| **Trial Expired** | A free trial ended on a paid plan without the checkout that starts billing. |
+| **Active** | Live and billing. |
+| **Canceled** | Cancelled after it was active. It no longer bills. |
+| **Aborted** | Cancelled before it was ever active. Nothing was billed. |
+| **Ended** | Reached the end date it was created with. |
+
+**Past due** replaces **Active** or **Trial** on the badge when the subscription has an overdue invoice or a failed payment. It is a warning, not a status: the subscription keeps billing, and [payment recovery](/retention/payment-recovery) keeps collecting.
+
+A cancellation dated in the future leaves the subscription **Active** until that date; its page shows when it ends.
+
+## Billing periods and the billing day
+
+A subscription bills in periods: a month, a quarter, a year, as its plan option sets. Fixed fees and seats are billed **in advance**, at the start of each period. Usage is billed **in arrears**, on the invoice that follows the period.
+
+The **billing cycle** sets the day each period starts:
+
+| Billing cycle | Periods start on |
+| --- | --- |
+| **Anniversary of the start date** | The day of the month it started (the default). |
+| **1st of the month** | The 1st. |
+| **Day N** | Any day from 1 to 31; the last day of shorter months. |
+
+When the start date is not on the billing day, the first period is shorter and its fees are prorated by days.
+
+**Example.** Growth costs $300.00 a month plus usage. The subscription starts on March 10 with the **1st of the month** billing cycle.
+
+| Invoice | Covers | Amount |
+| --- | --- | --- |
+| March 10 | March 10–31, prorated: $300.00 × 22 / 31 days | $212.90 |
+| April 1 | April fee, plus usage from March 10–31 | $300.00 + usage |
+| May 1 | May fee, plus April usage | $300.00 + usage |
+
+A subscription with [phases](/pricing/phases) always bills on its start day.
+
+## What fixes a customer's currency
+
+A customer pays in one currency. It is set the first time money is involved: a paid subscription, a finalized invoice, or credit added to a wallet. From then on, every subscription of that customer is sold in that currency.
+
+* A plan must have prices in the customer's currency. If it has none, Meteroid refuses the subscription and tells you to add those prices to the plan or pick another option or plan.
+* A subscription to a plan that bills nothing (a free plan) does not fix the currency. If the customer later moves to a paid plan, the subscription takes the customer's currency then.
+* Exchange rates are used for reporting only. Meteroid never converts a price.
+
+See [Currencies and options](/pricing/currencies-and-options).
+
+## Subscriptions for a resource
+
+A plan can be sold for a resource type, such as a workspace or a project. A subscription to it is **subscribed for** one of the customer's resources: usage attributed to that resource is billed on that subscription, and a customer with three workspaces can hold three subscriptions, each with its own plan.
+
+You choose the resource when you create the subscription, and you can change it in **Edit billing settings** until the subscription is active. See [Usage attribution](/resources/usage-attribution) and [Bill several workspaces](/guides/bill-several-workspaces).
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Create a subscription" icon="plus" href="/subscriptions/creating-a-subscription">
+    In the app, by CSV import, through the API or at checkout.
+  </Card>
+  <Card title="Change a subscription" icon="arrows-left-right" href="/subscriptions/changing-a-subscription">
+    Change plan, amend, change seats, with proration.
+  </Card>
+  <Card title="Cancel a subscription" icon="ban" href="/subscriptions/cancelling-a-subscription">
+    When it ends, and the credit note for unused time.
+  </Card>
+  <Card title="Rollouts" icon="route" href="/subscriptions/rollouts">
+    Move existing subscriptions to new prices.
+  </Card>
+</CardGroup>

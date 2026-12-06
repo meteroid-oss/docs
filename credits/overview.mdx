@@ -4,6 +4,8 @@ sidebarTitle: "Overview"
 description: "Sell, include or give credit that pays your customers' invoices and usage before any money is collected."
 ---
 
+import { Screenshot } from "/snippets/screenshot.jsx";
+
 Credit is value a customer holds with you. It is applied automatically to their invoices and usage, before any payment is collected. Customers get credit by **buying it**, by **receiving it with a plan**, or because **you give it**.
 
 Use credit to:
@@ -13,9 +15,11 @@ Use credit to:
 * Offer welcome credit, promotion codes or goodwill credit after an incident
 * Stop or cap usage once the credit runs out
 
-<Frame>
-  <img src="/public/meteroid-credits-customer.png" alt="A customer's credit in Meteroid" />
-</Frame>
+<Screenshot
+  id="credits/overview/customer-credit-tab"
+  caption="A customer's credit"
+  shows="Customers > Acme > Credit tab: the USD wallet with its balance, the period's usage, the Automatic top-up band and the Grants tab"
+/>
 
 ## Wallets and grants
 
@@ -31,7 +35,6 @@ See [Wallets and grants](/credits/wallets-and-grants).
 | --- | --- | --- |
 | What it is | Credit you give: included with a plan, welcome credit, promotion codes, bonus credit, goodwill | Credit the customer paid for: top-ups, paid credit packs, payments received outside Meteroid, overpayments |
 | On the invoice | A price reduction, applied **before tax** (after coupons) | A means of payment, applied **after tax** |
-| On invoices, shown as | **Free credit** (**Promotional credit** on PDFs) | **Credits applied** |
 
 In a money wallet, promotional credit is always used before paid credit.
 
@@ -74,10 +77,12 @@ Usage is priced continuously between invoices, so the wallet shows what is reall
 | **Balance** | Credit on account − unbilled usage |
 | **Scheduled** | Credit granted with a later start date |
 
-The balance is never shown below zero: usage the credit cannot cover is shown as "beyond credit" and billed on the next invoice. To stop serving usage at zero, see [When credit runs out](/credits/limits-and-budgets#when-credit-runs-out).
+**Example.** $900 on account and $520 of usage not invoiced yet: the balance is $380.
+
+The balance is never shown below zero: usage the credit cannot cover is billed on the next invoice. To stop serving usage at zero, see [When credit runs out](/credits/spend-limits#when-credit-runs-out).
 
 <Note>
-  Balances can take a few minutes to update after new usage events.
+  Balances and limits can take a few minutes to update after new usage events, so some usage may be recorded and billed after a limit is reached.
 </Note>
 
 ## Next steps
@@ -87,12 +92,12 @@ The balance is never shown below zero: usage the credit cannot cover is shown as
     Add, remove and expire credit, and how it shows on invoices.
   </Card>
   <Card title="Credit in plans" icon="box" href="/credits/credit-packs">
-    Sell or include credit packs, with bonus and rollover.
+    Include credits or sell credit packs, with bonus and rollover.
   </Card>
   <Card title="Top-ups" icon="arrow-up" href="/credits/top-ups">
     One-off purchases, automatic top-up and low-balance alerts.
   </Card>
-  <Card title="Limits and budgets" icon="gauge" href="/credits/limits-and-budgets">
-    What happens when credit runs out, and spend budgets.
+  <Card title="Spend limits" icon="gauge" href="/credits/spend-limits">
+    What happens when credit runs out, and limits on usage charges.
   </Card>
 </CardGroup>

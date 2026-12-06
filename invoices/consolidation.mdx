@@ -1,0 +1,84 @@
+---
+title: "Invoice consolidation"
+sidebarTitle: "Consolidation"
+description: "Send a customer one invoice, and one charge, for all their subscriptions that renew on the same day."
+---
+
+A customer with several subscriptions gets one invoice per subscription by default. With consolidation, the subscriptions that renew on the same day are merged into a single invoice: one document to approve, one charge on their card, one payment to reconcile.
+
+import { Availability } from "/snippets/availability.jsx";
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+<Availability product="Billing Plus" />
+
+## How it works
+
+Consolidation is switched on per invoicing entity. When a subscription's draft reaches the end of its grace period, Meteroid looks for the customer's other recurring drafts that can merge with it and issues one consolidated invoice instead.
+
+Drafts merge when they share:
+
+* the invoice date, currency and invoicing entity;
+* the payment method, and whether it is charged automatically;
+* whether it is finalized automatically;
+* the net terms and the purchase order.
+
+The subscriptions' own drafts stay, marked **Merged** and linked to the consolidated invoice, which is the only one numbered, sent and charged. Each subscription keeps its own history and MRR.
+
+**Example.** Acme renews two subscriptions on June 1, both in USD, on the same card, net 30:
+
+| Subscription | Draft | Status after merge |
+| --- | --- | --- |
+| Growth | $500.00 | **Merged** |
+| Add-on workspace | $120.00 | **Merged** |
+| Consolidated invoice | $620.00 + 10% tax = $682.00 | **Finalized** |
+
+Acme receives one invoice of $682.00 and one charge. Credit is applied once, on the combined total: with $100.00 of promotional credit, the consolidated invoice is $520.00 + 10% tax = $572.00.
+
+## Turn it on
+
+<Steps>
+  <Step title="Open invoice settings">
+    Go to **Settings > Billing > Invoices** and pick the invoicing entity.
+  </Step>
+  <Step title="Switch it on">
+    Turn on **Consolidate recurring invoices**.
+  </Step>
+  <Step title="Wait for the next renewals">
+    Drafts finalized from then on are merged when they can be.
+  </Step>
+</Steps>
+
+<Screenshot
+  id="invoices/consolidation/setting"
+  caption="Consolidation, per invoicing entity"
+  shows="Settings > Billing > Invoices: the Consolidate recurring invoices switch turned on, its description visible"
+/>
+
+## Read a consolidated invoice
+
+The consolidated invoice reads **Consolidated from 2 subscriptions** and lists each subscription with its plan, its total and a **Document** link to its own draft. It carries the [annexes](/invoices/annexes) of every subscription, titled by plan. A merged draft cannot be edited, finalized or voided on its own: act on the consolidated invoice.
+
+## What is not merged
+
+| Draft | Why |
+| --- | --- |
+| A draft you edited by hand | It is issued exactly as you left it. |
+| A draft that already collected a payment | Merged, its payment would not reach the consolidated invoice. |
+| A one-off, adjustment, usage threshold or final invoice | Only recurring periods merge. |
+| A draft with a different payment method, currency, net terms or purchase order | Not the same charge. |
+
+A subscription in a [volume agreement](/contracts/volume-agreements) waits for its agreement's window to close, and the whole merge waits with it, so the customer still gets one invoice.
+
+## Rules
+
+* If every merged period turns out empty, the consolidated invoice is **Closed**, like an empty period.
+* Turning consolidation off stops new merges; invoices already consolidated stay as they are.
+
+<CardGroup cols={2}>
+  <Card title="Manage invoices" icon="file-invoice" href="/invoices/managing-invoices">
+    Statuses, including Merged.
+  </Card>
+  <Card title="Invoice settings" icon="gear" href="/settings/invoices-settings">
+    The other settings of an invoicing entity.
+  </Card>
+</CardGroup>

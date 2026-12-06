@@ -4,24 +4,23 @@ sidebarTitle: "Upgrading to 2.0"
 description: "Move a self-hosted installation of an earlier public release to Meteroid 2.0."
 ---
 
-This release brings a new baseline to Meteroid OSS, built from the same codebase as Meteroid Cloud and
-Meteroid Enterprise. The open-source edition now includes a lot more, and gets bug fixes and security
-patches much faster.
+Meteroid 2.0 brings a new baseline to Meteroid OSS, built from the same codebase as Meteroid Cloud
+and the Enterprise edition. The open-source edition includes a lot more, and gets bug fixes and
+security patches much faster. The Helm chart is now maintained by our team.
 
-/!\ The open-source edition no longer includes the following features from rc7: several organizations, several invoicing entities, purchase orders on quotes and the legacy customer portal.
-The rebuilt portal in the open-source edition has many additions but doesn't support self-serve plan, add-on and seat changes. If this affects you, please write to hey@meteroid.com!
+<Warning>
+  The open-source edition no longer includes these features of rc7: several organizations,
+  several invoicing entities, purchase orders on quotes and the legacy customer portal. Its
+  rebuilt portal does not support self-serve plan, add-on and seat changes. If this affects you,
+  write to [hey@meteroid.com](mailto:hey@meteroid.com).
+</Warning>
 
-The official Docker images are now Meteroid Enterprise: free for companies under 50 employees and €2M in
-annual revenue, with many Enterprise features included, such as credit units and packs, portal self-service,
-e-invoicing, dunning, tax reports, MRR and revenue reports, and live balances and usage limits. A license
-unlocks the rest. 
-To run the open-source edition only, build the images from this repository. Details in [Editions](/self-hosting/editions) 
-
-
-
-The Helm chart is now officially maintained by our team.
-
----
+The official Docker images now run the Enterprise edition: free for companies under 50 employees
+and €2M in annual revenue, with many features included, such as offers, rollouts, credit units and
+packs, portal self-service and embedding, finance exports and revenue reports. A license unlocks
+the rest. To stay on the open-source edition, run its published images
+(`ghcr.io/meteroid-oss/meteroid-oss-*`) or build them yourself. See
+[Editions](/self-hosting/editions).
 
 This guide is for installations of an earlier public release: the 1.0.0 release candidates
 (`1.0.0-rc1` to `rc7`), the `latest` images (0.19.0), or builds of the `main` or `tip` images.
@@ -54,13 +53,15 @@ changed nothing (see [If the upgrade fails](#if-the-upgrade-fails)).
   `meteroid-worker`, Helm values `worker`.
 - **The official images run the [Enterprise edition](/self-hosting/editions)**, free for
   companies under 50 employees and €2M in annual revenue. The `-ee` image names are deprecated.
+  The open-source images are published as `meteroid-oss-api`, `meteroid-oss-worker`,
+  `meteroid-oss-metering` and `meteroid-oss-web`.
 - **The Helm chart** deploys only Meteroid, no longer PostgreSQL, Kafka or ClickHouse, and its
   version is the Meteroid version.
 - **Telemetry**: the Segment tracking is replaced by an
   [anonymous daily report](/self-hosting/telemetry). `ANALYTICS_ENABLED=false` and
   `DO_NOT_TRACK` still turn it off.
-- **Without a license**, an installation runs one organization, one Production tenant and one
-  invoicing entity per tenant. Existing ones beyond that keep working; only creating more is
+- **Without a license**, an installation runs one organization, one Production tenant, and one
+  invoicing entity and one product line per tenant. Existing ones beyond that keep working; only creating more is
   refused. The `branding=false` options of the portal and embeds are ignored.
 - **Usage events** stored by 0.19 or `1.0.0-rc1` to `rc3` are copied to the 2.0 tables by the
   metering API. Events it cannot convert are kept in `raw_events_unconverted`, for you to review
@@ -233,8 +234,10 @@ while one of its indexes is built.
         helm upgrade meteroid oci://ghcr.io/meteroid-oss/charts/meteroid --version 2.0.0 -f values.yaml
         ```
 
-        The startup probes leave the migrations 30 minutes (`api.httpStartupProbe`,
-        `metering.grpcStartupProbe`).
+        The API's startup probe leaves the migrations up to 60 minutes
+        (`api.httpStartupProbe`), the metering API's 30 minutes (`metering.grpcStartupProbe`). The
+        chart stops the old API and worker pods before starting the new ones (`Recreate`
+        strategy).
       </Step>
     </Steps>
 
@@ -310,7 +313,7 @@ receivers keep verifying signatures without change. Some are imported **disabled
 
 | Endpoint | What to do |
 |---|---|
-| With a sensitive header, whose value Svix never reveals | Enter the value under **Settings → Webhooks**, then enable it. |
+| With a sensitive header, whose value Svix never reveals | Enter the value under **Developers > Webhooks**, then enable it. |
 | With a URL this installation refuses (for example a private address) | Change the URL or `WEBHOOK_ALLOW_PRIVATE_DESTINATIONS`, then enable it. |
 | Filtered on Svix channels, so Svix never sent it events | Check whether it should receive events, then enable it. |
 
@@ -322,7 +325,7 @@ Once you have checked the endpoints, shut Svix down and remove its settings.
 |---|---|
 | `Meteroid needs PostgreSQL 18 or later, and this server runs …` | Nothing was changed. Upgrade PostgreSQL, then start again. |
 | `… message(s) wait in the … queue, which this version removes` | Nothing was changed. Start your previous version until the queue is empty, then start 2.0. |
-| `version(s) … are recorded but their schema changes are missing` | The database was changed by hand or by an unreleased build. Contact us on discord. |
+| `version(s) … are recorded but their schema changes are missing` | The database was changed by hand or by an unreleased build. Contact [hey@meteroid.com](mailto:hey@meteroid.com). |
 | `customer.connected_account_id is set on some rows` | Set the column to `NULL` on those rows, then start again. |
 | `relation "pgmq.q_…" does not exist` | The database was restored from a dump taken with `pgmq` older than 1.6.0. Go back to the old server or volume archive, update `pgmq`, and dump again. |
 | A migration fails | Usually a row listed by the preflight query. Fix it and start again: the migrations resume where they stopped. |

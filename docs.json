@@ -17,10 +17,8 @@
   },
   "colors": {
     "primary": "#000000",
-    
     "light": "#ffffff",
     "dark": "#000000"
-
   },
   "appearance": {
     "default": "dark"
@@ -32,37 +30,77 @@
         "tab": "Docs",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Get started",
             "pages": [
               "home",
-              "introduction/understanding-meteroid",
-              "introduction/get-started-with-meteroid",
+              "introduction/how-meteroid-works",
+              "introduction/quickstart",
               "introduction/glossary"
+            ]
+          },
+          {
+            "group": "Pricing",
+            "pages": [
+              "pricing/overview",
+              "pricing/plans",
+              "pricing/charges",
+              "pricing/currencies-and-options",
+              "pricing/phases",
+              "pricing/offers-and-trials",
+              "pricing/coupons",
+              "pricing/add-ons",
+              "pricing/rate-cards",
+              "pricing/storefront"
+            ]
+          },
+          {
+            "group": "Contracts",
+            "pages": [
+              "contracts/contract-terms",
+              "contracts/minimum-commitments",
+              "contracts/volume-agreements"
             ]
           },
           {
             "group": "Metering",
             "pages": [
+              "metering/overview",
               "metering/billable-metrics",
-              "metering/managing-events"
+              "metering/sending-events",
+              "metering/correcting-events",
+              "metering/usage-insights"
+            ]
+          },
+          {
+            "group": "Resources",
+            "pages": [
+              "resources/overview",
+              "resources/usage-attribution"
+            ]
+          },
+          {
+            "group": "Entitlements",
+            "pages": [
+              "entitlements/overview",
+              "entitlements/features",
+              "entitlements/granting-access",
+              "entitlements/checking-access"
+            ]
+          },
+          {
+            "group": "Customers",
+            "pages": [
+              "customers/managing-customers",
+              "customers/account-hierarchy"
             ]
           },
           {
             "group": "Quotes",
             "pages": [
               "quotes/introduction",
-              "quotes/create-and-manage-quotes"
-            ]
-          },
-          {
-            "group": "Billing",
-            "pages": [
-              "billing/managing-plans",
-              "billing/creating-products-and-modeling-your-pricing",
-              "billing/managing-trials-and-coupons",
-              "billing/managing-add-ons", 
-              "billing/managing-price-updates",
-              "billing/managing-invoice-annexes"
+              "quotes/create-and-manage-quotes",
+              "quotes/signatures",
+              "quotes/cpq"
             ]
           },
           {
@@ -71,37 +109,32 @@
               "subscriptions/what-is-a-subscription",
               "subscriptions/creating-a-subscription",
               "subscriptions/managing-a-subscription",
-              "subscriptions/updating-a-subscription",
+              "subscriptions/changing-a-subscription",
+              "subscriptions/cancelling-a-subscription",
+              "subscriptions/renewals",
+              "subscriptions/rollouts",
               "subscriptions/check-out"
             ]
           },
           {
-            "group": "Customer",
+            "group": "Customer portal",
             "pages": [
-              "customer/managing-customers",
-              "customer/customer-portal"
+              "portal/overview",
+              "portal/policies",
+              "portal/embedding"
             ]
           },
           {
             "group": "Invoices",
             "pages": [
-              "invoices/managing-invoices"
+              "invoices/managing-invoices",
+              "credit-notes/create-and-manage-credit-notes",
+              "invoices/annexes",
+              "invoices/consolidation"
             ]
           },
           {
-            "group": "Credit Notes",
-            "pages": [
-              "credit-notes/create-and-manage-credit-notes"
-            ]
-          },
-          {
-            "group": "Entitlements",
-            "pages": [
-              "entitlements/create-and-manage-entitlements"
-            ]
-          },
-          {
-            "group": "Credits",
+            "group": "Credit",
             "pages": [
               "credits/overview",
               "credits/wallets-and-grants",
@@ -109,8 +142,15 @@
               "credits/credit-units",
               "credits/top-ups",
               "credits/promotional-credit",
-              "credits/limits-and-budgets",
+              "credits/spend-limits",
               "credits/customer-portal"
+            ]
+          },
+          {
+            "group": "Retention",
+            "pages": [
+              "retention/payment-recovery",
+              "retention/cancel-flow"
             ]
           },
           {
@@ -118,32 +158,58 @@
             "pages": [
               "analytics/overview",
               "analytics/reports",
-              "analytics/segments",
-              "analytics/steering",
-              "analytics/customer-signals",
-              "analytics/dashboards"
+              "analytics/dashboards",
+              "analytics/signals",
+              "analytics/activation",
+              "analytics/segments"
+            ]
+          },
+          {
+            "group": "Finance",
+            "pages": [
+              "finance/exports",
+              "finance/taxes",
+              "finance/targets",
+              "finance/datev"
             ]
           },
           {
             "group": "Settings",
             "pages": [
-              "settings/merchant",
+              "settings/business-details",
               "settings/branding",
-              "settings/taxes",
               "settings/invoices-settings",
+              "settings/payment-methods",
               "settings/customer-emails",
+              "settings/notifications",
               "settings/custom-properties",
               "settings/tenants",
-              "settings/payment-methods",
-              "settings/security-management",
-              "settings/single-sign-on"
+              {
+                "group": "Security",
+                "pages": [
+                  "settings/members-and-roles",
+                  "settings/two-factor-authentication",
+                  "settings/single-sign-on",
+                  "settings/audit-log"
+                ]
+              },
+              "settings/batch-jobs"
             ]
           },
           {
-            "group": "Connect",
+            "group": "Platform",
             "pages": [
               "connect/express",
-              "connect/oauth"
+              "connect/oauth",
+              "platform/licensing",
+              "platform/white-label"
+            ]
+          },
+          {
+            "group": "Developers",
+            "pages": [
+              "developers/api",
+              "developers/webhooks"
             ]
           },
           {
@@ -151,7 +217,7 @@
             "pages": [
               "integrations/general-information",
               {
-                "group": "Payment Providers",
+                "group": "Payment providers",
                 "pages": [
                   "integrations/stripe",
                   "integrations/gocardless",
@@ -177,7 +243,7 @@
           {
             "group": "Migration",
             "pages": [
-               "migration/stripe-migration-guide"
+              "migration/stripe-migration-guide"
             ]
           },
           {
@@ -195,10 +261,26 @@
         ]
       },
       {
+        "tab": "Guides",
+        "groups": [
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/bill-several-workspaces",
+              "guides/annual-commitment-with-overage",
+              "guides/startup-ramp",
+              "guides/prepaid-usage-credit",
+              "guides/gate-features-and-limits",
+              "guides/raise-prices",
+              "guides/go-live"
+            ]
+          }
+        ]
+      },
+      {
         "tab": "API Reference",
         "openapi": "https://api.meteroid.com/api-docs/openapi.json",
-                    "collapsed": true
-        
+        "collapsed": true
       },
       {
         "tab": "Changelog",
@@ -213,28 +295,25 @@
       }
     ],
     "global": {
-    "anchors": [
-      {
-        "anchor": "Blog",
-        "href": "https://meteroid.com/blog",
-        "icon": "book"
-
-      },
-      {
-        "anchor": "Talk to us",
-        "href": "https://meteroid.com/talk-to-us",
-        "icon": "message"
-      },
-
-      {
-        "anchor": "GitHub",
-        "href": "https://go.meteroid.com/github",
-        "icon": "github"
-
-      }
-    ]
-  }
-},
+      "anchors": [
+        {
+          "anchor": "Blog",
+          "href": "https://meteroid.com/blog",
+          "icon": "book"
+        },
+        {
+          "anchor": "Talk to us",
+          "href": "https://meteroid.com/talk-to-us",
+          "icon": "message"
+        },
+        {
+          "anchor": "GitHub",
+          "href": "https://go.meteroid.com/github",
+          "icon": "github"
+        }
+      ]
+    }
+  },
   "logo": {
     "light": "/logo/light.svg",
     "dark": "/logo/dark.svg",
@@ -271,17 +350,99 @@
       "enabled": false
     }
   },
- "contextual": {
-   "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "grok",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
- }
+  "contextual": {
+    "options": [
+      "copy",
+      "view",
+      "chatgpt",
+      "claude",
+      "perplexity",
+      "grok",
+      "mcp",
+      "cursor",
+      "vscode"
+    ]
+  },
+  "redirects": [
+    {
+      "source": "/introduction/understanding-meteroid",
+      "destination": "/introduction/how-meteroid-works"
+    },
+    {
+      "source": "/introduction/get-started-with-meteroid",
+      "destination": "/introduction/quickstart"
+    },
+    {
+      "source": "/billing/managing-plans",
+      "destination": "/pricing/plans"
+    },
+    {
+      "source": "/billing/creating-products-and-modeling-your-pricing",
+      "destination": "/pricing/charges"
+    },
+    {
+      "source": "/billing/managing-trials-and-coupons",
+      "destination": "/pricing/offers-and-trials"
+    },
+    {
+      "source": "/billing/managing-add-ons",
+      "destination": "/pricing/add-ons"
+    },
+    {
+      "source": "/billing/managing-price-updates",
+      "destination": "/subscriptions/rollouts"
+    },
+    {
+      "source": "/billing/managing-invoice-annexes",
+      "destination": "/invoices/annexes"
+    },
+    {
+      "source": "/subscriptions/updating-a-subscription",
+      "destination": "/subscriptions/changing-a-subscription"
+    },
+    {
+      "source": "/customer/managing-customers",
+      "destination": "/customers/managing-customers"
+    },
+    {
+      "source": "/customer/customer-portal",
+      "destination": "/portal/overview"
+    },
+    {
+      "source": "/metering/managing-events",
+      "destination": "/metering/sending-events"
+    },
+    {
+      "source": "/entitlements/create-and-manage-entitlements",
+      "destination": "/entitlements/overview"
+    },
+    {
+      "source": "/credits/limits-and-budgets",
+      "destination": "/credits/spend-limits"
+    },
+    {
+      "source": "/analytics/customer-signals",
+      "destination": "/analytics/signals"
+    },
+    {
+      "source": "/analytics/steering",
+      "destination": "/analytics/signals"
+    },
+    {
+      "source": "/settings/merchant",
+      "destination": "/settings/business-details"
+    },
+    {
+      "source": "/settings/taxes",
+      "destination": "/finance/taxes"
+    },
+    {
+      "source": "/settings/security-management",
+      "destination": "/settings/members-and-roles"
+    },
+    {
+      "source": "/settings/integrations",
+      "destination": "/integrations/general-information"
+    }
+  ]
 }

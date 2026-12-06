@@ -1,0 +1,134 @@
+---
+title: "Entitlements"
+sidebarTitle: "Overview"
+description: "Understand how Meteroid decides what each customer, or each of their workspaces, may use: features, where values come from, and how they combine."
+---
+
+Entitlements turn what a customer bought into what your product lets them do: whether they have SSO, how many seats a workspace gets, how many API calls they can make this month. You define **features** once, plans and add-ons grant them, and your app asks Meteroid before letting a customer use one.
+
+Meteroid answers; your product enforces. Nothing in Meteroid blocks a request by itself, so a missing check never locks a customer out.
+
+## Why it matters
+
+* **Sales and finance** change what a plan includes, sell an add-on, or grant a design partner more, without an engineering release.
+* **Engineering** writes one check per feature. When the catalog changes, the answer changes.
+* **Customers** get exactly what they pay for, upgrades take effect immediately, and limits line up with invoices.
+
+## Features
+
+A feature is something your product checks by its code, such as `sso` or `seats`. It has one of three kinds:
+
+| Kind (in the app) | API `type` | Gives | Examples |
+| --- | --- | --- | --- |
+| **On/off** | `boolean` | Included or not | SSO, audit log, priority support |
+| **Value** | `value` | A number, a text, an option from a list, or JSON | Data retention of 90 days, support tier "Gold" |
+| **Usage limit** | `limit` | An amount, **Unlimited**, or not entitled | 10 seats, 1,000,000 API calls a month |
+
+A limit is counted **from usage events** (a metric), **by your app** (you report the count), or **from credits** (the customer's credit balance). See [Features](/entitlements/features).
+
+## Per customer or per workspace
+
+A feature **applies per** customer (the default) or per [resource type](/resources/overview), such as Workspace.
+
+* **SSO** applies per customer: Acme has it or not.
+* **Seats** applies per workspace: each of Acme's workspaces gets its own number of seats, and its own count.
+
+A per-workspace feature can also have a value **across all workspaces**: "10 seats per workspace, at most 50 across all workspaces". A check on a workspace passes only when **both** the workspace and the customer have room.
+
+| Acme | Seats used | Allowed | Check for one more seat |
+| --- | --- | --- | --- |
+| Workspace Design | 7 | 10 per workspace | Room |
+| All workspaces | 50 | 50 across all workspaces | No room |
+| **Answer** | | | **Refused**: the customer-wide cap is reached |
+
+## Where values come from
+
+Each place that can grant a feature writes a **row**: a value, an effect, optionally a condition and dates. Rows apply in this order, each one able to change what the ones before it gave:
+
+| Order | Source | Example |
+| --- | --- | --- |
+| 1 | The feature's **defaults**: for everyone, or for customers holding the feature's product | Every customer gets 3 seats per workspace |
+| 2 | The **plan**, on all its versions | Growth: 10 seats per workspace |
+| 3 | The **plan version** | Growth v2: 12 seats per workspace |
+| 4 | The **subscription** (or the quote it came from, or an offer applied to it) | Negotiated: 15 seats per workspace |
+| 5 | **Add-ons** on the subscription | "Extra seats" pack: +5 seats each |
+| 6 | A **customer override** | Raise Acme to at least 20 |
+| 7 | An **override for one workspace** | Cap Acme's Sandbox at 3 |
+
+Add-ons come after the subscription, so a negotiated value never swallows a pack the customer paid for. See [Granting access](/entitlements/granting-access).
+
+## Effects
+
+| Effect | Means | Who can use it |
+| --- | --- | --- |
+| **Set to** | Exactly this, replacing what came before | Defaults, plans, plan versions, subscriptions; overrides |
+| **Add** | Adds this, once per add-on bought | Add-ons |
+| **Raise to** | Never less than this | Add-ons; overrides (their default) |
+| **Cap at** | Never more than this | Overrides |
+
+Text, JSON and unordered lists take **Set to** only: there is no "more" to raise to. For on/off features, **Add** and **Raise to** turn the feature on, **Cap at** off turns it off.
+
+## How a value is decided
+
+For each level (the workspace, and the customer), Meteroid walks the sources in order:
+
+1. **Start.** On the feature's own level, from nothing: no row means **not entitled**. On the other level (the customer, for a per-workspace feature), from no cap.
+2. **Within each source**, apply **Set to** first (the row with the most specific condition wins, then the best value), then every **Add**, then **Raise to**, then **Cap at**.
+3. **Move to the next source.** A **Set to** there replaces everything before it.
+
+Rows outside their dates, or whose condition the workspace does not meet, are skipped.
+
+### Worked example
+
+Acme's Design workspace is on Growth. The feature **Seats** applies per workspace.
+
+| Source | Row | Seats after it |
+| --- | --- | --- |
+| Feature default | Set to 3 | 3 |
+| Growth (plan) | Set to 10 | 10 |
+| "Extra seats" add-on, bought twice | Add 5 × 2 | 20 |
+| Customer override | Raise to 15 | 20 (already more than 15) |
+| Override for workspace Design | Cap at 18 | **18** |
+
+Design gets 18 seats. Its Marketing workspace, also on Growth but without the add-on and the workspace override, gets 15: Growth's 10, raised to 15 by the customer override.
+
+### Choosing an override's effect
+
+Overrides default to **Raise to**, so a customer you gave more keeps benefiting when they upgrade. With a plan of 10 seats and an override of 15:
+
+| Override | Today, on Growth (10) | After an upgrade to Scale (25) | After a downgrade to Starter (3) |
+| --- | --- | --- | --- |
+| **Raise to** 15 | 15 | 25 | 15 |
+| **Cap at** 15 | 10 | 15 | 3 |
+| **Set to** 15 | 15 | 15 | 15, even over paid add-ons |
+
+### Conditions
+
+A row can apply **Only when…** a workspace attribute holds certain values. On Growth, "Set to 10" plus "Set to 3 when Workspace environment is sandbox" gives sandbox workspaces 3 seats and every other workspace 10: the more specific row wins.
+
+## How a limit behaves
+
+A usage limit carries a **policy** on the feature: when its count resets (each billing period, on calendar boundaries, never…) and what happens at the limit (deny access, with optional grace, or allow overage). Plans and add-ons change the number, not the rules; a plan's **Set to** row can override the policy, for instance to allow overage on an Enterprise plan.
+
+A limit does not bill. Usage past an **Allow overage** limit is billed only if the plan also prices the metric. See [Features](/entitlements/features#at-the-limit).
+
+## When a customer has several subscriptions
+
+A workspace's own subscriptions decide its value first. A workspace without one falls back to the customer's subscriptions. Among several, the best value wins, and ties go to the oldest. See [Which subscription decides](/entitlements/checking-access#which-subscription-decides).
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Features" icon="toggle-on" href="/entitlements/features">
+    Create features and set how limits count and behave.
+  </Card>
+  <Card title="Granting access" icon="gift" href="/entitlements/granting-access">
+    Grant features through plans, add-ons, offers and overrides.
+  </Card>
+  <Card title="Checking access" icon="shield-check" href="/entitlements/checking-access">
+    Ask Meteroid from your app, and read the answer.
+  </Card>
+  <Card title="Gate features and limits" icon="lock" href="/guides/gate-features-and-limits">
+    An end-to-end recipe, from catalog to code.
+  </Card>
+</CardGroup>

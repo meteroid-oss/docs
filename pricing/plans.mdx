@@ -1,0 +1,205 @@
+---
+title: "Plans"
+description: "Create a plan, publish and version its prices, make a free plan paid, and archive or retire it."
+---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+A plan is the package a customer subscribes to: its products, prices, options, entitlements and extras. You edit a plan in a draft and publish it as a version, so customers already subscribed are never repriced by accident.
+
+## Create a plan
+
+<Steps>
+  <Step title="Open the plans">
+    Go to **Catalog > Plans** and click **New plan**.
+  </Step>
+  <Step title="Describe it">
+    Fill in the **Create a plan** dialog (fields below) and click **Create plan**.
+  </Step>
+  <Step title="Add its products">
+    The plan opens in a draft. Under **Products & pricing**, click **Add a product** for each charge. See [Charges](/pricing/charges).
+  </Step>
+  <Step title="Publish">
+    Click **Review & publish v1**, then **Publish**. The plan becomes **Active** and customers can subscribe.
+  </Step>
+</Steps>
+
+| Field | Description |
+| --- | --- |
+| **Name** | Shown to customers on invoices, the portal and the pricing page |
+| **Product line** | The product line it belongs to. Shown only when you have several |
+| **Pricing** | **Paid** or **Free**. A free plan holds products without a price and has no currency. See [Paid and free plans](/pricing/overview#paid-and-free-plans) |
+
+A paid plan starts priced in your account's reporting currency. Add other currencies and options from the draft: see [Currencies and options](/pricing/currencies-and-options).
+
+<Screenshot
+  id="pricing/plans/create-plan"
+  caption="Creating a plan"
+  shows="Catalog > Plans > New plan: the Create a plan dialog, Paid selected, the name 'Growth' typed"
+/>
+
+## The plan page
+
+| Section | What it holds | Versioned |
+| --- | --- | --- |
+| **Products & pricing** | The charges, per option and currency. **Products** on a free plan | Yes |
+| **Pricing over time** / **Phases** | Prices that change months after each subscription's start. See [Phases](/pricing/phases) | Yes |
+| **Entitlements** | The features the plan grants. See [Granting access](/entitlements/granting-access) | Yes |
+| **More for this plan** | Optional extras, each set up on its own (below) | Depends |
+
+**More for this plan** holds these cards:
+
+| Card | What it does | Versioned |
+| --- | --- | --- |
+| **Start offer** | A trial and grants every new subscription gets. See [Offers and trials](/pricing/offers-and-trials) | No: live on every version |
+| **Add-ons** | Extras a subscriber can add. See [Add-ons](/pricing/add-ons) | Yes |
+| **Coupons** | The live coupons that apply to the plan. See [Coupons](/pricing/coupons) | No |
+| **Pricing page** | The plan's card on your pricing page. See [Storefront](/pricing/storefront) | No |
+| **Minimum commitment** | The least each subscription pays per period. See [Minimum commitments](/contracts/minimum-commitments) | Yes |
+| **Purchase links** | Public links to buy the plan. See [Storefront](/pricing/storefront#purchase-links) | No |
+| **Invoice annexes** | Appendices rendered after its invoices. See [Annexes](/invoices/annexes) | Yes |
+| **Default term** | The contract term new subscriptions and quotes start with. See [Contract terms](/contracts/contract-terms) | Yes |
+
+Versioned extras are edited in a draft. A published version shows only those it has.
+
+## Edit the plan's details
+
+In a draft, click **Edit details**. On a published plan, use **Actions > Edit plan details**.
+
+| Field | Applies to | Description |
+| --- | --- | --- |
+| **Name**, **Description** | Every version | The description is internal |
+| **Issues a license** | Every version | Shown with [Licensing](/platform/licensing): each subscription gets a software license |
+| **Net terms (days)** | This draft only | Days an invoice is due after it is issued. Overrides the invoicing entity's default |
+| **Prices include tax** | This draft only | Customers pay the listed price, with tax carved out of it on the invoice. Off: tax is added on top |
+| **When credit runs out** | This draft only | What usage does once the customer's credit is spent. Shown when the plan charges usage. See [Charges](/pricing/charges#when-credit-runs-out) |
+
+A published version keeps its terms: to change net terms or tax inclusion, edit them in a new draft.
+
+## Drafts, versions and publishing
+
+Prices of a published version never change. To change them:
+
+<Steps>
+  <Step title="Open a draft">
+    On the published plan, click **Edit prices in a draft** (**Edit in a draft** on a free plan). The draft starts as a copy of the active version. If a draft exists, the button reads **Continue the draft**.
+  </Step>
+  <Step title="Make your changes">
+    Edit charges, options, currencies, phases, add-ons and the other versioned extras. Your changes are saved as you go.
+  </Step>
+  <Step title="Publish">
+    Click **Review & publish vN**, then **Publish**. New subscriptions get the new version.
+  </Step>
+</Steps>
+
+Existing subscriptions stay on their version until you move them. When the plan has subscriptions, the publish dialog offers **Then plan their migration**: it opens a [rollout](/subscriptions/rollouts) right after publishing, where each subscription moves on its renewal after a notice. Nothing is written before you schedule it.
+
+**Example.** Growth v1 bills $49 a month and has 120 subscriptions. You publish v2 at $59.
+
+| Subscription | Version | Next invoice |
+| --- | --- | --- |
+| The 120 existing ones | v1 | $49.00 |
+| A new one, created after publishing | v2 | $59.00 |
+| An existing one moved by a rollout | v2, from its renewal | $59.00 from that renewal |
+
+- **Discard draft** deletes the draft; the published version stays as it is. A plan never published goes with its draft.
+- A draft that reads the same as the active version is discarded when you publish it.
+- **Version history** lists every version and opens any of them.
+
+## Plan statuses
+
+| Status | Meaning |
+| --- | --- |
+| **Draft** | Never published. Nobody can subscribe |
+| **Active** | Published and sold |
+| **Inactive** | Published, but off pricing pages and checkout links |
+| **Archived** | No longer sold. Its subscriptions keep billing on it |
+
+The plan list also marks **Draft open** when a published plan has a draft in progress.
+
+## Make a free plan paid
+
+A free plan holds no price. To charge for it:
+
+1. Open the plan and click **Make it paid** (in a draft, or under **Actions** on a published plan).
+2. Choose the currency it is sold in and confirm.
+3. Add prices to its products in the draft, then publish.
+
+The plan becomes a paid plan. Its existing subscriptions keep the version they were created on.
+
+## Archive or retire a plan
+
+| Action | What happens |
+| --- | --- |
+| **Actions > Archive** | No new subscriptions; current ones keep billing on it. It leaves the pricing page and the self-serve ladder |
+| **Actions > Unarchive** | Sold again. It does not return to the pricing page by itself |
+| **Actions > Retire plan…** | Moves its subscriptions to another plan with a [rollout](/subscriptions/rollouts), then archives it |
+
+To move subscriptions to the newest version of the same plan, use **Migrate subscriptions** on the published plan. It opens a rollout.
+
+## Sold for a resource type
+
+When you use [resource types](/resources/overview) (workspaces, sites, projects), the **Entitlements** section offers **Sold for**: the customer as a whole, or one resource type. It filters the plans offered when you create a subscription for a resource and warns about mismatches. It never blocks a sale.
+
+## Sell it
+
+To show the plan on your pricing page and let customers upgrade to it from the portal, put it on offer in the [Storefront](/pricing/storefront). To sell it from a link, add a [purchase link](/pricing/storefront#purchase-links).
+
+## API
+
+Create a plan with its first draft, then publish it:
+
+```bash
+curl https://api.meteroid.com/api/v2/plans \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "code": "growth",
+    "name": "Growth",
+    "draft": {
+      "currency": "USD",
+      "net_terms": 14,
+      "charges": [
+        {
+          "product": "platform",
+          "preset": "flat_fee",
+          "prices": [
+            { "currency": "USD", "cadence": "monthly", "model": { "type": "flat", "price": "49" } }
+          ]
+        }
+      ]
+    }
+  }'
+
+curl -X POST https://api.meteroid.com/api/v2/plans/growth/draft/publish \
+  -H "Authorization: Bearer $METEROID_API_KEY"
+```
+
+| Endpoint | Does |
+| --- | --- |
+| `POST /api/v2/plans` | Creates a plan and its draft. `type` is `standard` (default), `free` or `custom` |
+| `PUT /api/v2/plans/{id_or_code}/draft` | Creates or replaces the draft with the whole version |
+| `POST /api/v2/plans/{id_or_code}/draft/publish` | Publishes the draft |
+| `DELETE /api/v2/plans/{id_or_code}/draft` | Discards the draft |
+| `GET /api/v2/plans/{id_or_code}/versions` | Lists the versions |
+| `PATCH /api/v2/plans/{id_or_code}` | Changes name, description, listing and start offer (merge patch) |
+| `POST /api/v2/plans/{id_or_code}/archive`, `…/unarchive` | Archives or unarchives |
+
+A plan's `status` reads `draft`, `active`, `inactive` or `archived`.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Charges" icon="calculator" href="/pricing/charges">
+    Charge kinds and pricing models.
+  </Card>
+  <Card title="Rollouts" icon="arrows-rotate" href="/subscriptions/rollouts">
+    Move existing subscriptions to a new version or plan.
+  </Card>
+  <Card title="Phases" icon="stairs" href="/pricing/phases">
+    Intro prices, ramps and yearly increases.
+  </Card>
+  <Card title="Storefront" icon="store" href="/pricing/storefront">
+    Pricing page, self-serve ladder and purchase links.
+  </Card>
+</CardGroup>

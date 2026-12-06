@@ -1,15 +1,18 @@
 ---
 title: "Top-ups"
-description: "One-off credit purchases, automatic top-up, and low-balance alerts."
+description: "Sell prepaid credit once or automatically, and alert customers when their balance runs low."
 ---
 
-A **top-up** is a purchase of prepaid credit outside any plan: the customer pays now, and the credit pays their next invoices. An **automatic top-up** buys credit when the balance runs low.
+import { Screenshot } from "/snippets/screenshot.jsx";
+import { Availability } from "/snippets/availability.jsx";
+
+A **top-up** is a purchase of prepaid credit outside any plan: the customer pays now, and the credit pays their next invoices. An **automatic top-up** buys credit when the balance runs low, so a customer whose usage stops at zero never runs dry.
 
 ## One-off top-up
 
 ### From the dashboard
 
-On the customer's wallet, click **+ Add credit** and choose **Sell credit**, then:
+On the customer's wallet, click **+ Add credit**, choose **Sell credit**, then a **Payment**:
 
 | Payment | When the credit is added |
 | --- | --- |
@@ -18,64 +21,134 @@ On the customer's wallet, click **+ Add credit** and choose **Sell credit**, the
 
 You can set an expiry in months (empty: the credit never expires). For a credit unit, set the quantity; the price per credit defaults to the customer's agreed price, else the unit's list price.
 
-### From the Customer Portal
+### From the customer portal
 
-When top-ups are enabled (see [Credit in the Customer Portal](/credits/customer-portal)), customers click **Add credit** on their Credit tab, pick an amount and a payment method, then **Confirm and pay**. Credit bought in the portal never expires.
+When **Top up credit** is allowed (see [Credit in the customer portal](/credits/customer-portal)), customers click **Add credit** on their **Credit** tab, pick an amount and a payment method (a saved one, or a new card), then **Confirm and pay**. Credit bought in the portal never expires.
 
 ### Invoicing and tax
 
 Each top-up creates a one-off invoice with a single credit line. A money top-up is not taxed when sold: tax is charged on the invoices the credit later pays. Credit units are taxed when sold.
 
-<Note>
-  Top-ups are charged through **Stripe**, from 1.00 to 10,000.00 per charge (for currencies with cents), with up to 10 charge attempts per customer every 24 hours.
-</Note>
+### Limits
+
+| Limit | Value |
+| --- | --- |
+| Smallest charge | 1.00 in currencies with cents, 1 in currencies without |
+| Largest self-service charge | 10,000.00 per charge, for portal purchases and for automatic top-ups whose terms the customer set without a maximum from you |
+| Purchases per customer | 10 top-ups in a rolling 24 hours |
+
+Card charges go through the payment provider connected to the customer's invoicing entity. See [Payment methods](/settings/payment-methods).
+
+### API
+
+`POST /api/v2/customers/{id_or_external_id}/top-ups` sells credit. An `Idempotency-Key` header is required.
+
+```bash
+curl -X POST https://api.meteroid.com/api/v2/customers/acme/top-ups \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Idempotency-Key: 6f1c2a" \
+  -H "Content-Type: application/json" \
+  -d '{ "amount": 10000, "collection": "charge" }'
+```
+
+`amount` is in minor units ($100.00), or in credits with `credit_unit`. `collection` is `charge` (default: the customer's default payment method, or `payment_method`) or `send_invoice`. The answer's `status` is `succeeded`, `pending`, `requires_customer_action` (the customer pays or authenticates at `checkout_url`) or `awaiting_payment`. A declined charge answers `402`; too many top-ups in a day answer `429`.
 
 ## Automatic top-up
 
+<Availability product="Billing Plus" />
+
+Without Billing Plus, a rule set up before keeps running and can be turned off, but not created or changed.
+
 ### Setting up a rule
 
-Open the wallet settings (gear icon, or **Set up** on the **Automatic top-up** card):
+Open the wallet settings (gear icon on the wallet), section **Automatic top-up**:
 
-<Frame>
-  <img src="/public/meteroid-credits-auto-top-up.png" alt="Automatic top-up settings" />
-</Frame>
+<Screenshot
+  id="credits/top-ups/auto-top-up"
+  caption="Automatic top-up settings"
+  shows="Customers > Acme > Credit > gear icon: USD credit settings, Automatic top-up switched on, trigger $400, How much: Top up to a target balance $1,500, the consent checkbox ticked"
+/>
 
 | Field | Description |
 | --- | --- |
 | **Top up when the balance falls below** | The trigger |
-| **How much** | **Top up to a target balance**, or **Add a fixed amount** |
+| **How much** | **Top up to a target balance** (**Target balance**), or **Add a fixed amount** (**Amount to add**) |
 | **Payment method** | The customer's default, or another saved method |
-| **Advanced settings** | Smallest and largest charge, and the most charged per 24 hours and per calendar month |
+| Advanced settings | **Smallest charge**, **Largest charge**, **Most charged per 24 hours** and **Most charged per calendar month** |
 
 **Example.** Trigger $400, top up to $1,500. With $900 on account and $520 of unbilled usage, the balance is $380: $1,120 is charged.
+
+Two successful top-ups of one wallet are at least 5 minutes apart.
 
 ### The customer's agreement
 
 An automatic top-up charges the customer's card while they are not present, so it needs their agreement:
 
-* When **you** set or change the terms, tick **The customer agreed to automatic charges on these terms**. Your name and the date are recorded.
-* **Customers** can set their own rule in the portal and confirm it with **Authorize**. If you later change terms they confirmed, the rule waits until they confirm the new ones.
+* When **you** set or change what it charges, tick **The customer agreed to automatic charges on these terms**. Your name and the date are recorded.
+* **Customers** can set their own rule in the portal and confirm it with **Authorize**, when **Automatic top-up** is allowed. If you later change terms they confirmed, the rule waits until they confirm the new ones.
+* For a credit unit, a rule runs at up to the price per credit it was authorized at. A higher price stops it until the customer confirms, unless you tick **Charge the current price** with their agreement.
 
 ### Failures
 
 | Failure | Effect |
 | --- | --- |
-| Soft decline (insufficient funds, processing error…) | Retried after 5, then 15 minutes. Stopped after the third failure in a row |
+| Declined charge | Retried automatically. Stopped after the third failure in a row |
 | Hard decline (expired or lost card, authentication required…) | Stopped at once |
 | Top-up refunded or disputed | Stopped at once |
-| Price of the credit unit changed | Stopped until the new price is authorized |
-| 24-hour or monthly cap reached | Postponed until there is room again (not a failure) |
+| Price of the credit unit raised, or the unit can no longer be sold | Stopped until the customer confirms the new terms, or the unit can be sold again |
+| 24-hour or monthly cap reached | No top-up is charged; `wallet.auto_top_up_cap_reached` is sent |
 
-The customer is emailed on the first failure. Failing or stopped rules show on the wallet, in **Billing > Wallets**, and as a [Credit access signal](/analytics/customer-signals) on the customer.
+The customer is emailed when a top-up fails and when top-ups stop. Failing and stopped rules show on the wallet, in **Customers > Wallets**, and as a **Credit access** [signal](/analytics/signals) on the customer.
 
-A stopped rule resumes when the customer authorizes it again in the portal, or when you update its terms with the customer's agreement.
+A stopped rule resumes when the customer confirms it again in the portal (**Review and resume**), or when you update its terms with the customer's agreement.
+
+### API
+
+`PATCH /api/v2/customers/{id_or_external_id}/wallets/{wallet}` (`wallet`: a currency or a credit unit code) sets `auto_top_up`, replaced whole; `null` turns it off.
+
+```bash
+curl -X PATCH https://api.meteroid.com/api/v2/customers/acme/wallets/USD \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Content-Type: application/merge-patch+json" \
+  -d '{
+    "auto_top_up": {
+      "method": "to_target",
+      "threshold": 40000,
+      "target": 150000,
+      "customer_consent_attested": true
+    }
+  }'
+```
+
+`method` is `to_target` (with `target`) or `fixed` (with `amount`). Optional: `minimum`, `maximum`, `daily_cap`, `monthly_cap`, `payment_method`. Without Billing Plus the call answers `403`.
 
 ## Low-balance alerts
 
-In the wallet settings, under **Alerts**, enter up to five amounts (e.g. `100, 50`). The customer is emailed each time the balance drops below one of them.
+In the wallet settings, under **Alerts**, enter up to five amounts (e.g. `100, 50`). The customer is emailed each time the balance drops below one of them. With an automatic top-up, amounts below its trigger are only emailed if the top-up fails.
 
-The email is sent to the customer's invoicing emails. You can turn it off in **Settings > Customer emails**, under **Prepaid balance**.
+You can turn this email off in **Settings > Customer emails**, under **Prepaid balance** (**Low balance**).
 
-<Tip>
-  Low balances and automatic top-ups also send webhooks, e.g. `wallet.balance_low`, `wallet.depleted` and `wallet.auto_top_up_cap_reached`.
-</Tip>
+## Webhooks
+
+| Event | Sent when |
+| --- | --- |
+| `wallet.balance_low` | The balance (credit on account net of unbilled usage) fell below a low-balance alert |
+| `wallet.depleted` | The balance reached zero |
+| `wallet.recovered` | The balance came back above zero |
+| `wallet.auto_top_up_failed` | An automatic top-up charge failed |
+| `wallet.auto_top_up_suspended` | Automatic top-up stopped after repeated failures |
+| `wallet.auto_top_up_consent_changed` | Automatic top-up was authorized, changed or turned off |
+| `wallet.auto_top_up_cap_reached` | A cap prevented an automatic top-up |
+
+Credit added by a top-up sends `wallet.funded`. See [Webhooks](/developers/webhooks).
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Spend limits" icon="gauge" href="/credits/spend-limits">
+    Stop usage at zero, and cap usage charges.
+  </Card>
+  <Card title="Sell prepaid usage credit" icon="book" href="/guides/prepaid-usage-credit">
+    Prepaid credit with automatic top-up, end to end.
+  </Card>
+</CardGroup>

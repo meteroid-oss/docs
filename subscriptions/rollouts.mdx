@@ -1,0 +1,188 @@
+---
+title: "Rollouts"
+description: "Move existing subscriptions to a new plan version, another plan or a percentage price increase, each on its renewal, with notice to customers and review by account owners."
+---
+
+Publishing a new version or retiring a plan leaves its subscriptions where they are. A rollout moves them: it prepares a proposal for each subscription (its date, its new prices, its notice), lets you and the account owners review them, then writes the changes and tells each customer ahead of time.
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+import { Availability } from "/snippets/availability.jsx";
+
+<Availability />
+
+## Kinds of rollout
+
+| Kind | Moves subscriptions | Typical use |
+| --- | --- | --- |
+| **Version move** | From older versions of a plan to a newer published version | New prices on Growth v3 |
+| **Plan move** | To a version of another plan, fees mapped by product | Retiring a plan |
+| **Price increase by %** | Nowhere: every flat or per-unit price is raised by a percent, on the version each subscription holds | Yearly indexation, e.g. by inflation |
+
+A price increase by % leaves tiered and usage prices unchanged. A contract that renews with its own uplift is excluded from it: its contract already sets its increase.
+
+## Example
+
+You publish Growth v2 at $120.00 a month (v1: $100.00) and plan a version move on December 6 with 30 days' notice.
+
+| Subscription | Today | Proposal |
+| --- | --- | --- |
+| Acme Corp, monthly, renews on the 15th, list price | $100.00 | $120.00 from January 15, notice sent December 16 |
+| Acme Labs, 20% negotiated discount, **Keep the discount** | $80.00 | $96.00 (20% off $120.00) |
+| Acme Labs with a **Price cap** of 10% | $80.00 | $88.00 |
+| Acme GmbH, 12-month contract ending March 31, no uplift, **At most the contract's own uplift** | $100.00 | Stays at $100.00 when the term renews |
+
+The first renewal Acme Corp can move on is the first one at least 30 days away: January 15. Its notice goes out 30 days before.
+
+## Start a rollout
+
+<Steps>
+  <Step title="Open a new rollout">
+    Go to **Billing > Subscriptions > Rollouts** and click **New rollout**. From a plan's page, you can also start one with the button beside **Version history** (it shows how many subscriptions are on older versions), with the option offered when you publish a version, or with **Actions > Retire plan…**.
+  </Step>
+  <Step title="Choose what changes">
+    Under **What changes**, pick the kind, then the **Plan** and **Versions** whose subscriptions move, and where they move (**Plan they move to**, **Version**) or **The increase** (**Increase, %**).
+  </Step>
+  <Step title="Choose who moves">
+    Under **Who moves**, narrow by **Currencies** and with the customer list's filters. The cohort shows how many subscriptions and customers move.
+  </Step>
+  <Step title="Create the draft">
+    Name the rollout and create it. Creating the draft changes nothing for customers: each subscription gets its proposal in the background.
+  </Step>
+</Steps>
+
+<Screenshot
+  id="subscriptions/rollouts/new-rollout"
+  caption="A new rollout"
+  shows="Billing > Subscriptions > Rollouts > New rollout: Version move selected, plan Growth, versions v1 selected, moving to v2, the Who moves cohort count on the right"
+/>
+
+The cohort is the live (active and trialing) subscriptions of the versions you pick. Every one gets a row in the draft, kept or left out with a reason: none is dropped silently.
+
+## When subscriptions move
+
+A subscription moves on a renewal, never on a calendar day: the first period start once its notice can be sent.
+
+* **Under a contract term**, it moves when the term renews. A term that does not renew is left out: it ends with its term.
+* **A bill that does not go up** (a price cut, or a move that changes no price) moves at the next renewal, without waiting for the notice.
+* **A subscription with a change already scheduled** (a plan change, a cancellation) is left out.
+
+| Setting | What it does |
+| --- | --- |
+| **Notice, days ahead** | 0 to 365 days. Nothing moves sooner. |
+| **Earliest effective date (optional)** | Nothing moves before it. |
+| **Email customers about their change** | Sends each customer a price change notice. You can turn it off per subscription. |
+
+**Self-serve protections**, off by default, soften large increases on self-serve subscriptions:
+
+| Setting | What it does |
+| --- | --- |
+| **Delay increases above (%)** | An increase of the recurring amount above this moves on a later renewal. |
+| **Delay, months** | How much later: the first renewal this long after. |
+| **Ramp the larger increases** | Between half the delay line and the line, half of each price change on the next renewal, the rest on the one after. |
+
+## Prices
+
+Each fee is matched to the target's by product, as a [plan change](/subscriptions/changing-a-subscription#change-the-plan) matches them. A list-priced fee takes the target's price. A fee the target does not have is removed, and an add-on the target does not offer ends; the row says so.
+
+| Setting | Options |
+| --- | --- |
+| **Negotiated prices** | **Keep the discount** (20% off today, 20% off the new price), **Keep the amount**, or **Move to list price**. A negotiated tiered or usage price the move cannot carry leaves the subscription out: it is never reset to list. |
+| **Price cap, percent (optional)** | No fee rises more than this. A capped fee is written at its capped price. |
+| **Contracts under a term** | **At most the contract's own uplift** (0% without one), or **Override contracts: use the rollout's cap**. |
+
+## Self-serve and sales-led subscriptions
+
+A subscription is **Sales-led** for any of these reasons, shown on its row; otherwise it is **Self-serve**:
+
+| Reason | Why |
+| --- | --- |
+| **Quote** | Sold on a quote. |
+| **Sales-led plan** | Its plan is sold by contacting sales, or is a custom plan. |
+| **Contract term** | A term is in force. |
+| **Negotiated price** | A fee is priced by its own amount, or its minimum is overridden. |
+| **Has an owner** | Its customer has an account owner. |
+
+You can change a row's segment by hand while the rollout is a draft.
+
+Under **Sales-led subscriptions**, choose **Owner review** (the default) or **Automatic**. Under owner review, each sales-led subscription waits for a decision by its account owner, or by any member allowed to change subscriptions when it has none:
+
+* **Accept** the proposal;
+* **Adjust…** each fee's price or the date, to another renewal or the term's end;
+* **Don't change**, with a reason: it stays on its current prices and the customer is told nothing.
+
+Owners can also choose whether the customer gets the notice, for example when they tell the customer themselves. Once the rollout is scheduled, each owner is emailed with their accounts and the deadline: **Days to decide** (14 by default). They are reminded a few days before. **If an owner has not decided by then**: **Keep it where it is** (the default) or **Accept the proposal**.
+
+## Review and schedule
+
+<Screenshot
+  id="subscriptions/rollouts/rollout-review"
+  caption="Reviewing a rollout"
+  shows="A Growth v1 → v2 rollout in Draft: the MRR before → after figures, the Subscriptions tab with Acme rows showing Segment, Timing, New prices from and Review, one row's details sheet open with its price table and notice preview"
+/>
+
+The rollout's page shows the MRR before and after (after coupons, usage aside), the subscriptions by state, and a row per subscription: its segment, its timing (**At renewal**, **At term end**, **Ramp**, **Delayed**, **Pays no more**), its new prices from which date, and its notice. Open a row for its price table and a preview of the notice.
+
+* **Exclude…** a row, with a reason: it stays on its current prices and is not told anything.
+* Edit the settings while in draft: every proposal is prepared again.
+* Click **Schedule** when the proposals are ready. There is no approval step: any member allowed to change subscriptions can schedule.
+
+A **Plan move** created with **Retire plan…** archives the old plan when it is scheduled.
+
+## Statuses
+
+| Rollout | Meaning |
+| --- | --- |
+| **Draft** | Proposals are prepared and reviewed. Nothing is written. |
+| **Scheduled** | Changes are written on the subscriptions and notices go out on their dates. |
+| **Completed** | Every subscription has moved or was left out. |
+| **Cancelled** | Stopped. **Cancel rollout** on a scheduled rollout withdraws every change not live yet; customers already told are told it will not happen. Changes already live stay. |
+
+Each subscription row is **Preparing**, **Ready**, **Scheduled** (its new prices written, from its date), **Live** (it bills its new prices), **Excluded**, **Blocked** (the change was refused on it), **Changed since scheduled** (review it again), **Withdrawn** or **Replaced by a change on the subscription** (for example, the customer changed plan themselves). **Withdraw…** removes a scheduled row's change while its date is ahead.
+
+## What customers see
+
+On its notice date, each customer receives a price change notice: the plan, the date, each price that changes (current and new), and the recurring amount before and after discounts; both steps for a ramp. The customer portal shows the change ahead: its date, and the current and new price.
+
+A pending rollout change does not block self-service. A customer's own plan change replaces it; a seat or add-on change keeps it.
+
+## API
+
+| Action | Endpoint |
+| --- | --- |
+| Create a draft | `POST /api/v2/rollouts` |
+| Read, list | `GET /api/v2/rollouts/{id}`, `GET /api/v2/rollouts` |
+| Proposals | `GET /api/v2/rollouts/{id}/subscriptions` |
+| Schedule | `POST /api/v2/rollouts/{id}/schedule` |
+| Cancel | `POST /api/v2/rollouts/{id}/cancel` |
+| A subscription's price changes | `GET /api/v2/subscriptions/{id}/price-changes` |
+
+```bash
+curl https://api.meteroid.com/api/v2/rollouts \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Growth 2027 indexation",
+    "kind": "indexation",
+    "source_plan": "growth",
+    "index_percent": "4.5"
+  }'
+```
+
+`kind` is `version_move`, `plan_move` or `indexation`. A move takes `target_plan` and `target_version` (the source plan and its latest version by default); `source_versions` and `currencies` narrow the cohort; `retire_source` archives the source plan of a plan move when it is scheduled.
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Raise prices" icon="arrow-trend-up" href="/guides/raise-prices">
+    The end-to-end recipe for a price increase.
+  </Card>
+  <Card title="Plans" icon="box" href="/pricing/plans">
+    Versions, publishing and retiring plans.
+  </Card>
+  <Card title="Contract terms" icon="file-contract" href="/contracts/contract-terms">
+    Uplifts and renewals.
+  </Card>
+  <Card title="Change a subscription" icon="arrows-left-right" href="/subscriptions/changing-a-subscription">
+    Move one subscription by hand.
+  </Card>
+</CardGroup>

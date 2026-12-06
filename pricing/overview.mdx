@@ -1,0 +1,112 @@
+---
+title: "How pricing works"
+sidebarTitle: "Overview"
+description: "Understand products, plans, versions, options, currencies and charges, and how a plan turns into a subscription and its invoices."
+---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+Your catalog says what you sell and at what price. Plans group the products a customer buys together. A subscription takes a plan, and its invoices follow from the plan's charges. You change prices by publishing a new version, never by editing what customers already signed up to.
+
+## The building blocks
+
+| Concept | What it is | Example |
+| --- | --- | --- |
+| **Product line** | A family of products you sell, with its own products, plans and pricing page | "Analytics", "Data platform" |
+| **Product** | Something you bill for, reusable across plans | Platform, Seats, API calls |
+| **Plan** | The package a customer subscribes to | Starter, Growth, Scale |
+| **Version** | A dated set of prices and terms for a plan. Each subscription stays on the version it bought | Growth v1, Growth v2 |
+| **Option** | A way to buy the same plan, with its own prices | Monthly, Annual |
+| **Currency** | A currency the plan is priced in | USD, EUR |
+| **Charge** | One product on the plan: what it counts, how it is priced, when it is billed | $15 per seat per month, in advance |
+
+Products live in **Catalog > Products**, plans in **Catalog > Plans**. You usually create products while you build a plan: **Add a product** lets you name a new one or reuse one from the catalog.
+
+Every workspace has one product line. Several product lines need the Billing Plus product; you manage them in **Settings > General > Product lines**.
+
+<Screenshot
+  id="pricing/overview/plan-page"
+  caption="A plan and its charges"
+  shows="Catalog > Plans > Growth, published: the Products & pricing section with the Monthly option and USD selected, three charges (Platform, Seats, API calls)"
+/>
+
+## Charges
+
+A charge answers three questions: what it counts, how much it costs, and when it is billed.
+
+| What it charges for | Counts | Billed | Example |
+| --- | --- | --- | --- |
+| **A fixed fee** | One, or a fixed quantity | Every period or once; in advance or in arrears | Platform fee, $49 a month |
+| **Seats** | A quantity each subscription holds and changes | In advance | $15 per seat |
+| **Usage** | What a metric measures from your events | In arrears | $0.002 per API call |
+| **Usage levels** | A level of usage the customer picks, with overage | Fee in advance, overage in arrears | 1M calls for $99, then $0.0001 a call |
+| **Included, no charge** | Nothing: the product and its features come with the plan | Never | SSO included |
+| **Credits** | A pack of credit sold or included | In advance | 5,000 credits a month |
+
+Usage can be priced per unit, in graduated or volume tiers, by package, by dimension, as a percentage or from the amount on each event. See [Charges](/pricing/charges).
+
+## From a plan to an invoice
+
+1. You build a plan in a **draft**, then publish it. It becomes **version 1**.
+2. A subscription is created on the plan, from the app, a quote, checkout, a purchase link or the API. It picks an **option** and is billed in the **customer's currency**. It stays on the version it was created on.
+3. Each period, Meteroid bills the subscription's charges: fees billed in advance for the period starting, usage billed in arrears for the period that ended.
+4. When you publish version 2, new subscriptions get it. Existing ones keep version 1 until you move them with a [rollout](/subscriptions/rollouts).
+
+**Example.** Growth, Monthly, in USD:
+
+| Charge | Price | Billed |
+| --- | --- | --- |
+| Platform | $49 a month | In advance |
+| Seats | $15 per seat a month | In advance |
+| API calls | 100,000 included each month, then $0.002 per call | In arrears |
+
+A customer subscribes on March 1 with 5 seats and makes 160,000 API calls in March.
+
+| Invoice | Lines | Amount |
+| --- | --- | --- |
+| March 1 | Platform (March) $49.00 + Seats 5 × $15.00 (March) | **$124.00** |
+| April 1 | Platform (April) $49.00 + Seats 5 × $15.00 (April) + API calls (March) 60,000 × $0.002 | **$244.00** |
+
+The April invoice bills April's fees in advance and March's usage in arrears: 160,000 − 100,000 included = 60,000 billable calls, $120.00.
+
+## Paid and free plans
+
+You choose **Paid** or **Free** when you create a plan.
+
+|  | Paid plan | Free plan |
+| --- | --- | --- |
+| Charges | Any | Products without a price only |
+| Currency | Priced in one or more currencies | None: it fits every currency |
+| Included credit, minimum commitment, priced add-ons | Allowed | Refused |
+| Start offer | A trial, credit or a discount | A reverse trial, credit or features |
+| Customer's currency | Set by the first paid subscription | Left unset |
+
+A subscription to a free plan never fixes the customer's currency. Only money does: a positive price, credit or a minimum. A customer on your free plan can later upgrade to a plan sold in EUR or USD, whichever fits them. To start charging for a free plan, use **Make it paid**: it asks for a currency and turns the plan into a paid one. See [Plans](/pricing/plans#make-a-free-plan-paid).
+
+## What a subscription can change
+
+A plan is a template. Each subscription can still differ from it without touching the plan:
+
+| Change | Where |
+| --- | --- |
+| A price or a charge for one customer | At creation, or later with **Amend subscription**. See [Changing a subscription](/subscriptions/changing-a-subscription) |
+| Prices that change over time (intro price, ramp, yearly increase) | [Phases](/pricing/phases) |
+| A trial, credit, a discount or temporary access | [Offers and trials](/pricing/offers-and-trials), [Coupons](/pricing/coupons) |
+| A contract term, minimum or volume deal | [Contract terms](/contracts/contract-terms), [Minimum commitments](/contracts/minimum-commitments), [Volume agreements](/contracts/volume-agreements) |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Plans" icon="layer-group" href="/pricing/plans">
+    Create a plan, publish versions, archive or retire it.
+  </Card>
+  <Card title="Charges" icon="calculator" href="/pricing/charges">
+    Every charge kind and pricing model, with numbers.
+  </Card>
+  <Card title="Currencies and options" icon="coins" href="/pricing/currencies-and-options">
+    Sell monthly and annual, in several currencies.
+  </Card>
+  <Card title="Storefront" icon="store" href="/pricing/storefront">
+    Your pricing page, self-serve upgrades and purchase links.
+  </Card>
+</CardGroup>
