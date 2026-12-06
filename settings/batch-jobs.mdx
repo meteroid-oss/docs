@@ -1,0 +1,79 @@
+---
+title: "Batch jobs"
+description: "Follow your imports and bulk changes, see which rows failed and why, and retry them."
+---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+A batch job is a large piece of work Meteroid runs in the background: importing customers or subscriptions from a CSV file, loading past usage events, moving many subscriptions to another plan. Batch jobs lets you follow them and fix the rows that failed.
+
+Open **Settings > Advanced > Batch jobs**.
+
+## Start a batch job
+
+Jobs start from the page of what they change:
+
+* **Customer Import**: import a CSV file from the customers list.
+* **Subscription Import**: import a CSV file from the subscriptions page.
+* **Event Import**: import a CSV file of usage events from **Developers > Events**. See [Sending events](/metering/sending-events).
+* **Plan Migration**: move many subscriptions to another plan at once.
+* **Sign-up plan backfill**: set the sign-up plan on existing customers.
+
+## Follow a job
+
+The list shows each job with its type, status, file, progress, number of failed rows, and dates. Filter by type or status.
+
+| Status | Meaning |
+| --- | --- |
+| **Pending** | Waiting to start. |
+| **Chunking** | Splitting the file into batches. |
+| **Processing** | Rows are being processed. |
+| **Completed** | Every row went through. |
+| **Completed with Errors** | Done, with some rows failed. |
+| **Failed** | The job stopped. |
+| **Cancelled** | Stopped by a member. |
+
+<Screenshot
+  id="settings/batch-jobs/job-detail"
+  caption="A customer import completed with errors"
+  shows="Settings > Advanced > Batch jobs, detail of a Customer Import: Processed 1,240, Failed 3, the batches with their retries, and the failed rows with Row, Identifier and Error, and the Download failed rows button"
+/>
+
+Click a job to see:
+
+* **Processed**, **Failed**, **Started** and **Duration**, the source file and who uploaded it
+* Each batch, with its rows and retries
+* Each failed row, with its **Identifier** and **Error**
+
+## Fix failed rows
+
+<Steps>
+  <Step title="Download them">
+    Click **Download failed rows**. You get a CSV file of the failed rows, with an `_error` column explaining each one.
+  </Step>
+  <Step title="Correct them">
+    Fix the rows in the file.
+  </Step>
+  <Step title="Import again">
+    Import the corrected file from where you started the job.
+  </Step>
+</Steps>
+
+When a job **Failed** for a reason outside the file, **Retry (without change)** runs the failed batches again.
+
+To stop a running job, cancel it. Rows already processed are kept; the remaining rows are not processed.
+
+<CardGroup cols={2}>
+  <Card title="Managing customers" icon="users" href="/customers/managing-customers">
+    Create and import customers.
+  </Card>
+  <Card title="Sending events" icon="chart-line" href="/metering/sending-events">
+    Send usage, live or from a file.
+  </Card>
+  <Card title="Stripe migration guide" icon="arrow-right-arrow-left" href="/migration/stripe-migration-guide">
+    Move customers and subscriptions from Stripe.
+  </Card>
+  <Card title="Tenants" icon="layer-group" href="/settings/tenants">
+    Try an import in a test tenant first.
+  </Card>
+</CardGroup>
