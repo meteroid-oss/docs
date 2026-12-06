@@ -1,0 +1,114 @@
+---
+title: "Targets"
+description: "Set monthly or quarterly targets on MRR, retention, cash and usage, see each one's pace and where it lands if nothing changes, and plan a year in a grid."
+---
+
+A target is the value you plan for a metric over a month or a quarter: $60,000 of MRR by end of June, churn under $2,000 in May. Meteroid tracks each one against the actual, says whether it is on track, and shows where it will land if nothing changes, counting what billing already has scheduled. The **Plan** grid sets a whole year at once, the way you would in a spreadsheet.
+
+import { Availability } from "/snippets/availability.jsx";
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+<Availability product="Finance" />
+
+## How it works
+
+* A target is one metric, one period (a month or a quarter), a value, and optionally an owner and a customer scope.
+* Each period's expected path is drawn from the metric's last 3 periods, so the pace accounts for the usual shape of the month.
+* **If nothing changes** is the actual plus what billing already has scheduled: subscriptions that start, scheduled plan changes, pending cancellations and end dates.
+* Losses (churned MRR, contraction) are caps: you enter them positive, and lower is better.
+
+| Group | Metrics |
+| --- | --- |
+| Revenue | MRR, ARR, Net MRR Movements, New business, Expansion, Reactivation |
+| Retention | Churned MRR, Contraction, NRR, GRR |
+| Customers | Active customers, Active subscriptions |
+| Cash | Collected revenue, Outstanding AR, Overdue AR |
+| Usage | Your usage metrics that count or sum |
+
+| Status | Meaning |
+| --- | --- |
+| **Not started** | The period has not started. |
+| **No actual yet** | The actual is not available yet. |
+| **No verdict** | The metric has no good or bad direction. |
+| **On track** | Ahead of the path, or landing on the target with what billing has scheduled. |
+| **At risk** | Behind by at most 10% of the planned movement. |
+| **Off track** | Behind by more than 10%, both on the path and where it lands. |
+| **Hit**, **Missed** | The period is over: the final value met or missed the target. |
+
+While a period runs, a target takes the better of its pace and its landing; a cap takes the worse.
+
+**Example.** MRR is $48,000 on March 31. The Q2 target is $60,000: a planned movement of $12,000. On May 15, MRR is $53,000, while the path expects $54,000. Billing has $4,500 of scheduled upgrades and a $1,000 cancellation: if nothing changes, Q2 closes at 53,000 + 4,500 − 1,000 = $56,500, a gap of $3,500. On the path it is $1,000 behind, 8% of the planned movement (1,000 ÷ 12,000); where it lands, 29% behind (3,500 ÷ 12,000). The target takes the better of the two: **At risk**.
+
+## Create a target
+
+<Steps>
+  <Step title="Open Targets">
+    Go to **Finance > Targets** and click **New target**.
+  </Step>
+  <Step title="Pick the metric and period">
+    Choose a **Metric**, a **Period** (month or quarter) and when it **Starts**.
+  </Step>
+  <Step title="Set the value and owner">
+    Enter the **Target**, choose an **Owner** (or **Nobody**), and optionally narrow it to some customers.
+  </Step>
+  <Step title="Create it">
+    Click **Create target**.
+  </Step>
+</Steps>
+
+Money targets are entered in your reporting currency.
+
+<Screenshot
+  id="finance/targets/overview"
+  caption="Targets for the quarter"
+  shows="Finance > Targets > Targets tab: rows for MRR Q2 $60,000 At risk, Churned MRR May $2,000 On track, NRR Q2 105% At risk, with the If nothing changes, Gap at close, 7 days and Status columns, and the owner filter set to All owners"
+/>
+
+The **Targets** tab lists each target with **If nothing changes**, **Gap at close**, the change over **7 days** and **Status**. Filter by owner: **Mine**, **All owners**, **No owner**. A closed period shows **Final**, **Target**, **Difference**, **Attainment** and **Result**; **Copy as table** copies it for a sheet or a slide. **Export** downloads the targets as CSV.
+
+## Read a target
+
+A target's page shows:
+
+| Section | Content |
+| --- | --- |
+| **Scheduled by billing** | The scheduled changes counted in **If nothing changes**. |
+| Bridge | The actual broken down by movement (new business, expansion, contraction, churn, reactivation), each opening the accounts behind it. |
+| **Could still move it** | Open [signals](/analytics/signals) on accounts that could close or widen the gap. |
+| **Track record** | The same target's past periods: target, final and result. |
+
+## Plan a year
+
+The **Plan** tab is a grid: one row per metric, one column per month or quarter.
+
+<Steps>
+  <Step title="Open the plan">
+    Go to **Finance > Targets > Plan**. Switch between **Months** and **Quarters**; quarters roll up from their months unless you type them.
+  </Step>
+  <Step title="Fill the cells">
+    Type values, or paste a block from a sheet. To fill a row, use a helper: grow a **Percent a month** from the month before, a straight line to a **Value to reach**, **Same growth as last year, month by month**, or spread a quarter's total over its months (**Evenly**, or like last year).
+  </Step>
+  <Step title="Compare">
+    Show a reference row: **Reference: actual / last year** or **Reference: plan growth m/m**.
+  </Step>
+  <Step title="Save">
+    Click **Review and save** to check the changes, then save. **Plan history** lists past changes.
+  </Step>
+</Steps>
+
+**Example.** MRR in December is $48,000. **Percent a month** at 2% fills January with $48,960 (48,000 × 1.02), February with $49,939, and so on.
+
+## Rules
+
+* One target per metric, scope and period; at most 500 per tenant.
+* Reading targets needs the targets read permission, changing them targets manage; actuals and the bridge also need analytics read.
+* A closed period keeps the plan it was measured against.
+
+<CardGroup cols={2}>
+  <Card title="Reports" icon="chart-line" href="/analytics/reports">
+    The metrics targets track.
+  </Card>
+  <Card title="Signals" icon="bell" href="/analytics/signals">
+    The accounts that could move a target.
+  </Card>
+</CardGroup>

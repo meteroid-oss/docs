@@ -1,51 +1,75 @@
 ---
-title: Test Gateway
+title: "Test gateway"
+description: "Try checkout, invoice payment and the customer portal end to end, without a payment provider account."
 ---
 
-The **Test gateway** is a simulated payment provider. It lets you try the whole payment journey in a test environment — checkout, invoice payment and the Customer Portal — **without a PSP (Stripe, GoCardless or Mollie) account**, and without entering any real card or bank details. The integration enables:
+import { Screenshot } from "/snippets/screenshot.jsx";
 
-* **Card payments**: successful payments, declined cards, 3-D Secure authentication and pending payments.
-* **Direct Debit** (SEPA, ACH and Bacs): mandate setup, successful and refused debits.
-* **Simulated provider events**: settle or fail a pending payment, simulate a refund or a chargeback, directly from the invoice page.
+The test gateway is a simulated payment provider. It lets you run the whole payment journey in a test tenant (checkout, invoice payment, the customer portal) without a Stripe, GoCardless or Mollie account. No money moves, and no card or bank details are ever collected: the payer picks a test scenario instead.
 
-## Prerequisites
+It simulates:
 
-* A **Development** or **Sandbox** tenant (see [Tenants](/settings/tenants)).
+* **Card payments**: successes, declines, 3-D Secure authentication and pending payments
+* **Direct debit** (SEPA, ACH and Bacs): mandate setup, successful and refused debits
+* **Provider events**: settle or fail a pending payment, a refund made at the provider, a chargeback
 
-📌 **Note**: The Test gateway is not available on **Production** tenants. A tenant connected to the Test gateway can't be moved to Production.
+## Where it is available
 
-## How to Set It Up
+* In tenants other than production. A production tenant never uses it, and a tenant must disconnect it before being [promoted to production](/settings/tenants#promote-to-production).
+* Self-hosted, only where the instance enables it.
 
-1. Go to `Settings > Integrations` in your Meteroid dashboard.
-2. Under **Payment Providers**, select **Test gateway** and click **Connect**.
-3. Choose whether to use it for card payments, direct debit, or both. You can also do it later in `Settings > Payment methods` (see [Supported Payment Method](/settings/payment-methods)).
+## Connect it
+
+Open **Settings > Integrations > Integrations**, click **Connect** next to **Test gateway**, keep or change the name, and connect: there are no credentials. Then route card or direct debit to it in [Payment methods](/settings/payment-methods).
 
 ## Test scenarios
 
-When paying (in the checkout or the Customer Portal), you need to pick one of the test scenarios below, which sets the outcome of the payment.
+When paying at checkout or in the portal, pick a scenario. It sets the outcome of the payment.
 
-| Payment method | Scenario | Outcome |
-|---|---|---|
-| Card | Visa •••• 4242 | Payment succeeds. |
-| Card | Visa •••• 0002 | Card is declined. |
-| Card | Visa •••• 3220 | Asks for 3-D Secure authentication. Renewals stay processing. |
-| Card | Visa •••• 3184 | Asks for 3-D Secure authentication on every charge, renewals included. |
-| Card | Mastercard •••• 0119 | Stays processing until settled from the invoice page. |
-| SEPA | SEPA account •••• 0009 | Mandate set up, payment succeeds. |
-| SEPA | SEPA account •••• 0002 | Debit is refused. |
-| SEPA | SEPA account •••• 0119 | Stays processing until settled from the invoice page. |
-| ACH | ACH account •••• 0009 | Mandate set up, payment succeeds. |
-| Bacs | Bacs account •••• 0009 | Mandate set up, payment succeeds. |
+| Method | Scenario | Outcome |
+| --- | --- | --- |
+| Card | Visa •••• 4242 | Payment succeeds |
+| Card | Visa •••• 0002 | Card is declined |
+| Card | Visa •••• 9995 | Declined for insufficient funds |
+| Card | Visa •••• 0036 | Declined by the bank (do not honor) |
+| Card | Visa •••• 3063 | Asks for 3DS authentication; renewals are declined |
+| Card | Visa •••• 3220 | Asks for 3DS authentication; renewals stay processing |
+| Card | Visa •••• 3184 | Asks for 3DS on every charge, renewals included |
+| Card | Mastercard •••• 0119 | Stays processing until settled from the invoice page |
+| SEPA | SEPA account •••• 0009 | Mandate set up, payment succeeds |
+| SEPA | SEPA account •••• 0002 | Debit is refused |
+| SEPA | SEPA account •••• 0119 | Stays processing until settled from the invoice page |
+| ACH | ACH account •••• 0009 | Mandate set up, payment succeeds |
+| Bacs | Bacs account •••• 0009 | Mandate set up, payment succeeds |
 
 ## Simulate provider events
 
-With a real provider, some events arrive later (a pending payment that is confirmed, a refund made from the provider's dashboard, a chargeback). With the Test gateway, you trigger them yourself: open the invoice and, in the payment list, use the **Test gateway** actions next to the payment.
+With a real provider, some events come later: a pending payment confirmed, a refund made from the provider's dashboard, a chargeback. With the test gateway, you trigger them from the payment list of the invoice.
 
-| Payment status | Action | What it simulates |
-|---|---|---|
+| Payment status | Action | Simulates |
+| --- | --- | --- |
 | Pending | **Settle** | The provider confirms the payment. |
 | Pending | **Fail** | The provider reports the payment as failed. |
-| Settled | **Refund (provider-side)** | A refund issued from the provider's dashboard. The invoice stays paid, and a refund line is recorded against the payment. |
-| Settled | **Chargeback** | The provider claws the payment back. The invoice goes back to unpaid. |
+| Settled | **Refund (provider-side)** | A refund issued from the provider's dashboard. The invoice stays paid, and a refund is recorded against the payment. |
+| Settled | **Chargeback** | The provider claws the payment back. The invoice is unpaid again. |
 
-📌 Need help with the Test gateway? 👉 Contact us at hey@meteroid.com.
+<Screenshot
+  id="integrations/test-gateway/invoice-actions"
+  caption="Simulating provider events on an invoice"
+  shows="An invoice of the customer Acme paid with Mastercard •••• 0119, its payment Pending in the payment list, with the Settle and Fail test gateway actions"
+/>
+
+<CardGroup cols={2}>
+  <Card title="Tenants" icon="layer-group" href="/settings/tenants">
+    Test tenants and promotion to production.
+  </Card>
+  <Card title="Payment recovery" icon="rotate" href="/retention/payment-recovery">
+    Test retries with a declined card.
+  </Card>
+  <Card title="Payment methods" icon="credit-card" href="/settings/payment-methods">
+    Route payments to the test gateway.
+  </Card>
+  <Card title="Go live" icon="rocket" href="/guides/go-live">
+    Replace it with a real provider.
+  </Card>
+</CardGroup>

@@ -1,68 +1,81 @@
 ---
-title: HubSpot Integration
+title: "HubSpot"
+description: "Show each customer's billing, subscriptions, activation and quotes on HubSpot companies and deals."
 ---
 
-HubSpot is a leading CRM platform offering powerful tools for marketing, sales, content management, and customer service.
+import { Screenshot } from "/snippets/screenshot.jsx";
 
-With **Meteroid’s native integration**, you can automatically sync your data to HubSpot, ensuring alignment between your sales and finance teams. The integration enables synchronization for changes in:
+Your sales and customer success teams work in HubSpot; billing lives in Meteroid. The HubSpot integration pushes billing data to HubSpot so they see, on each company, what the customer pays, how their subscriptions are doing and whether they activated, and so a deal closes when its quote is accepted.
 
-* Your **customers**
-* Your **subscriptions**
+Data goes one way, from Meteroid to HubSpot: customers become **companies**, subscriptions and quotes update **deals**.
 
-Meteroid-HubSpot is a **one-way integration** from Meteroid to HubSpot. When new customers or subscriptions are created in Meteroid, they are **automatically synced** to HubSpot.
+## Connect HubSpot
 
-💡 **Important:** Only customers and subscriptions created *after* the integration is enabled will be automatically synced. Existing data in Meteroid is not retroactively propagated to HubSpot.
+The integration is available when your Meteroid instance has a HubSpot app configured; otherwise it is greyed out.
 
-## Prerequisites
+<Steps>
+  <Step title="Start">
+    Open **Settings > Integrations > Integrations** and click **Connect** next to **HubSpot**.
+  </Step>
+  <Step title="Authorize">
+    Sign in to HubSpot and approve Meteroid's access. Meteroid creates its properties in HubSpot, in the **Meteroid information** group.
+  </Step>
+  <Step title="Choose the sync">
+    Keep **Auto-sync new data between Meteroid and Hubspot** on to push new customers and subscriptions as they change.
+  </Step>
+</Steps>
 
-To enable the integration, your HubSpot account must be on the **Sales Hub Enterprise** plan. This is required to support custom objects and fields, which Meteroid uses to store billing data.
+A workspace has one HubSpot connection. To push a customer or a subscription that existed before, or with auto-sync off, use **Sync to Hubspot** on it.
 
-## Data Mapping
+<Screenshot
+  id="integrations/hubspot/company-properties"
+  caption="Meteroid properties on a HubSpot company"
+  shows="A HubSpot company record for Acme with the Meteroid information group: meteroid_customer_id, billing email and address, meteroid_activation_status Activated and meteroid_first_paid_at"
+/>
 
-### Customers
+## Customers to companies
 
-When a new customer is created in Meteroid, it is pushed as a **Company record** in HubSpot. The following fields are mapped:
+| HubSpot company property | Meteroid |
+| --- | --- |
+| `name` | Customer name |
+| `meteroid_customer_id` | Customer ID |
+| `meteroid_customer_email` | Billing email |
+| `meteroid_customer_street`, `meteroid_customer_city`, `meteroid_customer_state`, `meteroid_customer_postal_code`, `meteroid_customer_country` | Billing address |
+| `meteroid_activation_status`, `meteroid_activation_stage`, `meteroid_activated_at`, `meteroid_first_paid_at`, `meteroid_stall_reason` | [Activation](/analytics/activation) |
 
-| Company property in Hubspot   | Property in Meteroid                  |
-| ----------------------------- | ------------------------------------- |
-| id                            | customer → id                         |
-| name                          | customer → name                       |
-| meteroid\_customer\_id          | customer → id                         |
-| meteroid\_customer\_email       | customer → billing\_email              |
-| meteroid\_customer\_country     | customer → billing\_address → country  |
-| meteroid\_customer\_city        | customer → billing\_address → city     |
-| meteroid\_customer\_state       | customer → billing\_address → state    |
-| meteroid\_customer\_street      | customer → billing\_address → line1    |
-| meteroid\_customer\_postal\_code | customer → billing\_address → zip\_code |
+## Subscriptions to deals
 
-📌 Note: Hubspot properties prefixed with `meteroid_` are custom-created properties under `Meteroid information` property group.
+Each subscription updates a deal associated with the customer's company.
 
-### Subscriptions
+| HubSpot deal property | Meteroid |
+| --- | --- |
+| `dealname`, `meteroid_subscription_plan` | Plan name |
+| `meteroid_customer_id` | Customer ID |
+| `meteroid_subscription_id` | Subscription ID |
+| `meteroid_subscription_start_date`, `meteroid_subscription_end_date` | Start and end dates |
+| `meteroid_subscription_currency` | Currency |
+| `meteroid_subscription_status` | Status |
+| `meteroid_subscription_mrr_cents` | MRR, in cents |
 
-Meteroid subscriptions are synced and associated with the corresponding HubSpot Deal. The following fields are created or updated:
+## Quotes and deals
 
-| Deal property in Hubspot         | Property in Meteroid       |
-| -------------------------------- | -------------------------- |
-| id                               | subscription → id          |
-| dealname                         | plan → name                |
-| meteroid\_customer\_id             | subscription → customer\_id |
-| meteroid\_subscription\_id         | subscription → id          |
-| meteroid\_subscription\_plan       | plan → name                |
-| meteroid\_subscription\_start\_date | subscription → start\_date  |
-| meteroid\_subscription\_end\_date   | subscription → end\_date    |
-| meteroid\_subscription\_currency   | subscription → currency    |
-| meteroid\_subscription\_status     | subscription → status      |
-| meteroid\_subscription\_mrr\_cents  | subscription → mrr\_cents   |
+With [CPQ](/quotes/cpq), link a quote to the deal it closes: enter the deal's ID or paste its link in the quote's **HubSpot deal** field.
 
-📌 Note: 
-- Hubspot properties prefixed with `meteroid_` are custom-created properties under `Meteroid information` property group.
-- Subscriptions are synced only if the Customer has previously been synced. If you create a Subscription with a Customer that has not been synced to HubSpot (for example, if they were created before HubSpot synchronization), the associated deal will not be created in HubSpot. 
+* Meteroid sets `meteroid_quote_id`, `meteroid_quote_number`, `meteroid_quote_status` and `meteroid_quote_revision` on the deal.
+* When the quote is accepted, the deal moves to **Closed won**; when it is declined, to **Closed lost**. Only deals in your default pipeline move.
+* Linked quotes sync even with auto-sync off.
 
-## How to Set It Up
-
-1. Navigate to `Settings > Integrations` in your Meteroid dashboard.
-2. Select **HubSpot** and click **Connect**.
-3. Follow the OAuth flow to authorize Meteroid’s access.
-4. Once connected, Meteroid will automatically create the required custom fields in HubSpot and start syncing data for new customers and subscriptions.
-
-📌 Need help or want to customize your HubSpot integration further? 👉 Contact us at hey@meteroid.com.
+<CardGroup cols={2}>
+  <Card title="CPQ" icon="file-signature" href="/quotes/cpq">
+    Quotes, approvals and signatures.
+  </Card>
+  <Card title="Activation" icon="chart-line" href="/analytics/activation">
+    The activation fields pushed to companies.
+  </Card>
+  <Card title="Custom properties" icon="tags" href="/settings/custom-properties">
+    Your own fields on customers and subscriptions.
+  </Card>
+  <Card title="Integrations" icon="plug" href="/integrations/general-information">
+    All integrations.
+  </Card>
+</CardGroup>
