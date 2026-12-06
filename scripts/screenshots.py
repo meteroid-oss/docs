@@ -18,7 +18,7 @@ for page in sorted(ROOT.rglob("*.mdx")):
     def visit(m):
         global todo
         tag = m.group(0)
-        if re.search(r"\bready\b", tag):
+        if re.search(r"\bready\b", re.sub(r'"[^"]*"', "", tag)):
             return tag
         shot = ID.search(tag).group(1)
         if mark and (ROOT / "images/screenshots" / f"{shot}.png").exists():
