@@ -3,8 +3,6 @@ title: "HubSpot"
 description: "Show each customer's billing, subscriptions, activation and quotes on HubSpot companies and deals."
 ---
 
-import { Screenshot } from "/snippets/screenshot.jsx";
-
 Your sales and customer success teams work in HubSpot; billing lives in Meteroid. The HubSpot integration pushes billing data to HubSpot so they see, on each company, what the customer pays, how their subscriptions are doing and whether they activated, and so a deal closes when its quote is accepted.
 
 Data goes one way, from Meteroid to HubSpot: customers become **companies**, subscriptions and quotes update **deals**.
@@ -26,12 +24,6 @@ The integration is available when your Meteroid instance has a HubSpot app confi
 </Steps>
 
 A workspace has one HubSpot connection. To push a customer or a subscription that existed before, or with auto-sync off, use **Sync to Hubspot** on it.
-
-<Screenshot
-  id="integrations/hubspot/company-properties"
-  caption="Meteroid properties on a HubSpot company"
-  shows="A HubSpot company record for Acme with the Meteroid information group: meteroid_customer_id, billing email and address, meteroid_activation_status Activated and meteroid_first_paid_at"
-/>
 
 ## Customers to companies
 

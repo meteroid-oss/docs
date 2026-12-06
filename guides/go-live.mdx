@@ -3,8 +3,6 @@ title: "Go live"
 description: "Move from a Development tenant to Production: create or promote the tenant, then switch payments, taxes, emails, webhooks and API keys to live."
 ---
 
-import { Screenshot } from "/snippets/screenshot.jsx";
-
 Going live means billing real customers from a **Production** tenant. A Production tenant takes live payment keys only, can deliver emails to customers, counts its invoices as revenue, and cannot be deleted. This checklist takes you there from the Development tenant you built and tested in.
 
 ## Choose how to get a Production tenant
@@ -31,12 +29,6 @@ On Meteroid Cloud, click **Go Live**: enter your company's legal details, choose
 </Steps>
 
 On promotion, the tenant's API keys become production keys, and invoices finalized before the promotion are not counted as production revenue. Payment providers stay connected as they were, and emails keep going to your team: the checklist below switches them.
-
-<Screenshot
-  id="guides/go-live/promote-to-production"
-  caption="Promoting a tenant to production"
-  shows="Settings > General, Danger zone: the Promote to production confirmation dialog listing what changes, for a tenant named 'Acme billing'"
-/>
 
 ## Checklist
 

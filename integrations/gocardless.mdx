@@ -3,8 +3,6 @@ title: "GoCardless"
 description: "Collect recurring direct debit payments across SEPA, Bacs and ACH through your GoCardless account."
 ---
 
-import { Screenshot } from "/snippets/screenshot.jsx";
-
 GoCardless collects payments straight from your customers' bank accounts. Each customer authorizes a mandate once; Meteroid then asks GoCardless to collect each invoice when it is due, and follows the payment until it settles.
 
 GoCardless collects:
@@ -32,12 +30,6 @@ You need a GoCardless account. A tenant other than production connects to the Go
     Review, optionally route direct debit of your default invoicing entity to GoCardless, and click **Activate connection**.
   </Step>
 </Steps>
-
-<Screenshot
-  id="integrations/gocardless/webhook"
-  caption="Setting up the GoCardless webhook"
-  shows="The GoCardless connection wizard at the Webhook step: the webhook URL to copy, the events payments, mandates and billing_requests, and the Webhook Secret field"
-/>
 
 ## Customer addresses
 

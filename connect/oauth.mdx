@@ -4,7 +4,6 @@ description: "Let existing Meteroid users connect their organization to your pla
 ---
 
 import { Availability } from "/snippets/availability.jsx";
-import { Screenshot } from "/snippets/screenshot.jsx";
 
 <Availability plan="Enterprise" />
 
@@ -29,12 +28,6 @@ Standard accounts use OAuth 2.0, the same "Connect with…" flow your users know
 4. **Every call is held to the scopes** the user granted. An app that asked to read customers cannot create invoices.
 
 The flow follows the OAuth 2.0 authorization code grant with PKCE, so standard OAuth libraries work.
-
-<Screenshot
-  id="connect/oauth/consent-screen"
-  caption="The consent screen your users see"
-  shows="The Meteroid consent screen for an app named Acme Analytics: Select Organization to Connect, the Permissions Requested list with billing:read and customers:read, and the approve button"
-/>
 
 ## Scopes
 
