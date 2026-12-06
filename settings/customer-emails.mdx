@@ -3,6 +3,7 @@ title: "Customer emails"
 description: "Choose which emails your customers receive, who they come from, and whether they go out at all."
 ---
 
+import { Availability } from "/snippets/availability.jsx";
 import { Screenshot } from "/snippets/screenshot.jsx";
 
 Meteroid emails your customers when an invoice is ready, a payment fails, a trial ends or a quote is waiting. This page decides whether those emails reach customers, which ones are sent, to whom, and how they look.
@@ -29,11 +30,11 @@ Delivery applies to customer emails only. Alerts sent to your team, configured i
 
 ## Payment reminders without Portal
 
-Without the Portal product, this page holds email delivery and one switch: **Payment reminders**. When it is on, customers with an unpaid invoice are reminded 3 days before the due date, on the due date, and 7 and 14 days after it.
+Below the Scale plan, this page holds email delivery and one switch: **Payment reminders**. When it is on, customers with an unpaid invoice are reminded 3 days before the due date, on the due date, and 7 and 14 days after it.
 
 ## Customize emails
 
-<Badge>Portal</Badge>
+<Availability plan="Scale" />
 
 With Portal, the page has three tabs: **Emails**, **General** and **Activity**.
 

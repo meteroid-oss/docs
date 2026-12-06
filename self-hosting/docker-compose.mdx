@@ -68,8 +68,8 @@ storage. Use it to try Meteroid or for a small installation. For production, pre
     start once the API reports healthy. Its healthcheck leaves the migrations up to an hour
     (`start_period: 3600s`) before failed checks count, for upgrades of large databases.
 
-    The default images are Meteroid Enterprise, free for companies under 50 employees and €2M in
-    annual revenue (see [Editions](/self-hosting/editions)). For the open-source images, start with
+    The default images are the official images, free for companies under 50 employees and €2M in
+    annual revenue (see [Editions](/self-hosting/editions)). For the Community Edition images, start with
     `docker compose -f docker-compose.yml -f docker-compose.oss.yml up -d`, or set
     `COMPOSE_FILE=docker-compose.yml:docker-compose.oss.yml` in `.env`.
   </Step>
@@ -139,7 +139,7 @@ An installation with no outgoing internet access needs two changes, in both `met
   starts anyway and retries the historical rates at its next start. See
   [Configuration](/self-hosting/configuration) for the API it must mirror.
 
-An Enterprise installation offline also needs an [offline license](/self-hosting/editions#activate-it)
+An installation of the official images that is offline also needs an [offline license](/self-hosting/editions#activate-it)
 for its licensed features.
 
 ## Update Meteroid

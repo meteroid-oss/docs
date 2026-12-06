@@ -3,8 +3,10 @@ title: "Payment recovery"
 description: "Retry failed payments automatically and remind customers of unpaid invoices."
 ---
 
+import { Availability } from "/snippets/availability.jsx";
 import { Screenshot } from "/snippets/screenshot.jsx";
-<Badge>Retention</Badge>
+
+<Availability addon="Retention" />
 
 Payment recovery gets you paid when a payment fails or an invoice stays unpaid. Meteroid retries failed automatic payments on a schedule you set, emails customers reminders around the due date, and can cancel a subscription that stays unpaid.
 
@@ -56,7 +58,7 @@ To treat some customers differently, click **New sequence**, name it, and set it
 The first enabled sequence whose audience matches an invoice wins: reorder sequences to set priority. A disabled sequence is skipped and its invoices fall to the next match. To send nothing to an audience, keep its sequence enabled with no steps.
 
 <Note>
-  Writing custom copy needs customer email customization, part of the Portal product. Steps with custom copy need it in every language you enabled in [Branding](/settings/branding).
+  Writing custom copy needs customer email customization, available from the Scale plan. Steps with custom copy need it in every language you enabled in [Branding](/settings/branding).
 </Note>
 
 ### One customer or one invoice

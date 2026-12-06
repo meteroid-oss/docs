@@ -4,21 +4,21 @@ sidebarTitle: "Upgrading to 2.0"
 description: "Move a self-hosted installation of an earlier public release to Meteroid 2.0."
 ---
 
-Meteroid 2.0 brings a new baseline to Meteroid OSS, built from the same codebase as Meteroid Cloud
-and the Enterprise edition. The open-source edition includes a lot more, and gets bug fixes and
+Meteroid 2.0 brings a new baseline to the open-source Community Edition, built from the same codebase
+as Meteroid Cloud and the official images. The Community Edition includes a lot more, and gets bug fixes and
 security patches much faster. The Helm chart is now maintained by our team.
 
 <Warning>
-  The open-source edition no longer includes these features of rc7: several organizations,
+  The Community Edition no longer includes these features of rc7: several organizations,
   several invoicing entities, purchase orders on quotes and the legacy customer portal. Its
   rebuilt portal does not support self-serve plan, add-on and seat changes. If this affects you,
   write to [hey@meteroid.com](mailto:hey@meteroid.com).
 </Warning>
 
-The official Docker images now run the Enterprise edition: free for companies under 50 employees
+The official Docker images are now free for companies under 50 employees
 and €2M in annual revenue, with many features included, such as offers, rollouts, credit units and
 packs, portal self-service and embedding, finance exports and revenue reports. A license unlocks
-the rest. To stay on the open-source edition, run its published images
+the rest. To stay on the Community Edition, run its published images
 (`ghcr.io/meteroid-oss/meteroid-oss-*`) or build them yourself. See
 [Editions](/self-hosting/editions).
 
@@ -51,9 +51,9 @@ changed nothing (see [If the upgrade fails](#if-the-upgrade-fails)).
   `ANALYTICS_API_KEY` are removed.
 - **The scheduler is now the worker**: image `meteroid-worker`, Compose service
   `meteroid-worker`, Helm values `worker`.
-- **The official images run the [Enterprise edition](/self-hosting/editions)**, free for
+- **The [official images](/self-hosting/editions) are free** for
   companies under 50 employees and €2M in annual revenue. The `-ee` image names are deprecated.
-  The open-source images are published as `meteroid-oss-api`, `meteroid-oss-worker`,
+  The Community Edition images are published as `meteroid-oss-api`, `meteroid-oss-worker`,
   `meteroid-oss-metering` and `meteroid-oss-web`.
 - **The Helm chart** deploys only Meteroid, no longer PostgreSQL, Kafka or ClickHouse, and its
   version is the Meteroid version.

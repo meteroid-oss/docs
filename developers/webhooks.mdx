@@ -4,6 +4,7 @@ description: "Receive billing events on your own endpoint as they happen, and ve
 ---
 
 import { Screenshot } from "/snippets/screenshot.jsx";
+import crypto from "node:crypto";
 
 Webhooks tell your systems when something happens in billing: a subscription starts, an invoice is paid, a payment fails, a customer runs low on credit. Instead of polling the API, your endpoint receives an HTTPS `POST` for each event and reacts, for example by granting access or alerting your team.
 
@@ -68,7 +69,6 @@ To check a request:
 4. Compare it with the value after `v1,`, in constant time.
 
 ```ts
-import crypto from "node:crypto";
 
 function verify(secret: string, headers: Headers, body: string): boolean {
   const id = headers.get("webhook-id")!;

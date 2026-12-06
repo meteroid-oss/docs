@@ -3,11 +3,13 @@ title: "Activation"
 description: "Follow each new customer from signup to first payment, see where they stall and what that leaves unbilled."
 ---
 
-<Badge>Revenue Intelligence</Badge>
+import { Availability } from "/snippets/availability.jsx";
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+<Availability addon="Revenue Intelligence" />
 
 Activation follows every new customer through the steps between signup and their first paid invoice: quote, trial, checkout, subscription, first usage, payment method, invoice. It shows how many reach **Activated**, how long it takes, and which accounts are stuck, why, and for how much ARR. Steps come from billing; your product can report its own milestones through the API.
 
-import { Screenshot } from "/snippets/screenshot.jsx";
 
 ## How it works
 

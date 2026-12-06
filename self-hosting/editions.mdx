@@ -1,25 +1,24 @@
 ---
 title: "Editions"
-description: "What the open-source and Enterprise editions contain, which one to run, and how to license an installation."
+description: "What the Community Edition and the official images contain, which one to run, and how to license an installation."
 ---
 
-Meteroid comes in two editions, built from the same code and the same database schema.
+Meteroid comes in two editions, the Community Edition and the official images, built from the same code and the same database schema.
 
-- **The open-source edition** contains what a single-entity business needs to bill its customers
+- **The Community Edition** is open source and contains what a single-entity business needs to bill its customers
   end to end, compliant and secure: plans, subscriptions, usage metering, prepaid credit in money
   with top-ups from the portal, quotes, invoices with e-invoicing, payment reminders, payments, the
   customer portal and checkout, with no arbitrary paywall. It is licensed under AGPL-3.0: we
   publish its images, built from [meteroid-oss/meteroid](https://github.com/meteroid-oss/meteroid),
   and you can build them yourself.
-- **The Enterprise edition** adds features from our proprietary modules. It is what the official
-  images run, under the [Meteroid Enterprise License](https://github.com/meteroid-oss/meteroid/blob/main/editions/enterprise/LICENSE): free for companies under 50
+- **The official images** add features from our proprietary modules, under the [Meteroid Enterprise License](https://github.com/meteroid-oss/meteroid/blob/main/editions/enterprise/LICENSE): free for companies under 50
   employees and €2M in annual revenue, with many features included; a license unlocks the rest.
-  It is the edition closest to Meteroid Cloud.
+  They are the edition closest to Meteroid Cloud.
 
 All editions receive every bug fix and security patch.
 You can move from one to the other at any time by changing the images: no data is migrated.
 
-## Who can use the Enterprise edition for free
+## Who can use Meteroid for free
 
 The [Meteroid Enterprise License](https://github.com/meteroid-oss/meteroid/blob/main/editions/enterprise/LICENSE) lets a company use the official images for free when,
 together with the companies it controls or is controlled by, it has fewer than 50 employees and
@@ -31,15 +30,15 @@ features too:
 
 [Contact us](mailto:hey@meteroid.com) for a commercial license.
 
-## What each edition contains
+## What the Community Edition and the official images contain
 
-The open-source edition contains core billing: plans and charges, subscriptions, usage metering,
+The Community Edition contains core billing: plans and charges, subscriptions, usage metering,
 prepaid credit in money with top-ups from the portal, quotes with
 one signer, invoices with e-invoicing, credit notes, payments, the default payment reminders, the
 customer portal and checkout. It runs one organization, with one Production tenant, one invoicing
 entity and one product line per tenant.
 
-The Enterprise images add the features below. Some are **free**, for everyone allowed to use the
+The official images add the features below. Some are **free**, for everyone allowed to use the
 images; the others need a **license** that includes their product.
 
 | Area | Feature | Free | Product |
@@ -80,12 +79,12 @@ images; the others need a **license** that includes their product.
 | | Several Production tenants, QA and staging tenants | | Platform |
 
 Several organizations on one installation, for example one per client, need a license that grants
-them and `ENABLE_MULTI_ORGANIZATION=true`. The open-source edition shows this list in the app,
+them and `ENABLE_MULTI_ORGANIZATION=true`. The Community Edition shows this list in the app,
 under **Settings > Enterprise**.
 
 ### Limits without a license
 
-An Enterprise installation without a license, or with an expired one, runs the free features with
+An installation of the official images without a license, or with an expired one, runs the free features with
 these limits:
 
 | Limit | Value |
@@ -101,9 +100,7 @@ these limits:
 ### Try the licensed features in a Sandbox tenant
 
 A **Sandbox** tenant opens every licensed product, with sample data, so you can try them before
-you buy: on the Enterprise images with or without a license. A sandbox also holds up to 10
-invoicing entities, any number of product lines and 50 custom properties, and allows 20 event
-corrections a month. Organization features stay closed there: single sign-on, required
+you buy: on the official images with or without a license. Organization features stay closed there: single sign-on, required
 two-factor authentication, custom roles, the security log, QA and staging tenants, Connect,
 license issuing and white-label.
 
@@ -122,17 +119,17 @@ another environment.
 
 ## Which one to run
 
-- **The open-source edition** is for teams who want a fully open-source stack.
-- **The Enterprise edition** is the one to run if you need its additional features, free or
+- **The Community Edition** is for teams who want a fully open-source stack.
+- **The official images** are the ones to run if you need their additional features, free or
   licensed. Both deploy with Docker Compose or the [Helm chart](/self-hosting/kubernetes).
 - **[Meteroid Cloud](https://meteroid.com)** is the easiest option: no infrastructure to run,
   and it costs less than operating Meteroid yourself at scale. It is hosted in the EU, by a
   company based in the EU.
 
-## Run the open-source images
+## Run the Community Edition images
 
-Moving between the editions only replaces the images. Each release publishes the open-source
-images, built from the public repository, for amd64 and arm64:
+Moving between the editions only replaces the images. Each release publishes the Community
+Edition images, built from the public repository, for amd64 and arm64:
 `ghcr.io/meteroid-oss/meteroid-oss-api`, `meteroid-oss-worker`, `meteroid-oss-metering` and
 `meteroid-oss-web`.
 
@@ -144,7 +141,7 @@ images, built from the public repository, for amd64 and arm64:
 
 ### Build them yourself
 
-The repository's Dockerfiles build the open-source edition, at the version you run. The Rust
+The repository's Dockerfiles build the Community Edition, at the version you run. The Rust
 images take a few build arguments for the target architecture:
 
 ```bash
@@ -220,7 +217,7 @@ license automatically once the subscription is active.
 </Tabs>
 
 An online license is renewed every hour and each renewal is valid for 7 days, so a renewal that
-fails for a while changes nothing. Once the license expires, or on the open-source edition, the
+fails for a while changes nothing. Once the license expires, or on the Community Edition, the
 licensed features close but nothing is deleted and billing goes on as before. What they set up
 keeps applying, such as SSO enforcement, custom roles, minimum commitments, scoped credit or extra
 tenants: you can no longer change it or create more, until a license makes it editable again.

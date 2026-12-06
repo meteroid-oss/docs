@@ -66,29 +66,33 @@ import { Screenshot } from "/snippets/screenshot.jsx";
 
 ## Availability
 
-Import once per page, after the intro:
+Show where a feature is available only when the base plan does not include it. The base is the Starter
+plan and the self-hosted official images; never say whether a feature is in the Community Edition. One line,
+right under the title for a page, or right under the heading for a section:
 
 ```mdx
 import { Availability } from "/snippets/availability.jsx";
 
-<Availability product="CPQ" />
+<Availability plan="Scale" />          {/* Availability: Scale */}
+<Availability addon="CPQ" />           {/* Availability: CPQ add-on, on Scale */}
+<Availability plan="Enterprise" />     {/* Availability: Enterprise */}
 ```
 
-| Feature belongs to | Use |
+In a sentence, write it plainly: "available from the Scale plan", "needs the CPQ add-on", "on the Enterprise plan".
+
+| Availability | Features |
 | --- | --- |
-| Core billing, and what base plans include (contract terms, minimum commitments, volume agreements, account hierarchy) | nothing |
-| An Enterprise module every Cloud plan includes (offers, phases, rollouts, scoped credit, usage breakdown, usage costs, finance exports, portal self-service, event corrections) | `<Availability />` |
-| A paid product | `<Availability product="Billing Plus" />` — products: **Finance**, **Revenue Intelligence**, **CPQ**, **Billing Plus**, **Retention**, **Portal** |
-| An Enterprise-only feature (SSO, custom roles, audit and security logs, QA and staging tenants, Connect, Licensing, white-label) | `<Availability enterprise />`, and keep the page short: what it is, what it gives, key concepts, then "Talk to us". No step-by-step setup |
+| nothing | Core billing; offers, phases, rollouts, scoped credit, usage breakdown, usage costs, finance exports, portal self-service, event corrections, required MFA |
+| `plan="Scale"` | Automatic top-ups, invoice consolidation, DATEV export, spend limits, customer email customization, contract terms, minimum commitments, SSO, QA and staging tenants, several product lines |
+| `addon="Revenue Intelligence"` | Analytics and dashboards, signals, activation |
+| `addon="Finance"` | Targets |
+| `addon="CPQ"` | Templates, approvals, revisions, verified signatures, countersigners, insights, audit trail, lock-ins, early-termination fees |
+| `addon="Retention"` | Payment recovery, cancel flow |
+| `plan="Enterprise"` | Several invoicing entities, invoice annexes, volume agreements, account hierarchy, custom roles, audit log, security log, Connect, Licensing, white-label |
 
-Plans and their contents are not published yet: never say which plan includes what.
-
-Source of truth: `ee/modules/cloud/catalog/entitlements.toml` (`[features.*]`, `product`, `defaults`).
-Never name Cloud tiers or prices.
-
-Never document sandbox, free-tier or unlicensed behaviour: sandbox limits, free caps ("5 custom properties",
-"100 corrections a month"), per-environment backdating windows, what a sandbox opens. A Sandbox tenant may be
-mentioned as a place to test, nothing more. The self-hosting editions page is the only exception.
+Billing Plus, Portal and Contracts are not add-ons: never name them. Never state plan caps or prices.
+Enterprise features get a feature-focused page: what it is, the business problem it solves, how it works
+(concepts, rules, a worked example), then "Talk to us". Keep UI click-paths and API detail to a minimum.
 
 ## Never document
 

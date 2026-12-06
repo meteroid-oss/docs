@@ -3,7 +3,9 @@ title: "Top-ups"
 description: "Sell prepaid credit once or automatically, and alert customers when their balance runs low."
 ---
 
+import { Availability } from "/snippets/availability.jsx";
 import { Screenshot } from "/snippets/screenshot.jsx";
+
 A **top-up** is a purchase of prepaid credit outside any plan: the customer pays now, and the credit pays their next invoices. An **automatic top-up** buys credit when the balance runs low, so a customer whose usage stops at zero never runs dry.
 
 ## One-off top-up
@@ -53,7 +55,7 @@ curl -X POST https://api.meteroid.com/api/v2/customers/acme/top-ups \
 
 ## Automatic top-up
 
-<Badge>Billing Plus</Badge>
+<Availability plan="Scale" />
 
 ### Setting up a rule
 
@@ -116,7 +118,7 @@ curl -X PATCH https://api.meteroid.com/api/v2/customers/acme/wallets/USD \
   }'
 ```
 
-`method` is `to_target` (with `target`) or `fixed` (with `amount`). Optional: `minimum`, `maximum`, `daily_cap`, `monthly_cap`, `payment_method`. Without Billing Plus the call answers `403`.
+`method` is `to_target` (with `target`) or `fixed` (with `amount`). Optional: `minimum`, `maximum`, `daily_cap`, `monthly_cap`, `payment_method`. Below the Scale plan, the call answers `403`.
 
 ## Low-balance alerts
 

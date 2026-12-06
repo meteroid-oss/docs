@@ -95,11 +95,11 @@ history as Parquet (`base_currency` USD, `timestamp` in Unix seconds, a column p
 | `OAUTH_GOOGLE_CLIENT_ID`, `OAUTH_GOOGLE_CLIENT_SECRET` | none | Enable sign-in with Google. |
 | `OAUTH_HUBSPOT_CLIENT_ID`, `OAUTH_HUBSPOT_CLIENT_SECRET` | none | OAuth app of the HubSpot connector. |
 | `OAUTH_PENNYLANE_CLIENT_ID`, `OAUTH_PENNYLANE_CLIENT_SECRET` | none | OAuth app of the Pennylane connector. |
-| `ENABLE_MULTI_ORGANIZATION` | `false` | Allow several organizations on the installation. Takes effect only on the Enterprise images, with a license that includes several organizations; ignored by the open-source edition. |
+| `ENABLE_MULTI_ORGANIZATION` | `false` | Allow several organizations on the installation. Takes effect only on the official images, with a license that includes several organizations; ignored by the Community Edition. |
 | `ORGANIZATIONS_PER_USER` | `10` | With several organizations: how many a user may admin, those deleted in the last day included. `0` for no limit. |
 | `ORGANIZATION_LIMIT_EXEMPT_DOMAINS` | none | Comma-separated email domains whose users have no organization limit. |
 | `PORTAL_LEGACY_TOKENS_ACCEPTED_UNTIL` | none | A date (`2027-03-31`). After it, portal links issued as non-expiring tokens by earlier releases stop working. |
-| `ADMIN_ORGANIZATION_ID` | none | Enterprise images with several organizations: the organization whose admins are the installation's platform admins. They manage its [license](/self-hosting/editions#license-your-installation). |
+| `ADMIN_ORGANIZATION_ID` | none | Official images with several organizations: the organization whose admins are the installation's platform admins. They manage its [license](/self-hosting/editions#license-your-installation). |
 
 **Outgoing webhooks**
 
@@ -187,9 +187,9 @@ stands down. Re-running it converges on the same objects.
 | `TELEMETRY_TRACING_ENABLED`, `TELEMETRY_METRICS_ENABLED` | `false` | Export OpenTelemetry traces and metrics. |
 | `TELEMETRY_OTEL_ENDPOINT` | `http://127.0.0.1:4317` | OTLP (gRPC) collector endpoint. |
 
-### Enterprise images only
+### Official images only
 
-The open-source edition does not read these.
+The Community Edition does not read these.
 
 | Variable | Default | Description |
 |---|---|---|
@@ -197,7 +197,7 @@ The open-source edition does not read these.
 | `LICENSE_ACTIVATION_CODE` | none | An activation code, redeemed by the worker when the installation holds no online license yet. You can also enter it in **Settings > License**. |
 | `LICENSE_SERVER_URL` | `https://api.meteroid.com` | The server an online license is activated and refreshed against. |
 | `QUOTE_SEAL_SIGNING_KEY` | none | Base64 of a 32-byte Ed25519 seed that seals the certificates of verified quote signatures. Unset, certificates are issued unsealed. Generate one with `openssl rand -base64 32`. |
-| `ANALYTICS_API_EXTERNAL_URL` | `METERING_API_EXTERNAL_URL` | Address of the analytics service. The Enterprise metering API serves it, so leave it unset. |
+| `ANALYTICS_API_EXTERNAL_URL` | `METERING_API_EXTERNAL_URL` | Address of the analytics service. The official images' metering API serves it, so leave it unset. |
 | `ANALYTICS_PROJECTION_ENABLED` | `true` | Copy billing data into ClickHouse for Intelligence. Set `false` to keep billing data out of ClickHouse. |
 | `ANALYTICS_ALERTS_ENABLED` | `true` | Evaluate Intelligence alerts. |
 | `TARGET_SNAPSHOT_CRON` | `15 * * * *` | When daily [target](/finance/targets) snapshots are taken. |

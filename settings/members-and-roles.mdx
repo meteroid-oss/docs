@@ -3,6 +3,7 @@ title: "Members and roles"
 description: "Invite your team, and decide what each member can see and change with roles."
 ---
 
+import { Availability } from "/snippets/availability.jsx";
 import { Screenshot } from "/snippets/screenshot.jsx";
 
 Members are the people of your team who sign in to Meteroid. Each member has a role, which decides what they can see and change: a support agent can look up customers without touching the catalog, a developer can manage API keys without issuing refunds.
@@ -45,7 +46,7 @@ Every organization has two built-in roles, marked **System**:
 
 ### Custom roles
 
-<Badge>Enterprise</Badge>
+<Availability plan="Enterprise" />
 
 Custom roles give each team exactly the access it needs, e.g. a *RevOps* role, beyond the two built-in ones. Start from a template (**Finance**, **Support**, **Developer** or **Read-only**) and pick permissions group by group: most groups have a view and a manage permission, for example **View invoices** and **Manage invoices**.
 
