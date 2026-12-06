@@ -1,90 +1,139 @@
 ---
-title: Stripe Migration Guide
+title: "Stripe migration guide"
+sidebarTitle: "From Stripe"
+description: "Move your customers, plans, subscriptions and usage from Stripe Billing to Meteroid with the API, and keep Stripe for payments."
 ---
-# Migrating from Stripe Billing to Meteroid
 
-This guide outlines the technical workflow for migrating your existing customers, subscriptions, and pricing models from Stripe to Meteroid.
+import { Screenshot } from "/snippets/screenshot.jsx";
 
-## Overview of Migration Steps
+This guide moves your billing from Stripe Billing to Meteroid: your pricing, customers, subscriptions and usage. Meteroid then calculates and issues the invoices, and Stripe stays your payment provider: it keeps charging your customers' cards and debiting their accounts.
 
-The migration process follows a structured path to ensure data integrity and billing accuracy:
+You rebuild everything in a test tenant first, compare the invoices Meteroid produces with your Stripe invoices, and only then bill for real.
 
-1. **Sandbox Setup**: Isolate your testing environment.
-2. **Import Product & Metrics**: Mirror Stripe Products and Metrics in Meteroid.
-3. **Merchant Setup**: Configure branding and tax details.
-4. **Core Data Import & Payment Setup**: Move Customers, Subscriptions, and connect your gateway.
-5. **Historical Backfill (optional)**: Ingest past usage to validate billing logic.
-6. **Real-time Ingestion Setup**: Configure your application to send live usage data.
-7. **Moving to Production**: Final delta sync and Stripe Billing deactivation.
+## Before you start
 
-## 1. Environment Selection
+* Work in a **Development** or **Sandbox** tenant (see [Tenants](/settings/tenants)), never in production while you test.
+* Keep customer emails in **Test** mode, so nobody receives an invoice while you test. See [Customer emails](/settings/customer-emails).
+* Create a secret API key in **Developers > API keys** (see [API](/developers/api)).
 
-Before starting the migration, ensure you are working in a **Development or Sandbox environment**. This allows you to test the ingestion of historical data and invoice generation without affecting live financial records.
+## 1. Model your pricing
 
-**Important Safety Step**: Navigate to **Settings > Customer emails** and make sure email delivery is set to **Test mode** or **Off** (see [Email delivery](https://docs.meteroid.com/settings/customer-emails#email-delivery)). This prevents Meteroid from sending automated billing or subscription emails to your customers while you are performing tests.
+Recreate your Stripe products and prices as Meteroid plans, and your metered prices as billable metrics: in the app, or with `POST /api/v2/plans` and `POST /api/v2/metrics`. See [Plans](/pricing/plans).
 
-## 2. Modeling Pricing & Metadata
+Keep a mapping from each Stripe price to its Meteroid plan: you need it to import subscriptions.
 
-Meteroid offers a module to mirror your existing Stripe **Products** and **Metrics**. For more information, please contact our support team at [**hey@meteroid.com**](#)
+## 2. Set up invoicing
 
-## 3. Configuring Invoicing Details
+* Fill in your [business details](/settings/business-details): legal name, address and tax numbers printed on invoices.
+* Set your [branding](/settings/branding) and [invoice settings](/settings/invoices-settings): numbering, net terms, footer.
+* Set up [taxes](/finance/taxes).
 
-Configure your brand and legal identity before generating any test invoices.
+## 3. Connect Stripe for payments
 
-* Navigate to **Settings > Merchant**.
-* Set up your tax calculation method, contact information, and invoice branding (logo, footers).
+Connect your Stripe account in **Settings > Integrations > Integrations** with test keys, then route cards and direct debit to it in [Payment methods](/settings/payment-methods). See [Stripe](/integrations/stripe).
 
-## 4. Importing Core Data & Payment Setup
+## 4. Import customers
 
-Use our API to migrate your customer base and their active subscriptions, and configure how you will collect payments.
+Create each customer with `POST /api/v2/customers`, putting the Stripe customer ID in `external_id`. Every later call, and every usage event, can then name the customer by that ID.
 
-### Import Customers
+```bash
+curl https://api.meteroid.com/api/v2/customers \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Idempotency-Key: import-cus_P8x2Lr4Ka1" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "external_id": "cus_P8x2Lr4Ka1",
+    "name": "Acme Inc.",
+    "email": "billing@acme.com",
+    "currency": "USD",
+    "billing_address": { "line1": "1 Market St", "city": "San Francisco", "postal_code": "94105", "country": "US" }
+  }'
+```
 
-Use the `POST /api/v1/customers` endpoint.
+You can also import a CSV file from the customers list, and follow it in [Batch jobs](/settings/batch-jobs).
 
-* **Key Requirement**: Ensure the `alias` field in Meteroid matches your internal identifier or your Stripe Customer ID to maintain a clear link for event ingestion.
+Saved cards and bank mandates can't be imported through the API. Customers add a payment method through the [customer portal](/portal/overview) or checkout.
 
-### Payment Integration
+## 5. Import subscriptions
 
-Connect your payment provider to handle future transactions.
+Create each active subscription with `POST /api/v2/subscriptions`:
 
-* Navigate to **Settings > Payment Methods**.
-* Connect your gateway (e.g., Stripe) to allow Meteroid to trigger payments on finalized invoices.
+```bash
+curl https://api.meteroid.com/api/v2/subscriptions \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Idempotency-Key: import-sub_1Q2w3E4r" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customer": "cus_P8x2Lr4Ka1",
+    "plan": "growth",
+    "external_id": "sub_1Q2w3E4r",
+    "start_date": "2026-03-14",
+    "billing_day_anchor": 14,
+    "skip_past_invoices": true
+  }'
+```
 
-### Import Subscriptions
+| Field | Use |
+| --- | --- |
+| `customer` | The customer's Meteroid ID or external ID. |
+| `plan` | The plan's code or ID. |
+| `start_date` | The Stripe subscription's start date. A start date can go back up to 366 days, 60 in a sandbox. |
+| `billing_day_anchor` | The day of the month periods start on, to keep the Stripe billing cycle. |
+| `skip_past_invoices` | `true` to bill only from the current period on. `false` issues the past periods' invoices: useful in a test tenant to compare them with your Stripe invoices. |
 
-Use the `POST /api/v1/subscriptions` endpoint to recreate active subscriptions.
+## 6. Send usage
 
-* Map the Stripe subscription start dates to Meteroid to maintain billing cycle alignment.
-* `skip_past_invoices: false`: By setting this to `false`, Meteroid will generate invoices for previous periods. This is recommended to compare Meteroid-generated invoices against your historical Stripe invoices to verify that your pricing models are configured correctly.
+For metered plans, send usage to `POST /api/v2/events/ingest`, 1 to 500 events per request:
 
-## 5. Backfilling Historical Usage (Optional)
+```json
+{
+  "events": [
+    {
+      "event_id": "01JB8Z0K7Q4M2N6P8R1T3V5X7Z",
+      "code": "api_calls",
+      "customer": "cus_P8x2Lr4Ka1",
+      "timestamp": "2026-12-04T10:00:00Z",
+      "properties": { "endpoint": "/search" }
+    }
+  ],
+  "allow_backfilling": true
+}
+```
 
-To ensure continuity in reporting and verify billing accuracy, you can backfill usage data.
+* Events are deduplicated by `event_id` and `customer`, so retries are safe.
+* Without `allow_backfilling`, timestamps must be within the last 24 hours. With it, up to 13 months back: use it to load the current period's usage.
+* `allow_partial_failures` accepts the valid events of a batch and lists the rejected ones, instead of refusing the whole batch.
 
-* **Usage Ingestion**: Use `POST /api/v1/events/ingest`.
-* **Configuration Flags**:
-  * `allow_backfilling: true`: Enables the ingestion of events with past timestamps.
+Then point your application's usage tracking at Meteroid. See [Sending events](/metering/sending-events).
 
-## 6. Real-time Data & Usage Ingestion
+## 7. Check the result
 
-Once historical data is validated, you must configure your application to stream live events to Meteroid.
+Open a few customers and compare their upcoming and past invoices with Stripe's: line items, amounts, taxes and dates.
 
-* **Event Streaming**: Transition your usage tracking logic from Stripe Usage Records to Meteroid's `POST /api/v1/events` endpoint.
-* **Idempotency**: Use the `idempotency_key` field to prevent duplicate billing for the same event in case of network retries.
-* **Low Latency**: Meteroid is designed for high-frequency ingestion. Ensure your application sends events as they occur to provide customers with real-time visibility into their usage via the Customer Portal.
+<Screenshot
+  id="migration/stripe-migration-guide/upcoming-invoice"
+  caption="Checking an imported subscription"
+  shows="Customers > Acme > Growth subscription: the start date and billing day carried over from Stripe, and the upcoming invoice with its line items and total in USD"
+/>
 
-## 7. Moving to Production
+## 8. Go live
 
-Once you have validated your data in the sandbox/dev environment:
+1. Bring the tested setup to production: [promote the tenant](/settings/tenants#promote-to-production), or follow [Go live](/guides/go-live).
+2. Replace the Stripe test keys with live keys.
+3. Set customer emails to **Live**.
+4. In Stripe, stop Stripe Billing from renewing the subscriptions you moved, so customers aren't billed twice. Keep the Stripe account: Meteroid charges through it.
 
-1. **Request Production Access**: Contact your Account Manager to activate your Production environment.
-2. **Deactivate Stripe Billing**: Disable the recurring billing engine in Stripe to prevent double-billing, while keeping Stripe as your payment gateway.
-
-## Frequently Asked Questions (FAQ)
-
-**Can I run Meteroid and Stripe in parallel?** Yes. Many teams run both systems in parallel during the migration phase. You can ingest usage into both platforms to compare the resulting draft invoices. Only once you are confident in the Meteroid output should you deactivate Stripe Billing.
-
-**Will I lose access to my Stripe payment?** No. Meteroid acts as the orchestration layer (billing logic, usage calculation, and invoice generation). You can still use Stripe as your underlying payment gateway.
-
-**How long does migration take?** While customer and subscription imports take minutes, a full migration typically takes 2 weeks. This timeline includes modeling your pricing, backfilling usage for validation, and conducting a side-by-side billing comparison to ensure 100% accuracy before the final cut-over.
+<CardGroup cols={2}>
+  <Card title="Stripe" icon="credit-card" href="/integrations/stripe">
+    Connect Stripe for payments.
+  </Card>
+  <Card title="API" icon="code" href="/developers/api">
+    Keys, idempotency and errors.
+  </Card>
+  <Card title="Sending events" icon="chart-line" href="/metering/sending-events">
+    Send usage from your application.
+  </Card>
+  <Card title="Go live" icon="rocket" href="/guides/go-live">
+    From test setup to real billing.
+  </Card>
+</CardGroup>
