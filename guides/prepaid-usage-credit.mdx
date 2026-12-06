@@ -4,8 +4,6 @@ description: "Customers prepay for API usage, top up automatically when they run
 ---
 
 import { Screenshot } from "/snippets/screenshot.jsx";
-import { Availability } from "/snippets/availability.jsx";
-
 **The case.** You sell an API at $0.002 per request. Customers pay up front: they buy $100 of credit to start, their usage draws it down, and a card on file tops them back up to $100 when they fall below $20. A customer whose credit runs out is refused until they add more, so nobody runs up a bill they didn't plan for.
 
 ## The result
@@ -62,9 +60,7 @@ If the card had failed on June 12, access checks would refuse Acme's requests on
   shows="Customers > Acme > Credit: the USD wallet with a $62.00 balance, June usage of $120.00, the Automatic top-up band reading 'Top up to $100.00 when below $20.00' with an Active badge"
 />
 
-<Availability product="Billing Plus" />
-
-Automatic top-up needs Billing Plus.
+Automatic top-up needs <Badge>Billing Plus</Badge>.
 
 ## Variations
 

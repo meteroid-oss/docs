@@ -3,7 +3,6 @@ title: "Billable metrics"
 description: "Define what Meteroid counts from your usage events: aggregation, filters, units, grouping, breakdown and who the usage is attributed to."
 ---
 
-import { Availability } from "/snippets/availability.jsx";
 import { Screenshot } from "/snippets/screenshot.jsx";
 
 A billable metric says how to turn a stream of usage events into one number per billing period: which events count, how they add up, and in what unit. Plans then price that number with a usage charge.
@@ -118,8 +117,6 @@ Both split usage by an event property, such as a project or a cluster. They pric
 | **Total** | **$150.00** | 1,000 × $0.10 + 500 × $0.05 = **$125.00** |
 
 Use grouping when each value is really a separate thing you sell. Use a breakdown when the customer buys one allowance and wants to see where it went.
-
-<Availability />
 
 Usage breakdown is an Enterprise module. The key can be set on new and existing metrics.
 

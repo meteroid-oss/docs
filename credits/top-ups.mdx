@@ -4,8 +4,6 @@ description: "Sell prepaid credit once or automatically, and alert customers whe
 ---
 
 import { Screenshot } from "/snippets/screenshot.jsx";
-import { Availability } from "/snippets/availability.jsx";
-
 A **top-up** is a purchase of prepaid credit outside any plan: the customer pays now, and the credit pays their next invoices. An **automatic top-up** buys credit when the balance runs low, so a customer whose usage stops at zero never runs dry.
 
 ## One-off top-up
@@ -55,9 +53,7 @@ curl -X POST https://api.meteroid.com/api/v2/customers/acme/top-ups \
 
 ## Automatic top-up
 
-<Availability product="Billing Plus" />
-
-Without Billing Plus, a rule set up before keeps running and can be turned off, but not created or changed.
+<Badge>Billing Plus</Badge>
 
 ### Setting up a rule
 

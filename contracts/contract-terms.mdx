@@ -4,8 +4,6 @@ description: "Commit a subscription to a term, renew it automatically with notic
 ---
 
 import { Screenshot } from "/snippets/screenshot.jsx";
-import { Availability } from "/snippets/availability.jsx";
-
 A contract term is the length a customer commits to: 12 months, 24 months, 3 years. It sets when the subscription ends or renews, how much notice the customer must give to leave, how much the price rises at each renewal, and whether the customer can leave before the term ends.
 
 ## What a term holds
@@ -48,9 +46,7 @@ Renewal reminders go out ahead of each renewal (90, 60 and 30 days by default, i
 | **Fixed fee** | Allowed, with a fixed early-termination fee |
 | **% of fees left** | Allowed, with a fee of a share of the fixed fees left to the term's end |
 
-Lock-ins and early-termination fees are enforced terms:
-
-<Availability product="CPQ" />
+Lock-ins and early-termination fees are enforced terms <Badge>CPQ</Badge>.
 
 Under a fee, the period already billed in advance is not refunded, and the fee is billed on the final invoice as a one-time line. A cancellation during a trial is never early.
 
