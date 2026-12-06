@@ -86,8 +86,8 @@ With phases and contract terms, the editor also shows the plan's price schedule 
 
 A subscription can start in the past, for example to bring in a customer you already bill elsewhere.
 
-* **Without Skip past invoices**, Meteroid bills every period since the start date. This is allowed for starts up to 366 days back by default.
-* **With Skip past invoices**, no invoice is issued for past periods: the subscription starts billing with the current period. Use it for any older start. In the app, it needs a start on a date (not **Manual start** or **At checkout**).
+* **Without Skip past invoices**, Meteroid bills every period since the start date.
+* **With Skip past invoices**, no invoice is issued for past periods: the subscription starts billing with the current period. In the app, it needs a start on a date (not **Manual start** or **At checkout**).
 * A subscription can be scheduled up to 60 months ahead.
 
 **Example.** On June 15, you create a Growth subscription ($300.00 a month, anniversary billing) that started on March 1. Without **Skip past invoices**, Meteroid issues invoices for March, April, May and June: $1,200.00. With it, only the June 1–30 period is billed: $300.00.
@@ -110,7 +110,7 @@ A checkout can never be backdated: it starts on the day it is paid or later.
 
 Optional columns: `idempotency_key` (prevents duplicates when you retry a file), `plan_version` (the latest published when empty), `billing_day_anchor` (1–31), `end_date`, `net_terms`, `backdate_invoices` (`true` dates historical invoices on their periods rather than the day they are issued), `payment_method` (`ONLINE`, `BANK_TRANSFER` or `EXTERNAL`), `purchase_order`, and `custom_properties.<key>` for each custom property.
 
-The [backdating](#backdating) limits apply to every row.
+The [backdating](#backdating) rules apply to every row.
 
 ## Create a subscription through the API
 

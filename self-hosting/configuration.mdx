@@ -193,7 +193,7 @@ The open-source edition does not read these.
 
 | Variable | Default | Description |
 |---|---|---|
-| `LICENSE_KEY` | none | An offline license. Read at startup: changing it needs a restart. Without a valid license, the installation runs on the free tier. |
+| `LICENSE_KEY` | none | An offline license. Read at startup: changing it needs a restart. |
 | `LICENSE_ACTIVATION_CODE` | none | An activation code, redeemed by the worker when the installation holds no online license yet. You can also enter it in **Settings > License**. |
 | `LICENSE_SERVER_URL` | `https://api.meteroid.com` | The server an online license is activated and refreshed against. |
 | `QUOTE_SEAL_SIGNING_KEY` | none | Base64 of a 32-byte Ed25519 seed that seals the certificates of verified quote signatures. Unset, certificates are issued unsealed. Generate one with `openssl rand -base64 32`. |

@@ -77,7 +77,7 @@ curl https://api.meteroid.com/api/v2/subscriptions \
 | --- | --- |
 | `customer` | The customer's Meteroid ID or external ID. |
 | `plan` | The plan's code or ID. |
-| `start_date` | The Stripe subscription's start date. A start date can go back up to 366 days, 60 in a sandbox. |
+| `start_date` | The Stripe subscription's start date. |
 | `billing_day_anchor` | The day of the month periods start on, to keep the Stripe billing cycle. |
 | `skip_past_invoices` | `true` to bill only from the current period on. `false` issues the past periods' invoices: useful in a test tenant to compare them with your Stripe invoices. |
 

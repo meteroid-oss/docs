@@ -60,9 +60,6 @@ changed nothing (see [If the upgrade fails](#if-the-upgrade-fails)).
 - **Telemetry**: the Segment tracking is replaced by an
   [anonymous daily report](/self-hosting/telemetry). `ANALYTICS_ENABLED=false` and
   `DO_NOT_TRACK` still turn it off.
-- **Without a license**, an installation runs one organization, one Production tenant, and one
-  invoicing entity and one product line per tenant. Existing ones beyond that keep working; only creating more is
-  refused. The `branding=false` options of the portal and embeds are ignored.
 - **Usage events** stored by 0.19 or `1.0.0-rc1` to `rc3` are copied to the 2.0 tables by the
   metering API. Events it cannot convert are kept in `raw_events_unconverted`, for you to review
   and drop.
