@@ -1,0 +1,97 @@
+---
+title: "Volume agreements"
+description: "Pool the usage of several subscriptions so each one is priced on the combined volume, without merging their invoices."
+---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+import { Availability } from "/snippets/availability.jsx";
+
+A volume agreement lets several subscriptions reach volume tiers together. A group of companies, or one customer with several accounts, negotiates on its total usage; each subscription keeps its own invoice but is priced as if it were the whole group. Each member pays its share of that price, and never sees the others.
+
+<Availability product="Contracts" />
+
+## How pooled pricing works
+
+An agreement pools one or more metrics. For each member, on those metrics:
+
+| Price | In the pool |
+| --- | --- |
+| Tiered or volume | Priced on the larger of the pool's usage and its own, then the member pays its share: amount × own usage ÷ that volume |
+| Per unit or package | Unchanged; its usage still adds to the pool |
+
+A free tier is granted once to the whole agreement, not once per member.
+
+**Example: a volume discount.** Three Acme companies each send 400,000 SMS a month. The price is volume-based: $0.07 per SMS up to 500,000, $0.06 from 500,000.
+
+|  | Standalone | In the agreement |
+| --- | --- | --- |
+| Volume priced | 400,000 | 1,200,000 |
+| Rate | $0.07 | $0.06 |
+| Each company pays | $28,000.00 | 1,200,000 × $0.06 × 400,000 ÷ 1,200,000 = **$24,000.00** |
+| Total | $84,000.00 | $72,000.00 |
+
+**Example: a shared free tier.** The first 100,000 SMS are free, then $0.07 each, graduated. Standalone, each company pays (400,000 − 100,000) × $0.07 = $21,000.00. In the agreement, the free 100,000 is granted once: (1,200,000 − 100,000) × $0.07 = $77,000.00, so each pays $25,666.67.
+
+## Rules
+
+| Rule | Detail |
+| --- | --- |
+| Currency | Members are in the agreement's currency |
+| Periods | Members' billing periods line up with the agreement's windows |
+| Invoices | A member's invoice waits for the window to close, so every member's usage is in. The wait is the longest grace period among members |
+| Privacy | A member's invoice shows its own usage and share only |
+| Joining | A subscription joins from the agreement's current period |
+
+## Create an agreement
+
+<Steps>
+  <Step title="Open the agreements">
+    Go to **Settings > Billing > Volume agreements** and click **New agreement**.
+  </Step>
+  <Step title="Describe it">
+    Enter a **Name**, the **Currency**, the **Periods** (Monthly, Quarterly, Semiannual or Annual), the **Billing day** and the date it **Starts on**. **Signed by (optional)** records who signed it.
+  </Step>
+  <Step title="Pick the pooled metrics">
+    Under **Pooled metrics**, choose the metrics whose usage is combined. Members' tiered and volume prices on these metrics count the combined usage; their other prices are unchanged.
+  </Step>
+  <Step title="Add members">
+    On a subscription, choose **Add to volume agreement…** and pick the agreement.
+  </Step>
+</Steps>
+
+<Screenshot
+  id="contracts/volume-agreements/agreement"
+  caption="A volume agreement"
+  shows="Settings > Billing > Volume agreements > 'Acme group': status Active, Agreement terms (USD, Monthly, Pooled metrics 'SMS sent'), Members with three Acme subscriptions and their From dates, Pooled volume Live at 1,200,000"
+/>
+
+## Manage an agreement
+
+The agreement's page shows its **Agreement terms**, its **Members** (customer, subscription, from and until) and the **Pooled volume** of the current window (**Live**) and past ones (**Closed**).
+
+| Action | Effect |
+| --- | --- |
+| **Add to volume agreement…** (on a subscription) | The subscription joins from the agreement's current period |
+| **Remove from agreement** | The subscription leaves the agreement |
+| **End agreement** | Ends it with its current period. Status reads **Ended** |
+
+A customer's **Volume agreements** tab lists the agreements its subscriptions belong to. A quote can join a subscription to an agreement: it **Joins on signature**.
+
+Volume agreements are managed in the app; there is no API for them.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Charges" icon="calculator" href="/pricing/charges">
+    Tiered and volume pricing.
+  </Card>
+  <Card title="Account hierarchy" icon="sitemap" href="/customers/account-hierarchy">
+    Group related customers.
+  </Card>
+  <Card title="Contract terms" icon="file-contract" href="/contracts/contract-terms">
+    Commit members for a term.
+  </Card>
+  <Card title="Quotes" icon="file-lines" href="/quotes/create-and-manage-quotes">
+    Join an agreement on signature.
+  </Card>
+</CardGroup>

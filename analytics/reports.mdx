@@ -1,151 +1,104 @@
 ---
-title: "Analytics"
-sidebarTitle: "Analytics"
-description: "Browse a catalog of ready-made metrics and chart, break down, filter, compare and forecast any of them in the explorer."
+title: "Reports"
+description: "Open any metric from the catalog, then chart, break down, filter, compare and save it in the explorer."
 ---
 
-![Analytics reports](/assets/analytics_reports.png)
+Reports is the catalog of every metric Meteroid computes, grouped by topic, each with a live preview. Opening one takes you to the explorer, where you shape the chart: break it down by plan or country, filter it to a segment, compare it with the previous period, then save it, export it or watch it.
 
-Open **Intelligence > Analytics** to reach the Reports catalog. It's organized into tabs:
+import { Availability } from "/snippets/availability.jsx";
+import { Screenshot } from "/snippets/screenshot.jsx";
 
-- **Reports** — a searchable, categorized grid of built-in metrics, each with a live preview sparkline.
-- **Custom charts** — your saved explorations.
-- **Compound metrics** — build a KPI the catalog doesn't ship (see [below](#compound-metrics)).
-- **Segments** — reusable customer cohorts (see [Segments](/analytics/segments)).
-- **Cohort retention** — retention cohorts over time.
-- **Dashboards** — composable dashboards (see [Dashboards](/analytics/dashboards)).
+<Availability product="Revenue Intelligence" />
 
-Toggle **Hide locked** to focus on the metrics available on your plan. Click any metric card to open it in the explorer.
+Recurring Revenue, Revenue and usage metrics are free; the other groups need Revenue Intelligence.
 
-## The metric catalog
+## The catalog
 
-Meteroid ships **34 built-in metrics** across 7 groups, plus your own usage metrics. Every metric supports a table view, and most support several visualizations and breakdowns.
+Go to **Intelligence > Analytics > Reports**. Pick a category or search by name; **Saved charts** lists the charts you kept, and **New chart** opens the compound chart builder.
 
-### Recurring revenue
+| Group | Metrics |
+| --- | --- |
+| Recurring Revenue | MRR, Annual Run Rate, Net MRR Movements, MRR Movements, New Business MRR, Expansion MRR, Contraction MRR, Reactivation MRR, Churned MRR |
+| Revenue | Billed Revenue, Revenue by Charge Type, Usage Revenue, Recurring Revenue, One-time Revenue |
+| Cash | Collected Revenue, Invoiced (Gross), Outstanding AR, Overdue AR, Settled Payments, Failed Payments, Refunded Amount, Payments by Method, Dunning Recovery Rate, Recovered Revenue |
+| Subscriptions | Active Subscriptions, New Subscriptions, Churned Subscriptions, Involuntary Churn, Average Sale Price, Seats |
+| Customers | Active Customers, Average Revenue Per Account |
+| Retention | Gross MRR Churn Rate, Gross Revenue Retention, Net Revenue Retention, Logo Churn Rate, Net MRR Churn Rate, Lifetime Value, Seat Churn Rate, Cancel Flow Save Rate, Cancellation Reasons, Quick Ratio |
+| Leads and Conversion | Trials Started, Trials in Progress, Trial Conversions, Trial-to-Paid Conversion Rate, Average Time to Convert (days), New Leads, New Paying Customers, Lead-to-Customer Conversion Rate, Average Sales Cycle (days), Quote Win Rate |
+| Credits | Credit Sold, Credit Consumed, Credit Breakage, Outstanding Credit |
+| Usage metrics | Each of your [billable metrics](/metering/billable-metrics) |
 
-| Metric                                                                  | Description                                                         |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| **MRR**                                                                 | Monthly recurring revenue (a stock value at each point in time).    |
-| **Annual Run Rate (ARR)**                                               | MRR annualized.                                                     |
-| **Net MRR Movements**                                                   | Net new MRR (new + expansion + reactivation − contraction − churn). |
-| **MRR Movements**                                                       | The movement waterfall, split by movement type.                     |
-| **New Business / Expansion / Contraction / Reactivation / Churned MRR** | The individual movement components.                                 |
+Each card carries the metric's definition. A few that are easy to misread:
 
-### Revenue
+| Metric | Definition |
+| --- | --- |
+| **Billed Revenue** | All billed revenue, net of tax: recurring, usage and one-time. |
+| **Active Subscriptions** | Paying subscriptions on each day: trials and free plans count from when they start paying. |
+| **Churned Subscriptions** | Paying subscriptions cancelled, ended or moved to a free plan. A trial that never converted is not churn. |
+| **Net Revenue Retention** | Trailing 12 months: what last year's customers pay now, over what they paid then. |
+| **Gross Revenue Retention** | The same, each customer capped at what it paid then. |
+| **Quick Ratio** | (New + expansion + reactivation) ÷ (contraction + churn). Below 1, the book is shrinking. |
 
-| Metric                                   | Description                                             |
-| ---------------------------------------- | ------------------------------------------------------- |
-| **Billed Revenue**                       | Revenue billed in the period.                           |
-| **Revenue by Charge Type**               | Billed revenue split into usage / recurring / one-time. |
-| **Usage / Recurring / One-time Revenue** | Billed revenue by charge type, as standalone metrics.   |
-| **Recognized Revenue**                   | Revenue recognized in the period (ASC 606 style).       |
-| **Deferred Revenue**                     | Revenue billed but not yet recognized (a stock value).  |
-
-### Cash
-
-| Metric                        | Description                                      |
-| ----------------------------- | ------------------------------------------------ |
-| **Collected Revenue**         | Cash actually collected.                         |
-| **Invoiced (Gross)**          | Total invoiced amount.                           |
-| **Outstanding AR**            | Accounts receivable outstanding (a stock value). |
-| **Overdue AR**                | Receivable past due (a stock value).             |
-| **Settled / Failed Payments** | Successful and failed payment counts/amounts.    |
-| **Refunded Amount**           | Amount refunded.                                 |
-| **Payments by Method**        | Payments split by payment method type.           |
-
-### Subscriptions
-
-| Metric                          | Description                                        |
-| ------------------------------- | -------------------------------------------------- |
-| **Active Subscriptions**        | Live subscriptions (a stock value).                |
-| **New / Churned Subscriptions** | Subscriptions started and cancelled in the period. |
-
-### Customers
-
-| Metric                                 | Description                                            |
-| -------------------------------------- | ------------------------------------------------------ |
-| **Active Customers**                   | Customers with an active subscription (a stock value). |
-| **Average Revenue Per Account (ARPA)** | Revenue divided by active accounts.                    |
-
-### Retention
-
-| Metric                            | Description                                     |
-| --------------------------------- | ----------------------------------------------- |
-| **Gross MRR Churn Rate**          | Churned MRR as a percentage.                    |
-| **Gross Revenue Retention (GRR)** | Retained recurring revenue excluding expansion. |
-| **Net Revenue Retention (NRR)**   | Retained recurring revenue including expansion. |
-| **Logo Churn Rate**               | Customer (logo) churn as a percentage.          |
-| **Lifetime Value (LTV)**          | Estimated customer lifetime value.              |
-| **Quick Ratio**                   | (New + expansion) ÷ (contraction + churn).      |
-
-### Usage metrics
-
-Your own **billable metrics** appear here automatically. Each is an aggregation over your events—`sum`, `avg`, `min`, `max`, `count`, `count distinct` or `latest` of an event property—and can be charted, broken down and monitored like any built-in metric. See [Billable metrics](/metering/billable-metrics).
+**Example.** In May, Acme's book gains $3,000 of new business, $700 of expansion and $300 of reactivation, and loses $400 of contraction and $600 of churn. **Net MRR Movements** = 3,000 + 700 + 300 − 400 − 600 = $3,000. **Quick Ratio** = (3,000 + 700 + 300) ÷ (400 + 600) = 4.0.
 
 ## The explorer
 
-Opening a metric lands you in the explorer. From there you can:
+<Screenshot
+  id="analytics/reports/explorer"
+  caption="MRR broken down by plan"
+  shows="Intelligence > Analytics > Reports > MRR: Show as Stacked, Break down by Plan with Starter, Growth and Scale series, a Plan filter chip, Compare set to Actual, the last 6 months, the Export CSV and Save chart actions"
+/>
+
+| Control | What it does |
+| --- | --- |
+| **Show as** | **Line**, **Area**, **Bar**, **Stacked**, **Table**, **Breakdown** (a pivot with totals) or **KPI**. Only the views that suit the metric are offered. |
+| **Break down by** | One series per value: Plan, Country, Currency, Customer type, Product, Customer, Movement, Charge type, Payment method, Churn reason, and your customer [custom properties](/settings/custom-properties). Add **then by** for a second split. A single split keeps the top 8 values and rolls the rest up into Other. |
+| **Filter** | **Add filter** on Plan, Product, Customer or the metric's own values (charge type, movement…). **Audience** restricts the chart to customers matching a segment; **Custom split** draws one series for customers matching it. |
+| Compare | **Actual**, **Cumulative (in range)**, **Change vs previous**, **% change** or **Moving average**. |
+| Date range | The period charted. Past 92 days, points are weekly. |
+
+Under the chart, **Related** links to the metrics next to this one.
+
+### Save, export, watch
+
+| Action | Result |
+| --- | --- |
+| **Save chart** | Keeps the metric, view, breakdowns, filters and audience under **Saved charts**. On a saved chart, **Update** overwrites it and **Save as new** forks it. |
+| **Export CSV** | The series as shown. |
+| **Save as segment…** | Saves the audience you built as a [segment](/analytics/segments). |
+| **Watch this metric** | Opens a [metric rule](/analytics/signals#metric-rules) on this chart's metric, filters and breakdown. |
+| **Watch as a signal** | Opens a [custom signal](/analytics/signals#custom-rules) on the chart's audience. |
+
+## Compound charts
+
+When no metric matches the number you report, build one. Click **New chart** in the catalog.
 
 <Steps>
-  <Step title="Read the headline">
-    A large KPI shows the current value, the period, and the change **vs. the
-    start of the range**, colored by whether the movement is good or bad for
-    that metric.
+  <Step title="Add terms">
+    Up to 3 terms. Each is a metric, a usage metric, or a **Value (constant)** you type.
   </Step>
-  <Step title="Choose a visualization">
-    Switch between **Line**, **Area**, **Bar**, **Stacked**, **Table**,
-    **Breakdown** (a pivot with row totals) and **KPI**. Only visualizations
-    that make sense for the current metric and breakdown are offered.
+  <Step title="Combine them">
+    Choose ÷, ×, + or − between terms, and how they group: (A op B) op C, or A op (B op C).
   </Step>
-  <Step title="Break down by a dimension or segment">
-    Use **Break down by** to split one series into many—one per dimension value.
-    You can combine a **primary and a secondary** dimension (e.g. `US · pro`),
-    cap the primary to a **Top N** (the rest roll up into "Other"), or split
-    **by segment** to get one series per [saved cohort](/analytics/segments).
-  </Step>
-  <Step title="Filter">
-    Add removable filter chips: **Plan**, **Product** (for revenue metrics),
-    **Customer**, and any enum filters the metric advertises (charge type,
-    movement type…). Set an **Audience** to restrict the entire chart to a
-    single customer segment.
-  </Step>
-  <Step title="Transform & forecast">
-    Apply a **Compare** transform—running total, period-over-period delta, %
-    change, or moving average. Toggle **Forecast** to project a single line/area
-    metric 7–90 days forward with a confidence band.
-  </Step>
-  <Step title="Save or export">
-    **Export CSV**, **save** the exploration as a custom chart, or click **Add
-    monitor** to open a [Steering](/analytics/steering) alert pre-filled with
-    the chart's exact metric, filters and breakdown.
+  <Step title="Format and save">
+    Pick **Auto**, **Currency** or **Number**, then save the chart.
   </Step>
 </Steps>
 
-### Breakdown dimensions
+**Start from a preset** offers **Revenue per account** (Billed Revenue ÷ Active Customers) and **Expansion ÷ Churn**.
 
-Depending on the metric, you can break down by:
+**Example.** Billed Revenue $48,000 in May ÷ 120 Active Customers = $400 per account.
 
-| Dimension                                   | Notes                                                                                                             |
-| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| **Plan**                                    | By plan.                                                                                                          |
-| **Product**                                 | Revenue-item metrics only.                                                                                        |
-| **Country / Currency**                      | From customer attributes.                                                                                         |
-| **Customer**                                | One series per individual customer.                                                                               |
-| **Customer type**                           | By derived lifecycle state (paying, trialing, free, past due, churned, lead, dormant…).                           |
-| **Movement / Charge / Payment method type** | Native breakdowns on the relevant metrics.                                                                        |
-| **Event properties**                        | For usage metrics, the distinct properties on your events are discovered automatically and offered as breakdowns. |
+## Limits
 
-## Saved views
+* A compound chart has at most 3 terms, and cannot go on a shared dashboard.
+* Money is shown in the reporting currency.
 
-Saving an exploration persists the full state—metric, visualization, compare transform, breakdown (and secondary), Top-N, filters, split cohorts and audience—as a **Custom chart** you can reopen or drop onto a [dashboard](/analytics/dashboards). Saved charts are the building blocks for dashboards.
-
-## Compound metrics
-
-When the catalog doesn't ship the KPI you need, build a **compound metric**—for example revenue per account, per-unit margin, markup, or expansion ÷ churn. Open the **Compound metrics** tab.
-
-- **Terms.** Combine up to **3** terms. Each term is a built-in catalog metric, one of your usage metrics, or a **typed constant** you enter (a cost rate, a divisor, a target). Eligible metric terms are single per-window aggregates (no breakdown).
-- **Operators.** Combine terms with **÷ (ratio)**, **× (times)**, **+ (plus)** or **− (minus)**, with **explicit grouping**—`(A op B) op C` vs `A op (B op C)`—so there's no precedence guessing.
-- **Format.** Choose **Auto**, **Currency** or **Number** for how the result is displayed.
-- **Presets.** Start from a preset when its inputs are available: **Revenue per account**, **Expansion ÷ Churn**, or **Margin per account** (with a cost constant).
-
-A compound metric renders through the same explorer, can be **saved** as a chart, and supports **Add monitor** so you can alert on your custom KPI.
+<CardGroup cols={2}>
+  <Card title="Dashboards" icon="table-columns" href="/analytics/dashboards">
+    Put saved charts side by side.
+  </Card>
+  <Card title="Segments" icon="filter" href="/analytics/segments">
+    The customer groups you split and filter by.
+  </Card>
+</CardGroup>

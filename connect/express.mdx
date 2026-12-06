@@ -1,0 +1,96 @@
+---
+title: "Express accounts"
+description: "Onboard your own users to Meteroid billing through a short, platform-branded setup, and bill on their behalf."
+---
+
+import { Availability } from "/snippets/availability.jsx";
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+Meteroid Connect lets a platform run billing for its own users. With an **Express account**, you create the account for your user, send them an onboarding link, and they complete a short setup branded with your company. Meteroid creates their organization, a production tenant and an invoicing entity, and you then call the API on their behalf.
+
+Use Express accounts when your users don't have a Meteroid account and shouldn't need to learn Meteroid. When they already have one and connect it themselves, use [Standard accounts (OAuth)](/connect/oauth).
+
+<Availability product="Platform" sandbox={false} />
+
+## Express or Standard
+
+|  | Express | Standard |
+| --- | --- | --- |
+| Started by | Your platform | Your user |
+| Meteroid account | Created during onboarding | Your user's existing organization |
+| Connection | Onboarding link and branded setup | OAuth consent screen |
+| Your access | Full | The scopes your user granted |
+
+## Set up Connect
+
+<Steps>
+  <Step title="Enable the platform">
+    Open **Settings > Advanced > Connect** and click **Enable Platform** on the **Platform** tab.
+  </Step>
+  <Step title="Brand the onboarding">
+    Under **Branding**, pick the **Invoicing entity** whose logo and name the onboarding shows.
+  </Step>
+  <Step title="Create an account">
+    On the **Connected accounts** tab, click **Create Express Account**. Enter your user's **Email** and **Organization Name**, and optionally a **Redirect URL** to send them back to your platform once done.
+  </Step>
+  <Step title="Send the link">
+    Meteroid emails your user an invitation, and shows the onboarding URL so you can share it in your own app too.
+  </Step>
+</Steps>
+
+<Screenshot
+  id="connect/express/create-account"
+  caption="Creating an Express account"
+  shows="Settings > Advanced > Connect > Connected accounts with the Create Express Account dialog: Email billing@acme.com, Organization Name Acme, and the optional Redirect URL"
+/>
+
+Onboarding links work once and expire after 24 hours. If a link expires, create a new one from the account's menu: the account stays the same.
+
+To create accounts and links from your own code, use `POST /api/v2/connected-accounts` and `POST /api/v2/connected-accounts/{id}/onboarding-links`.
+
+## What your user sees
+
+1. **Sign in or create an account.** Your user signs in, or enters a work email, confirms it from their inbox and sets a password.
+2. **Tell us about your organization.** They check the organization name and fill in their country and billing details.
+3. **Done.** Meteroid creates their organization with one production tenant and an invoicing entity, marks the account **Active**, and sends them to your redirect URL.
+
+## Account status
+
+| Status | Meaning |
+| --- | --- |
+| **Pending** | Created, waiting for your user to finish onboarding. |
+| **Active** | Onboarded. You can call the API for this account. |
+| **Suspended** | Paused by your platform. Calls for this account are refused. |
+| **Revoked** | Disconnected for good. Billing data is kept, but you can no longer act for the account. |
+
+Click **Disconnect account** in the account's menu to revoke it.
+
+## Call the API for an account
+
+Send your platform's secret API key with the account's ID in the `x-meteroid-connect-account` header:
+
+```bash
+curl https://api.meteroid.com/api/v1/customers \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "x-meteroid-connect-account: cacc_xxxxxxxx"
+```
+
+* Connect calls go to API v1: customers, subscriptions, invoices, plans, product families and usage. API v2 refuses them.
+* Routes that move money are refused: recording a payment on an invoice, marking it paid or uncollectible, reversing a payment, and a customer's top-ups, credit grants, spend limits and wallet changes.
+* The account must be **Active**.
+* Add `x-meteroid-tenant` to pick a tenant of the account; without it, the first one is used.
+
+<CardGroup cols={2}>
+  <Card title="Standard accounts (OAuth)" icon="key" href="/connect/oauth">
+    Let existing Meteroid users connect.
+  </Card>
+  <Card title="White-label" icon="eye-slash" href="/platform/white-label">
+    Remove Meteroid branding for your users.
+  </Card>
+  <Card title="API" icon="code" href="/developers/api">
+    Keys, versions and errors.
+  </Card>
+  <Card title="Tenants" icon="layer-group" href="/settings/tenants">
+    The tenant created for each account.
+  </Card>
+</CardGroup>

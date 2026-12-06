@@ -1,0 +1,163 @@
+---
+title: "Contract terms"
+description: "Commit a subscription to a term, renew it automatically with notice and a price uplift, and decide whether it can end early: any time, after a lock-in, or with a fee."
+---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+import { Availability } from "/snippets/availability.jsx";
+
+A contract term is the length a customer commits to: 12 months, 24 months, 3 years. It sets when the subscription ends or renews, how much notice the customer must give to leave, how much the price rises at each renewal, and whether the customer can leave before the term ends.
+
+<Availability product="Contracts" />
+
+## What a term holds
+
+| Field | Description |
+| --- | --- |
+| **Term** | 1 to 120 months. A whole number of every recurring fee's period: an annual plan takes 12, 24 or 36 months, never 18 |
+| **Renews** | On by default. Off, the subscription ends with the term |
+| **Renews for** | Each renewal's length. Empty: the term's length |
+| **Notice** | Days before the term's end the customer can still opt out of the renewal. Shorter than the term |
+| **Uplift** | The price rise at each renewal, in percent |
+| **Cancellation** | **Any time**, **Lock-in**, **Fixed fee** or **% of fees left** |
+
+With a term, the subscription is billed on its start day.
+
+## Renewal, notice and uplift
+
+At the term's end, a renewing subscription starts a new term of **Renews for** months. The uplift applies to every amount at that point: fixed fees, seat prices, tiers and overage rates. It never applies inside a term; for a price change within the term, use [phases](/pricing/phases).
+
+**Example.** Acme signs Scale for 12 months from January 1: $60,000 a year, 30 days' notice, 5% uplift, renewing yearly.
+
+| Date | What happens |
+| --- | --- |
+| December 2 | Last day Acme can opt out of the renewal |
+| January 1, year 2 | The term renews for 12 months at $63,000 a year |
+| January 1, year 3 | Renews again at $66,150 |
+
+An opt-out after the notice cutoff is refused. Your team can still accept it with **Accept late opt-out**, giving a reason.
+
+Renewal reminders go out ahead of each renewal (90, 60 and 30 days by default, in **Settings > Renewals**), and **Subscriptions › Renewals** lists the terms coming up. See [Renewals](/subscriptions/renewals).
+
+## Ending early
+
+**Cancellation** decides what happens when a subscription is cancelled before its term ends.
+
+| Cancellation | Before the term's end |
+| --- | --- |
+| **Any time** | Allowed. The subscription ends like one without a term |
+| **Lock-in** | Refused, naming the next date it can end. Only your team can end the term early |
+| **Fixed fee** | Allowed, with a fixed early-termination fee |
+| **% of fees left** | Allowed, with a fee of a share of the fixed fees left to the term's end |
+
+Lock-ins and early-termination fees are enforced terms:
+
+<Availability product="CPQ" />
+
+Under a fee, the period already billed in advance is not refunded, and the fee is billed on the final invoice as a one-time line. A cancellation during a trial is never early.
+
+### Lock-in
+
+A locked subscription can end only on a term end. When a renewing term is locked, the next free date moves one renewal further each time its notice passes.
+
+**Example.** Acme is locked until May 1, with 10 days' notice, renewing every 2 months.
+
+| Asked on | Cancel on | Result |
+| --- | --- | --- |
+| January 15 | March 1 | Refused: the next date is May 1 |
+| January 15 | May 1 | Scheduled |
+| April 25 | May 1 | Refused: past the notice, the next date is July 1 |
+
+A customer can never end a locked term early, in the portal or otherwise. Your team can, with **End early** and a reason. The unused prepaid period is **Kept** unless you choose **Refunded**.
+
+### Early-termination fees
+
+**Example.** Acme pays $120,000 a year from January 1, billed yearly in advance, and leaves on April 1.
+
+| Cancellation | What Acme owes |
+| --- | --- |
+| **Any time** | The used part only: $120,000 × 90/365 = $29,589, the rest credited |
+| **Fixed fee** of $50,000 | The full $120,000 already billed, plus one $50,000 line |
+
+On a monthly plan at $10,000 whose term ends July 1, with **% of fees left** at 50%, ending on April 1 leaves 3 months of fees: the fee is 50% × $30,000 = $15,000.
+
+## Set a term
+
+| Where | How |
+| --- | --- |
+| A plan version | **More for this plan** > **Default term**: new subscriptions and quotes on this version start with it |
+| A quote | The quote's term card: **At the end** (Renews yearly, Renews monthly, Renews for…, Ends), **Notice to cancel**, **Uplift at renewal**, **Early-termination fee**. See [Create and manage quotes](/quotes/create-and-manage-quotes) |
+| A new subscription | The **Term** fields when creating it |
+| A running subscription | On its timeline, the **Term** editor: **Term end date**, **Price increase on each renewal (%)**, **Notice to opt out (days)** |
+
+<Screenshot
+  id="contracts/contract-terms/term-fields"
+  caption="A contract term"
+  shows="Plan Scale > More for this plan > Default term: Term 12 months, Renews on, Renews for 12 months, Notice 30 days, Uplift 5%, Cancellation Lock-in"
+/>
+
+## Cancel a subscription under a term
+
+The cancel dialog shows the term: **Under contract until** its end date, with **Locked** for a lock-in. Choose a date the term allows, or **End early**:
+
+1. Enter a reason.
+2. Under a fee, check the **Early termination fee**; your team can waive it.
+3. For **Unused prepaid period**, choose **Kept** or **Refunded**.
+4. Click **Cancel and bill**.
+
+## API
+
+Set a plan draft's default term:
+
+```bash
+curl -X PUT https://api.meteroid.com/api/v2/plans/scale/draft/term \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "term_months": 12,
+    "auto_renew": true,
+    "notice_days": 30,
+    "uplift_percent": "5",
+    "cancellation": {
+      "type": "with_fee",
+      "fee": { "type": "percent_of_remaining", "percent": "50" }
+    }
+  }'
+```
+
+End a locked term early:
+
+```bash
+curl https://api.meteroid.com/api/v2/subscriptions/sub_123/cancel \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "when": { "type": "date", "date": "2027-04-01" },
+    "end_term_early": { "reason": "Acquired by a customer on another contract", "refund_unused": false }
+  }'
+```
+
+| Field or endpoint | Does |
+| --- | --- |
+| `PUT`, `DELETE /api/v2/plans/{id_or_code}/draft/term` | Sets or removes a draft's default term |
+| `term` on `POST /api/v2/subscriptions` | A new subscription's term |
+| `cancellation.type` | `anytime`, `at_term_end` (lock-in) or `with_fee` |
+| `fee.type` | `fixed` (`amount`, in minor units) or `percent_of_remaining` (`percent`, 0 to 100) |
+| `end_term_early` on `POST …/cancel` | `reason`, `refund_unused`, `waive_charges`. A lock-in refuses an early cancellation without it (`409`) |
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Renewals" icon="rotate" href="/subscriptions/renewals">
+    Terms renewing soon and their reminders.
+  </Card>
+  <Card title="Minimum commitments" icon="arrow-trend-up" href="/contracts/minimum-commitments">
+    Guarantee an amount per period.
+  </Card>
+  <Card title="Annual commitment with overage" icon="calendar" href="/guides/annual-commitment-with-overage">
+    A worked yearly contract.
+  </Card>
+  <Card title="CPQ" icon="file-signature" href="/quotes/cpq">
+    Sell terms through quotes.
+  </Card>
+</CardGroup>

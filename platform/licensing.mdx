@@ -1,0 +1,89 @@
+---
+title: "Licensing"
+description: "Issue signed licenses for the software your customers install, tied to what they pay for."
+---
+
+import { Availability } from "/snippets/availability.jsx";
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+If you sell software your customers install on their own servers, a license tells each installation what it may do. Meteroid issues licenses from your customers' subscriptions: a license carries the entitlements of the plan the customer pays for, and is revoked when the subscription ends.
+
+Licenses are signed, so your software can check them without trusting the network. Installations can stay online and refresh their license, run air-gapped with a license installed by hand, or start for a few hours in CI.
+
+<Availability product="Platform" sandbox={false} />
+
+## Set up licensing
+
+Open **Settings > Advanced > Licensing**.
+
+* **Endpoints**: the public URLs your software talks to. Configure them in the software you license.
+  * **Activate**: installations exchange their activation code here.
+  * **Refresh**: installations renew their license here.
+  * **Events**: installations report usage events here, with their license credentials.
+  * **JWKS**: the public keys that verify the licenses you issue.
+* **Signing keys**: the keys that sign your licenses. The first one is created with your first license. Rotate it when needed: retired keys stay published, so licenses they signed still verify.
+
+## Issue a license
+
+Open a customer's **Licenses** tab and click **Issue license**, or use **Issue license** in a subscription's actions.
+
+<Steps>
+  <Step title="Pick what it carries">
+    Choose the **Subscription** the license follows, or **None (customer entitlements)** for the customer's own entitlements.
+  </Step>
+  <Step title="Choose the delivery">
+    Pick **Online**, **Offline** or **Ephemeral (CI)**, and its validity (see below).
+  </Step>
+  <Step title="Add metadata">
+    Optionally, add up to 20 **Metadata** entries (**Key** and **Value**) your software reads from the license.
+  </Step>
+  <Step title="Hand it over">
+    Give the customer the activation code, or the signed license for an offline installation.
+  </Step>
+</Steps>
+
+<Screenshot
+  id="platform/licensing/issue-license"
+  caption="Issuing a license"
+  shows="The Issue license dialog for the customer Acme: Subscription Acme – Scale, Delivery Online selected, Validity 7 days, and one metadata entry"
+/>
+
+| Delivery | How it works | Validity |
+| --- | --- | --- |
+| **Online** | The installation activates the license with a one-time code, then refreshes it hourly. Validity is how long it keeps working without reaching the license server. | 1 to 31 days, 7 by default |
+| **Offline** | You get a signed license to install by hand, for installations that can't reach the license server. Optionally bind it to an **Instance ID**. | 1 to 400 days, 365 by default |
+| **Ephemeral (CI)** | A reusable code activates any number of short-lived installations, never renewed. | 1 to 24 hours each |
+
+## Follow and revoke licenses
+
+A license is **Pending activation**, **Active** or **Revoked**. Open it to see its customer, subscription, instance, validity and last activation or refresh.
+
+* Revoking an online license stops its refreshes: the installation stops when its current license expires.
+* Revoking an ephemeral license stops new activations.
+* A license tied to a subscription is revoked when the subscription ends.
+
+## From the API
+
+| Endpoint | Use |
+| --- | --- |
+| `/api/v2/licenses` | List and issue licenses. |
+| `/api/v2/licenses/{id}` | Read a license. |
+| `/api/v2/licenses/{id}/activation-code` | Get a new activation code. |
+| `/api/v2/licenses/{id}/offline` | Get a signed offline license. |
+| `/api/v2/licenses/{id}/revoke` | Revoke a license. |
+| `/api/v2/licensing/signing-keys` | List the signing keys. |
+
+<CardGroup cols={2}>
+  <Card title="Plans" icon="layer-group" href="/pricing/plans">
+    The entitlements a license carries.
+  </Card>
+  <Card title="Sending events" icon="chart-line" href="/metering/sending-events">
+    Usage reported by installations.
+  </Card>
+  <Card title="White-label" icon="eye-slash" href="/platform/white-label">
+    Remove Meteroid branding.
+  </Card>
+  <Card title="API" icon="code" href="/developers/api">
+    Keys, versions and errors.
+  </Card>
+</CardGroup>

@@ -1,0 +1,132 @@
+---
+title: "Activation"
+description: "Follow each new customer from signup to first payment, see where they stall and what that leaves unbilled."
+---
+
+Activation follows every new customer through the steps between signup and their first paid invoice: quote, trial, checkout, subscription, first usage, payment method, invoice. It shows how many reach **Activated**, how long it takes, and which accounts are stuck, why, and for how much ARR. Steps come from billing; your product can report its own milestones through the API.
+
+import { Availability } from "/snippets/availability.jsx";
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+<Availability product="Revenue Intelligence" />
+
+## How it works
+
+Each customer moves through a list of steps. A step that does not apply to a customer is skipped: a customer with no trial skips **Trial started**.
+
+| Step | Reached when | Skipped when |
+| --- | --- | --- |
+| Customer created | The customer record is created. Every customer starts here. | Never |
+| Quote sent | A quote is created for the customer. | No quote and not sales-led |
+| Quote accepted | The customer accepts a quote. | |
+| Trial started | A subscription with a trial starts. | No subscription has a trial |
+| Checkout completed | The customer completes a checkout. | No subscription starts through checkout |
+| Subscription active | A subscription becomes active. | |
+| Seats provisioned | Seats are assigned. | No plan includes seats |
+| First usage event | The first usage event arrives. | Nothing is billed on usage |
+| Payment method added | A card or bank account is saved. | Nothing is charged automatically |
+| First invoice issued | The first invoice with an amount due is issued. | |
+| First invoice paid | That invoice is paid. | |
+
+By default a customer is **Activated** at **First invoice paid**. A customer with no new step for 14 days is **Stalled**, and gets the first reason that applies:
+
+| Stall reason | Meaning |
+| --- | --- |
+| Payment failed | The last attempt to collect the first invoice failed. |
+| Invoice overdue | The first invoice is past its due date and unpaid. |
+| Checkout abandoned | A checkout was opened more than a day ago and never completed. |
+| Signed not billing | Subscribed or accepted a quote a while ago, but nothing is invoiced yet. |
+| Quote idle | A quote has waited for acceptance longer than the stall threshold. |
+| No usage | Subscribed more than a week ago, but no usage has arrived. |
+| No progress | No step reached for longer than the stall threshold. |
+
+Figures are recomputed every hour.
+
+**Example.** In March, 40 customers sign up. 26 reach **First invoice paid**: 65% activated (26 ÷ 40). Of the other 14, 4 are stalled: Acme Retail accepted a $1,000-a-month quote 40 days ago and has not been invoiced (**Signed not billing**, $12,000 of ARR), and 3 others hold $6,000 more. **Stalled ARR** reads $18,000.
+
+## Read activation
+
+Go to **Intelligence > Activation**.
+
+<Screenshot
+  id="analytics/activation/overview"
+  caption="Activation overview"
+  shows="Intelligence > Activation > Overview for March: New customers 40, Activated 65%, Time to activated, Stalled ARR $18,000, the ARR by stage bar with Paying, Billed not paid, Signed not billing and Stalled, and the filter bar with Signed up and Acquisition"
+/>
+
+| View | Shows |
+| --- | --- |
+| **Overview** | **New customers**, **Activated**, **Time to activated**, **Stalled ARR**, the funnel of steps, and **ARR by stage**: Paying, Billed not paid, Signed not billing, Stalled. |
+| **Breakdown** | The same per motion, owner or campaign (**Group by**): customers, activated, paid, time to first payment, paying ARR and stalled ARR. |
+| **Cohorts** | Signup cohorts **By week** or **By month**, and how fast each activates and pays. |
+| **Accounts** | Each customer in progress or stalled, with its stall reason, days stuck and money at stake. Sort by **Money at stake**, **Days stuck**, **Newest** or **Name**. |
+
+The filter bar narrows every view by **Signed up** date, acquisition motion (**Self-serve**, **Sales-led**, **Partner**, **Unknown**), campaign, segment and customer. **Create a campaign link** makes a tracked purchase link, so signups through it are grouped under that campaign.
+
+A customer's own page shows its **Activation** row, and stalled customers open an **Activation stalled** [signal](/analytics/signals).
+
+## Change the steps
+
+Open **Settings** on the Activation page.
+
+<Steps>
+  <Step title="Pick the steps">
+    Add built-in steps or your milestones (**Add step**), remove some, and mark each **Required** or optional. **Customer created** is always first.
+  </Step>
+  <Step title="Pick Activated">
+    Choose the step that means **Activated**.
+  </Step>
+  <Step title="Set the stall delay">
+    **Stalled after**: days with no new step before a customer is stalled, from 1 to 365.
+  </Step>
+  <Step title="Save">
+    Click **Save steps**. Past periods are recomputed too. **Reset to default** brings back the default steps.
+  </Step>
+</Steps>
+
+## Custom milestones
+
+A milestone is a step from your product, such as "First project created". Under **Custom milestones**, click **New milestone**:
+
+| Field | Meaning |
+| --- | --- |
+| **Name**, **Description (optional)** | How the step reads. |
+| **Code** | Lowercase letters, digits and `_`; the API uses it. |
+| Reached when: **Usage** | **Events reach a threshold**: an **Event code**, a **Measure** (count of events or sum of a property), **Reached at**, and optionally **Within days of signup**. |
+| Reached when: **Reported** | **Your product calls the API** (below). |
+
+Saving recomputes the milestone for every customer. Then add it to the steps.
+
+## API
+
+Report a milestone:
+
+```bash
+curl -X POST https://api.meteroid.com/api/v2/customers/acme-labs/milestones \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "code": "first_project", "occurred_at": "2026-03-04T10:15:00Z", "idempotency_key": "proj-8841" }'
+```
+
+The customer is its Meteroid ID or your external ID. A first report returns `201`; a repeat returns `200` and keeps the first date.
+
+| Endpoint | Use |
+| --- | --- |
+| `POST /api/v2/customers/{id_or_external_id}/milestones` | Report a milestone: `code`, optional `occurred_at`, `idempotency_key`, `properties`. |
+| `DELETE /api/v2/customers/{id_or_external_id}/milestones/{code}` | Remove a reported milestone. |
+| `GET /api/v2/customers/{id_or_external_id}/adoption` | A customer's steps, status and stall reason. |
+| `GET /api/v2/adoption/accounts` | Customers by status (`in_progress`, `stalled`, `completed`), filtered by `reason`, `created_within_days`, `motion`, `source`, `campaign`. |
+
+## Limits
+
+* At least 2 steps and at most 16.
+* **Stalled after** is 1 to 365 days, 14 by default.
+
+<CardGroup cols={2}>
+  <Card title="Signals" icon="bell" href="/analytics/signals">
+    Act on stalled customers.
+  </Card>
+  <Card title="Sending events" icon="paper-plane" href="/metering/sending-events">
+    The events usage milestones count.
+  </Card>
+</CardGroup>

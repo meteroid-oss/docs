@@ -1,0 +1,91 @@
+---
+title: "Offer a startup ramp"
+description: "Give early-stage customers a reduced first year that steps up to list price, with credit to get started, on a plan of its own."
+---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+import { Availability } from "/snippets/availability.jsx";
+
+**The case.** Growth lists at $500 a month for the platform, $20 per seat and usage on top. To win early-stage companies, you offer a startup deal: no platform fee for 6 months, half for the next 6, then list price. Each startup also gets $2,000 of credit for its first year, once. Seats and usage bill as usual.
+
+## The result
+
+Acme Labs joins on January 1 with 5 seats and uses about $150 of API calls a month. Amounts are by month of service, before tax:
+
+| Months | Platform | Seats | Usage | Billed | Credit applied | Paid |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 to 6 | $0 | $100 | $150 | $250.00 a month | −$250.00 a month | $0.00 |
+| 7 | $250 | $100 | $150 | $500.00 | −$500.00 | $0.00 |
+| 8 to 12 | $250 | $100 | $150 | $500.00 a month | — | $500.00 a month |
+| From 13 | $500 | $100 | $150 | $750.00 a month | — | $750.00 a month |
+
+The $2,000 of credit covers the first 7 months. Over its first year Acme Labs is billed $4,500.00 and pays $2,500.00, against $9,000.00 at list price. From month 13 it pays Growth's list price with no action from your team.
+
+## Steps
+
+<Steps>
+  <Step title="Create the startup plan">
+    Go to **Catalog > Plans**, click **New plan**, name it "Growth for startups", choose **Paid**, and give it the same charges as Growth: Platform $500 a month, seats at $20, and the usage charge. See [Plans](/pricing/plans).
+  </Step>
+  <Step title="Add the ramp">
+    In the draft, under **Pricing over time**, click **Add an intro price**. Add three phases: "Startup" from month 1 with Platform at $0, "Year 1" from month 7 with Platform at $250, and "List price" from month 13 with every charge at **List price**. Publish the plan. See [Phases](/pricing/phases).
+  </Step>
+  <Step title="Create the credit offer">
+    Go to **Catalog > Offers** and click **New offer**. Name it "Startup credit", leave **Trial** off, and under **Gives** add a **Credit** grant of $2,000 that pays for **This subscription**, for 12 months from **The start**. Under **Eligibility**, set **Who can get it** to **Once per customer** for the product family. See [Offers and trials](/pricing/offers-and-trials).
+  </Step>
+  <Step title="Make it the plan's start offer">
+    On the startup plan, under **More for this plan**, open **Start offer** and pick "Startup credit" from the catalog. Every new subscription to the plan gets it; a customer who already had it is skipped.
+  </Step>
+  <Step title="Keep it off the pricing page">
+    In the [Storefront](/pricing/storefront), leave the plan under **Not on offer**. Under **More for this plan** > **Purchase links**, create a link and share it with the startups you accept, or create their subscriptions from the app.
+  </Step>
+</Steps>
+
+<Screenshot
+  id="guides/startup-ramp/pricing-over-time"
+  caption="The startup ramp"
+  shows="Plan 'Growth for startups' > Pricing over time: phases 'Startup' (months 1–6, Platform $0), 'Year 1' (months 7–12, Platform $250), 'List price' (from month 13); Start offer 'Startup credit' with Credit $2,000 · 12 months"
+/>
+
+<Availability />
+
+Phases and the offer catalog are open to everyone.
+
+The same ramp from the API:
+
+```bash
+curl -X PUT https://api.meteroid.com/api/v2/plans/growth-startups/draft/phases \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "phases": [
+      { "offset_months": 0, "label": "Startup", "charges": [{ "plan_charge": "platform", "price": "0" }] },
+      { "offset_months": 6, "label": "Year 1", "charges": [{ "plan_charge": "platform", "price": "250" }] },
+      { "offset_months": 12, "label": "List price" }
+    ]
+  }'
+```
+
+## Variations
+
+- **Land on Growth itself.** In the draft's **Full schedule**, give the "List price" phase a plan switch to Growth. From month 13 the subscription is on Growth, and moves with its later versions and [rollouts](/subscriptions/rollouts).
+- **One customer only.** Subscribe the customer to Growth, then on its **Timeline** use **Edit schedule…** to add the phases, and **Give…** to give the credit offer.
+- **Sold by your team.** On a quote, **Price schedule** > **Start from the plan's ramp** copies the phases to adjust them before signature. See [Create and manage quotes](/quotes/create-and-manage-quotes).
+- **Credit for any subscription.** Set the grant to pay for the customer instead of **This subscription**: the credit then pays all its subscriptions, and outlives this one.
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Phases" icon="stairs" href="/pricing/phases">
+    Intro prices and ramps.
+  </Card>
+  <Card title="Offers and trials" icon="gift" href="/pricing/offers-and-trials">
+    Credit grants and eligibility.
+  </Card>
+  <Card title="Promotional credit" icon="coins" href="/credits/promotional-credit">
+    How the credit shows on invoices.
+  </Card>
+  <Card title="Storefront" icon="store" href="/pricing/storefront">
+    Purchase links for plans off the pricing page.
+  </Card>
+</CardGroup>

@@ -1,0 +1,79 @@
+---
+title: "Sell an annual commitment with overage"
+description: "Bill a yearly commitment in advance, charge usage past it at the end of the year, and renew with a price uplift under a 12-month term."
+---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+import { Availability } from "/snippets/availability.jsx";
+
+**The case.** Your larger customers sign for a year. They pay $60,000 up front, which includes 30,000,000 API calls. Calls past that cost $0.0025 each, billed once the year is over. The contract runs 12 months, renews automatically with a 5% price increase unless the customer opts out 30 days before, and cannot be cancelled mid-year.
+
+## The result
+
+Acme signs on January 1 and makes 34,000,000 calls in its first year. Amounts before tax:
+
+| Invoice | Line | Amount |
+| --- | --- | --- |
+| January 1, year 1 | Annual commitment, year 1 | $60,000.00 |
+| January 1, year 2 | Annual commitment, year 2: $60,000 + 5% | $63,000.00 |
+| January 1, year 2 | Overage, year 1: 4,000,000 × $0.0025 | $10,000.00 |
+
+Year 1 costs Acme $70,000.00. In year 2 the overage rate is $0.002625, also 5% higher. If Acme asks to cancel in June, the request is refused and names January 1 as the next date it can end; Acme can opt out of the renewal until December 2.
+
+## Steps
+
+<Steps>
+  <Step title="Add an annual option">
+    Go to **Catalog > Plans**, open Scale and start a draft. Add an option named "Annual", or use the plan's only option, billed yearly. See [Currencies and options](/pricing/currencies-and-options).
+  </Step>
+  <Step title="Price the commitment">
+    **Add a product** on the API calls metric and price it with **Usage levels**: one level at $60,000 a year, including 30,000,000 calls, with an overage of $0.0025 per call. The level's fee is billed in advance each year, and the overage in arrears at the end of the year. See [Usage levels](/pricing/charges#usage-levels).
+  </Step>
+  <Step title="Set the default term">
+    Under **More for this plan**, open **Default term**: **Term** 12 months, **Renews** on, **Notice** 30 days, **Uplift** 5%, **Cancellation** **Lock-in**. Publish the draft. See [Contract terms](/contracts/contract-terms).
+  </Step>
+  <Step title="Sell it">
+    Send Acme a quote on the Annual option: the term card carries the plan's term, which you can adjust before signature. Once signed, the quote becomes the subscription. Or create the subscription directly. See [Create and manage quotes](/quotes/create-and-manage-quotes).
+  </Step>
+  <Step title="Follow renewals">
+    **Subscriptions › Renewals** lists the terms coming up, and reminders go out 90, 60 and 30 days ahead. See [Renewals](/subscriptions/renewals).
+  </Step>
+</Steps>
+
+<Screenshot
+  id="guides/annual-commitment-with-overage/term-card"
+  caption="The annual contract on a quote"
+  shows="Quote for Acme on Scale, Annual option: the usage level line '$60,000 / year, 30,000,000 calls included, $0.0025 per call after', and the term card with 12 months, At the end Renews yearly, Notice to cancel 30 days, Uplift at renewal 5%, Lock-in"
+/>
+
+<Availability product="Contracts" />
+
+The term, its renewal, notice and uplift need Contracts. The lock-in is an enforced term:
+
+<Availability product="CPQ" />
+
+## Variations
+
+| Variation | How |
+| --- | --- |
+| Bill overage monthly | Keep a monthly option with a per-unit usage charge at $0.0025, and add a [minimum commitment](/contracts/minimum-commitments) of $5,000 a month: usage below it is trued up, usage above it is billed each month |
+| Let the customer leave with a fee | Set **Cancellation** to **Fixed fee** or **% of fees left** instead of **Lock-in** |
+| Draw usage from prepaid credit | Sell the commitment as credit the usage draws down. See [Prepaid usage credit](/guides/prepaid-usage-credit) |
+| Ramp the first year | Add a price schedule on the quote. See [Phases](/pricing/phases) |
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Contract terms" icon="file-contract" href="/contracts/contract-terms">
+    Term, renewal, notice, uplift and lock-in.
+  </Card>
+  <Card title="Charges" icon="calculator" href="/pricing/charges">
+    Usage levels and other pricing models.
+  </Card>
+  <Card title="Minimum commitments" icon="arrow-trend-up" href="/contracts/minimum-commitments">
+    A guaranteed floor per period.
+  </Card>
+  <Card title="Renewals" icon="rotate" href="/subscriptions/renewals">
+    Terms renewing soon.
+  </Card>
+</CardGroup>

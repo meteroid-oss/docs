@@ -1,0 +1,138 @@
+---
+title: "API"
+description: "Authenticate to the Meteroid REST API, and handle versions, idempotency, pagination, errors and rate limits."
+---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+The Meteroid REST API lets your product create customers, start subscriptions, send usage and read invoices without anyone opening the app. Everything a member does in the app on billing data, your servers can do with an API key.
+
+The API lives at:
+
+```
+https://api.meteroid.com/api/v2
+```
+
+API v1, under `/api/v1`, is frozen at version 2.3.3 and keeps working with the same keys. Build new integrations on v2.
+
+## API keys
+
+API keys belong to a tenant: a key from a development tenant never touches production data. Their prefix shows the environment: `pv_prod_…`, `pv_dev_…`, `pk_sand_…` and so on.
+
+Open **Developers > API keys** and click **Create API key**.
+
+<Steps>
+  <Step title="Name it">
+    Enter a **Name** to tell it apart later, e.g. *Backend production*.
+  </Step>
+  <Step title="Pick the type">
+    * **Secret key** (`pv_…`): calls the API from your servers. Shown once: store it in your secrets manager.
+    * **Publishable key** (`pk_…`): only reads your pricing pages, so it is safe in a browser. Turn on **Restrict to your websites** to list the origins allowed to use it.
+  </Step>
+  <Step title="Set its access">
+    For a secret key, choose **Full access**, or **Restricted** and set **None**, **Read** or **Write** for each resource: Customers, Subscriptions, Invoices, Payments & credits, Catalog, Usage & events, Entitlements, Webhooks and Batch jobs.
+  </Step>
+  <Step title="Set its expiry">
+    **Expires**: **Never**, **30 days**, **90 days**, **180 days** or **1 year**.
+  </Step>
+</Steps>
+
+<Screenshot
+  id="developers/api/create-key"
+  caption="Creating a restricted API key"
+  shows="Developers > API keys with the Create API key dialog: Name Backend production, Type Secret key, Access Restricted with Customers Write, Usage & events Write and Invoices Read, Expires 1 year"
+/>
+
+To replace a key without downtime, use **Roll key…**: you get a new key, and choose when **the old key stops working**: **Immediately**, **In 1 hour**, **In 24 hours** or **In 7 days**. **Revoke key…** stops a key at once.
+
+## Authenticate
+
+Send the secret key as a Bearer token:
+
+```bash
+curl https://api.meteroid.com/api/v2/me \
+  -H "Authorization: Bearer $METEROID_API_KEY"
+```
+
+`GET /api/v2/me` returns the tenant, organization and key behind the credentials: a quick way to check a key. A publishable key gets a `401` on v2.
+
+## Versions
+
+Send the `Meteroid-Version` header with a date, e.g. `Meteroid-Version: 2026-12-04`, to pin the shape of requests and responses. The response echoes the version it used. Each response also carries a `Request-Id`: give it to support when you report a problem.
+
+## Idempotency
+
+Send an `Idempotency-Key` header on `POST` requests, so a retry after a timeout doesn't create a second customer or charge twice. It is required on requests that move money.
+
+* Retrying with the same key and body returns the first response, with `Idempotent-Replayed: true`.
+* The same key with a different request returns `422`.
+* A retry while the first request is still running returns `409`.
+* Keys are forgotten after 24 hours.
+
+## Pagination
+
+List endpoints take:
+
+| Parameter | Meaning |
+| --- | --- |
+| `limit` | 1 to 100 items, 20 by default. |
+| `after` | The cursor of the previous page. |
+| `order` | `desc` (default) or `asc`. |
+
+They return `data`, `next_cursor` and `has_more`. Pass `next_cursor` as `after` until `has_more` is `false`.
+
+## Errors
+
+Errors follow RFC 9457, as `application/problem+json`:
+
+```json
+{
+  "type": "https://docs.meteroid.com/api/v2/errors/validation_failed",
+  "title": "A field of the request is refused",
+  "status": 422,
+  "code": "validation_failed",
+  "detail": "plan_id is required",
+  "errors": [{ "path": "/plan_id", "code": "required", "message": "is required" }],
+  "request_id": "req_0194f3c2a7b84e6f9d1c5a2b3e4f6a7b"
+}
+```
+
+Branch on `status` and `code`; `errors` lists each invalid field.
+
+## Amounts and enums
+
+* Prices you set, like a unit price, are decimal strings in major units: `"19.99"`.
+* Billed amounts, like an invoice total, are integers in minor units: `1999`.
+* Enums are open: new values can appear, so handle values you don't know.
+
+## Rate limits
+
+Rate limits apply per tenant, shared by all its keys. Separate limits apply to the general API, metering, event throughput, entitlement checks, client calls and publishable keys.
+
+Over a limit, the API returns `429` with `Retry-After`. Responses carry `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset`, so you can slow down before you hit a limit. Wait for `Retry-After` before retrying.
+
+Self-hosted, the default limits are:
+
+| Limit | Production | Other tenants |
+| --- | --- | --- |
+| API | 100 requests/s | 25 requests/s |
+| Metering | 500 requests/s | 125 requests/s |
+| Events | 5,000 events/s | 1,250 events/s |
+| Checks | 1,000 requests/s | 250 requests/s |
+| Client | 20 requests/s | 5 requests/s |
+| Publishable | 50 requests/s | 10 requests/s |
+
+<CardGroup cols={2}>
+  <Card title="Webhooks" icon="webhook" href="/developers/webhooks">
+    Be notified when billing changes.
+  </Card>
+  <Card title="Sending events" icon="chart-line" href="/metering/sending-events">
+    Send usage through the API.
+  </Card>
+  <Card title="Tenants" icon="layer-group" href="/settings/tenants">
+    One set of keys per environment.
+  </Card>
+  <Card title="Self-hosting configuration" icon="server" href="/self-hosting/configuration">
+    Change the default limits.
+  </Card>
+</CardGroup>
