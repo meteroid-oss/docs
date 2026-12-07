@@ -3,7 +3,6 @@ title: "Usage attribution"
 description: "Give each workspace its own subscription, route each event to the subscription that bills it, and find usage no subscription bills."
 ---
 
-import { Screenshot } from "/snippets/screenshot.jsx";
 
 When one customer runs several workspaces, each can be on its own plan and get its own invoice. Usage attribution is how Meteroid decides which subscription pays for each event: the workspace's own subscription, the customer's, or none.
 
@@ -79,12 +78,6 @@ Usage no subscription bills is not lost: it is stored, and the customer page sho
 
 * A banner at the top of the customer's **Overview** reads *Unattributed usage this month: API calls*.
 * The **Unattributed usage** section lists it per month: **Metric**, **Period**, **Priced by** (the subscriptions that price the metric but did not get these events) and **Quantity**.
-
-<Screenshot
-  id="resources/usage-attribution/unattributed-usage"
-  caption="Usage no subscription bills"
-  shows="Customer Acme > Overview: the yellow banner 'Unattributed usage this month: API calls', and the Unattributed usage section for December 2026 with API calls, Dec 1 – Dec 31, Priced by Growth (Design), Growth (Marketing), 20,000 calls"
-/>
 
 To bill it, fix the cause:
 
