@@ -1,0 +1,10 @@
+---
+title: "subscription_change_pending"
+description: "A change is pending"
+---
+
+**HTTP 409**
+
+A change is already scheduled on the subscription, or a plan change awaits payment, so another change (a plan change, a level, a phase edit) is refused.
+
+**What to do:** Revoke the scheduled change, or let its checkout complete or expire, then send the request again.

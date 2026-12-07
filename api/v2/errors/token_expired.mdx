@@ -1,0 +1,10 @@
+---
+title: "token_expired"
+description: "The token expired"
+---
+
+**HTTP 401**
+
+The client API (`/api/client/v1`, called from a browser) was sent a customer token that is genuine but expired.
+
+**What to do:** Have your backend mint a new token for the customer (`POST /api/v2/customers/{id_or_external_id}/portal-token`) and retry with it.

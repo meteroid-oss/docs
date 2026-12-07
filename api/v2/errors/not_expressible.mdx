@@ -1,0 +1,10 @@
+---
+title: "not_expressible"
+description: "The model cannot express this"
+---
+
+**HTTP 422**
+
+What was asked is valid JSON but has no meaning in the pricing model, for example a flat price on a seat charge, seats billed in arrears, or an add-on price that bills it another way than the add-on bills. Meteroid refuses it rather than storing something else; `errors` points at the field.
+
+**What to do:** Change the request as `detail` explains.

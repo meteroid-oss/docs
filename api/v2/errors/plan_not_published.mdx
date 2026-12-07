@@ -1,0 +1,10 @@
+---
+title: "plan_not_published"
+description: "The plan is not published"
+---
+
+**HTTP 409**
+
+Creating a subscription or changing to a plan that has no published version, or naming a version that is the plan's draft.
+
+**What to do:** Publish the plan's draft with `POST /api/v2/plans/{id_or_code}/draft/publish`, or name a published version.

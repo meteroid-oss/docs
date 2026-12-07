@@ -1,0 +1,10 @@
+---
+title: "invoice_not_finalized"
+description: "The invoice is not issued"
+---
+
+**HTTP 409**
+
+The change only applies to an issued invoice, and this one is a draft, void or written off: issuing a credit note, recording a payment, marking it paid or uncollectible, voiding it, or getting its payment link.
+
+**What to do:** Finalize the draft first. A void or written-off invoice takes none of these.

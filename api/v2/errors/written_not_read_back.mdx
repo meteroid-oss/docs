@@ -1,0 +1,10 @@
+---
+title: "written_not_read_back"
+description: "Written, not read back"
+---
+
+**HTTP 500**
+
+The write was made, but reading its result back failed.
+
+**What to do:** Do not send the request again with a new key: read the resource by the problem's `id`, when the write named one. A retry with the same `Idempotency-Key` answers this again and never writes twice.

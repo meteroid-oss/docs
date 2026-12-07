@@ -1,0 +1,76 @@
+---
+title: "Errors"
+description: "Every error code API v2 answers."
+---
+
+Every v2 error is a problem (`application/problem+json`) whose `type` is the page of its code below: `https://docs.meteroid.com/api/v2/errors/<code>`. Branch on `code`: it is stable across versions. `title` is the same for every problem of a code; `detail` is for a person to read and may change.
+
+| Code | Status | Meaning |
+|---|---|---|
+| [`invalid_request`](/api/v2/errors/invalid_request) | 400 | The request could not be read |
+| [`validation_failed`](/api/v2/errors/validation_failed) | 422 | A field of the request is refused |
+| [`not_expressible`](/api/v2/errors/not_expressible) | 422 | The model cannot express this |
+| [`not_found`](/api/v2/errors/not_found) | 404 | Not found |
+| [`code_taken`](/api/v2/errors/code_taken) | 409 | The code is taken |
+| [`already_exists`](/api/v2/errors/already_exists) | 409 | It already exists |
+| [`conflict`](/api/v2/errors/conflict) | 409 | The resource's state refuses the change |
+| [`invoice_not_draft`](/api/v2/errors/invoice_not_draft) | 409 | The invoice is not a draft |
+| [`invoice_not_finalized`](/api/v2/errors/invoice_not_finalized) | 409 | The invoice is not issued |
+| [`customer_has_live_subscriptions`](/api/v2/errors/customer_has_live_subscriptions) | 409 | The customer has live subscriptions |
+| [`subscription_ended`](/api/v2/errors/subscription_ended) | 409 | The subscription has ended |
+| [`subscription_change_pending`](/api/v2/errors/subscription_change_pending) | 409 | A change is pending |
+| [`plan_not_published`](/api/v2/errors/plan_not_published) | 409 | The plan is not published |
+| [`no_draft`](/api/v2/errors/no_draft) | 409 | The plan has no draft |
+| [`resource_required`](/api/v2/errors/resource_required) | 422 | A resource is required |
+| [`stale_set`](/api/v2/errors/stale_set) | 409 | The set is stale |
+| [`key_taken`](/api/v2/errors/key_taken) | 409 | The key is taken |
+| [`resource_limit_reached`](/api/v2/errors/resource_limit_reached) | 409 | The resource limit is reached |
+| [`credit_rule_disagreement`](/api/v2/errors/credit_rule_disagreement) | 422 | The features of a credit unit disagree |
+| [`credit_overage_unpriced`](/api/v2/errors/credit_overage_unpriced) | 422 | Overage in the credit unit has no price |
+| [`credit_deny_needs_enterprise`](/api/v2/errors/credit_deny_needs_enterprise) | 422 | Denying access at zero needs the Enterprise edition |
+| [`when_refused`](/api/v2/errors/when_refused) | 422 | The change cannot take effect when asked |
+| [`payment_declined`](/api/v2/errors/payment_declined) | 402 | The payment was declined |
+| [`idempotency_key_reused`](/api/v2/errors/idempotency_key_reused) | 422 | The Idempotency-Key was used with another request |
+| [`idempotency_request_in_progress`](/api/v2/errors/idempotency_request_in_progress) | 409 | The first request with this Idempotency-Key is still running |
+| [`idempotency_response_lost`](/api/v2/errors/idempotency_response_lost) | 409 | The first request with this Idempotency-Key was applied, its response lost |
+| [`idempotency_response_not_kept`](/api/v2/errors/idempotency_response_not_kept) | 409 | The first request with this Idempotency-Key was applied, its response not kept |
+| [`idempotency_key_required`](/api/v2/errors/idempotency_key_required) | 400 | An Idempotency-Key is required |
+| [`unsupported_version`](/api/v2/errors/unsupported_version) | 400 | Unsupported Meteroid-Version |
+| [`unauthorized`](/api/v2/errors/unauthorized) | 401 | Unauthorized |
+| [`token_expired`](/api/v2/errors/token_expired) | 401 | The token expired |
+| [`forbidden`](/api/v2/errors/forbidden) | 403 | Forbidden |
+| [`feature_not_available`](/api/v2/errors/feature_not_available) | 403 | The feature is not available |
+| [`rate_limited`](/api/v2/errors/rate_limited) | 429 | Too many requests |
+| [`payload_too_large`](/api/v2/errors/payload_too_large) | 413 | The request body is too large |
+| [`method_not_allowed`](/api/v2/errors/method_not_allowed) | 405 | Method not allowed |
+| [`unsupported_media_type`](/api/v2/errors/unsupported_media_type) | 415 | Unsupported media type |
+| [`unavailable`](/api/v2/errors/unavailable) | 503 | Unavailable, retry later |
+| [`not_implemented`](/api/v2/errors/not_implemented) | 501 | Not implemented |
+| [`internal_error`](/api/v2/errors/internal_error) | 500 | Internal error |
+| [`written_not_read_back`](/api/v2/errors/written_not_read_back) | 500 | Written, not read back |
+
+## Field errors
+
+A problem about fields lists them in `errors`, each `{path, code, message}`. `path` is a JSON pointer into the request body (`/charges/0/prices/1/model`), or the name of the parameter or header refused (`limit`, `Idempotency-Key`). `message` is for a person to read and may change; branch on `code`:
+
+| Code | The field… |
+|---|---|
+| `required` | is left out, or empty, where it is required (a header too: `Idempotency-Key`) |
+| `invalid` | is present but not a value it can take |
+| `unknown` | is not a field the body takes, such as a misspelt name |
+| `not_found` | names something that does not exist, or not in this tenant |
+| `archived` | names something archived, which takes no new use |
+| `ambiguous` | could name more than one thing, such as a product several charges bill |
+| `duplicate` | holds another resource's value, or one repeated in the request |
+| `not_expressible` | asks what the pricing model cannot express |
+| `preset_conflict` | contradicts the preset its charge names |
+| `when_refused` | asks for a moment the change cannot take effect at |
+| `not_redeemable` | names a coupon or offer that cannot be redeemed now: not yet valid, expired, archived, disabled or at its limit |
+| `already_redeemed` | names a coupon or offer the customer already redeemed or had |
+| `already_applied` | names an offer the subscription already has |
+| `not_eligible` | names a coupon or offer the customer is outside the eligibility of |
+| `not_applicable` | names a coupon or offer that is not for this purchase, or a grant that applied nothing yet |
+
+## New codes
+
+Problem codes and field error codes are open: new ones may be added without a new `Meteroid-Version`. Read a problem code you do not know by its HTTP status, and a field error code you do not know as `invalid`.
