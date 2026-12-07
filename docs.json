@@ -279,7 +279,7 @@
       },
       {
         "tab": "API Reference",
-        "openapi": "https://api.meteroid.com/api-docs/openapi.json",
+        "openapi": "https://api.meteroid.com/api-docs/v2/openapi.json",
         "collapsed": true
       },
       {
