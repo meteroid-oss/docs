@@ -3,7 +3,6 @@ title: "Pennylane"
 description: "Send your customers, invoices and credit notes to Pennylane as they are issued, and reconcile invoices as they are paid."
 ---
 
-import { Screenshot } from "/snippets/screenshot.jsx";
 
 Pennylane is a French accounting and finance platform. With the integration, your books follow your billing without re-keying: every customer, invoice and credit note Meteroid issues lands in your Pennylane company, and invoices are marked paid there when they are paid in Meteroid.
 
@@ -37,12 +36,6 @@ The integration is available when your Meteroid instance has a Pennylane app con
 Open the Pennylane connection to see its **Sync issues**: the documents that did not reach Pennylane, with the reason. A common one is a VAT or phone number Pennylane refuses: use a valid format, e.g. `FR12345678901` or `+33612345678`.
 
 Fix what is reported, then click **Retry all**. You can also push a single customer, invoice or credit note again with **Sync to Pennylane** on it.
-
-<Screenshot
-  id="integrations/pennylane/sync-issues"
-  caption="Pennylane sync issues"
-  shows="The Pennylane connection dialog: the Invoicing entity selector set to Acme Inc., and the Sync issues list with one invoice refused for an invalid VAT number, and the Retry all button"
-/>
 
 <CardGroup cols={2}>
   <Card title="Managing invoices" icon="file-invoice" href="/invoices/managing-invoices">

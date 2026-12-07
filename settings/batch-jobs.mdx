@@ -3,7 +3,6 @@ title: "Batch jobs"
 description: "Follow your imports and bulk changes, see which rows failed and why, and retry them."
 ---
 
-import { Screenshot } from "/snippets/screenshot.jsx";
 
 A batch job is a large piece of work Meteroid runs in the background: importing customers or subscriptions from a CSV file, loading past usage events, moving many subscriptions to another plan. Batch jobs lets you follow them and fix the rows that failed.
 
@@ -32,12 +31,6 @@ The list shows each job with its type, status, file, progress, number of failed 
 | **Completed with Errors** | Done, with some rows failed. |
 | **Failed** | The job stopped. |
 | **Cancelled** | Stopped by a member. |
-
-<Screenshot
-  id="settings/batch-jobs/job-detail"
-  caption="A customer import completed with errors"
-  shows="Settings > Advanced > Batch jobs, detail of a Customer Import: Processed 1,240, Failed 3, the batches with their retries, and the failed rows with Row, Identifier and Error, and the Download failed rows button"
-/>
 
 Click a job to see:
 

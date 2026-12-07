@@ -4,7 +4,6 @@ sidebarTitle: "Rate cards"
 description: "Price usage by event properties such as region or tier, share one table of rates across plans, and keep rates up to date from a date."
 ---
 
-import { Screenshot } from "/snippets/screenshot.jsx";
 
 Some usage is priced by what it is: calls from one region cost more than another, a premium tier more than a standard one. A rate card holds one rate per combination of event properties and prices that usage for every plan that uses it. Changing a rate on the card reprices all those plans from a date, with no new plan version.
 
@@ -71,12 +70,6 @@ A card rates one metric that adds up: a sum or a count, without a segmentation m
 </Steps>
 
 A plan can scale the card's rates (1.2 bills 20% above the card) and override a few keys with its own rates. A price set in a plan can also be saved as a new card with **Save as a rate card**.
-
-<Screenshot
-  id="pricing/rate-cards/rate-card-sheet"
-  caption="A rate card"
-  shows="Catalog > Metrics > API calls > Rate cards > 'API rates': the Rates tab with rows eu-*/*, eu-west/premium, us-*/*, */* and a USD column, the 'Changes apply' date set to the first of next month"
-/>
 
 ## Change rates
 
