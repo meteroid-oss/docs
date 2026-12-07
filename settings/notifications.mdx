@@ -1,0 +1,58 @@
+---
+title: "Notifications"
+description: "Set up the Slack, Discord, email and webhook channels your team is alerted on."
+---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+Notification channels are where Meteroid alerts your team: a Slack channel for customer success, an email list for finance, an endpoint for your on-call tool. You set a channel up once, then pick it in the signal rules and monitors that should reach it.
+
+Open **Settings > Integrations > Notifications**. These alerts go to your team, not your customers: emails to customers are set in [Customer emails](/settings/customer-emails).
+
+## Add a channel
+
+<Steps>
+  <Step title="Open the form">
+    Click **Add channel**.
+  </Step>
+  <Step title="Name it">
+    Enter a **Name**, e.g. *CS Slack*, and pick the **Type**: **Slack**, **Email**, **Webhook** or **Discord**.
+  </Step>
+  <Step title="Set the destination">
+    * **Slack**: the **Slack incoming-webhook URL**.
+    * **Discord**: the **Discord webhook URL**.
+    * **Webhook**: the **Endpoint URL**.
+    * **Email**: the **Members** to email, and optionally **Other addresses**. With no member picked, every member is emailed, as the team changes.
+  </Step>
+  <Step title="Write the message">
+    For Slack and Discord, an optional **Message**. Type `{{` to add a variable: `{{name}}`, `{{summary}}`, `{{customer}}`, `{{value}}`, `{{count}}`, `{{severity}}`, `{{metric}}` or `{{date}}`. Left empty, the message is the default: a title, details and a button to Meteroid.
+  </Step>
+</Steps>
+
+<Screenshot
+  id="settings/notifications/add-channel"
+  caption="Adding a notification channel"
+  shows="Settings > Integrations > Notifications with the Add notification channel dialog: Name CS Slack, Type Slack, the Slack incoming-webhook URL field and a Message using {{severity}} {{name}}: {{customer}}" ready />
+
+## Check and manage a channel
+
+Click a channel to open it.
+
+* **Overview** shows its destination, last success and last failure, what uses it, and the delivery log.
+* **Testing** > **Send test** sends a sample notice the way a signal would, and records how it went.
+* From the menu, **Disable** a channel to pause it, **Enable** it again, or **Remove channel**.
+
+<CardGroup cols={2}>
+  <Card title="Signals" icon="bell" href="/analytics/signals">
+    Rules that raise alerts on your customers.
+  </Card>
+  <Card title="Customer emails" icon="envelope" href="/settings/customer-emails">
+    Emails sent to your customers.
+  </Card>
+  <Card title="Webhooks" icon="webhook" href="/developers/webhooks">
+    Send billing events to your own systems.
+  </Card>
+  <Card title="Activation" icon="chart-line" href="/analytics/activation">
+    Track which customers activate.
+  </Card>
+</CardGroup>

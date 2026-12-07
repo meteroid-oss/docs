@@ -1,0 +1,96 @@
+---
+title: "Cancel flow"
+description: "Ask customers why they cancel, and offer them a reason to stay before they go."
+---
+
+import { Availability } from "/snippets/availability.jsx";
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+<Availability addon="Retention" />
+
+When a customer cancels in the portal, the cancel flow asks why, and answers each reason with an offer: a discount, a lighter plan, an offer from your catalog, or a call with your team. You see which reasons come up and how many customers each offer keeps.
+
+Without the cancel flow, customers allowed to cancel confirm and are cancelled at the end of the period. Turning the flow off is always possible, even without Retention.
+
+## How it works for the customer
+
+1. The customer clicks to cancel a subscription in the portal, or in your product through an [embedded cancel flow](/portal/embedding#embedding-the-cancel-flow).
+2. They pick a reason.
+3. If the reason has an offer that applies to them, they see it, with their next invoice before and after. They accept it, or continue.
+4. They confirm the cancellation, which takes effect at the end of the period.
+
+A reason without an offer goes straight to the confirmation. Whether a customer may cancel at all depends on the subscription's [portal policy](/portal/policies).
+
+<Note>
+  German consumers cancel through the plain confirmation, with no offer on the way, as German law requires. The customer's billing country decides, else the invoicing entity's; a customer counts as a business only with a VAT number or a business tax status.
+</Note>
+
+## Setting up the flow
+
+Go to **Retention > Cancel flow**, tab **Setup**.
+
+<Screenshot
+  id="retention/cancel-flow/setup"
+  caption="Setting up the cancel flow"
+  shows="Retention > Cancel flow > Setup: five reasons with their offer and save rate, two offers (a 20% coupon for 3 months and Talk to our team), the Offer cooldown rule, and the customer preview on the right" ready />
+
+### Reasons
+
+Add up to 20 reasons, or click **Use starter reasons**: **Too expensive**, **Not using it enough**, **Missing a feature we need**, **Switching to another tool** and **Project ended or company closing**, the two in the middle answered with a **Talk to our team** offer. For each reason, pick an **Offer**, or **No offer**. Drag reasons to set their order.
+
+Archiving a reason removes it from the flow; past cancellations keep it in reports.
+
+### Offers
+
+Click **New offer** and choose an **Offer type**:
+
+| Offer type | What accepting does |
+| --- | --- |
+| **Coupon** | Applies the coupon from the next billing period |
+| **Catalog offer** | Gives the [offer](/pricing/offers-and-trials) now, its discounts from the next billing period |
+| **Plan change** | Switches to the chosen **Plan** (and **Option**) at the end of the current period |
+| **Talk to us** | Keeps the subscription and lists the request on **Retention > Overview** for your team |
+
+Give it a **Title** (e.g. "Stay with a discount") and an optional **Description**. An offer is skipped when it can't apply to the customer, e.g. an expired coupon, or a plan that would be an upgrade.
+
+### Offer cooldown
+
+Under **Rules**, **Offer cooldown** sets how long a subscription saved by an offer waits before it can get another one. Default: 12 months; at most 10 years.
+
+### Turning it on
+
+Click **Turn on** at the top of the page. A flow needs one reason at least. **Turn off** sends customers back to the plain confirmation.
+
+**Example.** A customer on the $100-a-month Growth plan picks **Too expensive**, answered with a coupon of 20% off for 3 months. They see their next invoice at $100.00, then $80.00 with the offer, and accept: the subscription is kept, the next 3 invoices are $80.00, and the session counts as **Saved**.
+
+## Results
+
+The **Results** tab shows how sessions ended — **Saved**, **Contact requested**, **Cancelled** or **Not finished** — with the save rate per reason and per offer. The **Setup** tab shows each reason's and offer's save rate too.
+
+## API
+
+| Endpoint | Use |
+| --- | --- |
+| `GET`, `PATCH /api/v2/retention-settings` | `enabled`, and `offer_cooldown_days` (0 to 3,650) |
+| `/api/v2/retention-reasons` | List, create, change, archive and reorder reasons |
+| `/api/v2/retention-offers` | List, create, change and archive offers: `coupon`, `plan_change`, `catalog_offer` or `contact` |
+| `POST /api/v2/subscriptions/{id_or_external_id}/cancellation-flow` | Start a session from your own interface: it returns the reasons to ask. When `enabled` is false, cancel the subscription directly |
+| `POST /api/v2/cancellation-sessions/{id}/reason`, `…/accept`, `…/confirm` | Record the reason, accept the offer, or confirm the cancellation |
+
+## Webhooks
+
+| Event | Sent when |
+| --- | --- |
+| `retention.session_completed` | A cancel flow session ended |
+| `retention.contact_requested` | A customer asked to talk to your team |
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Payment recovery" icon="rotate" href="/retention/payment-recovery">
+    Recover failed payments.
+  </Card>
+  <Card title="Cancelling a subscription" icon="ban" href="/subscriptions/cancelling-a-subscription">
+    Cancel from the app or the API.
+  </Card>
+</CardGroup>

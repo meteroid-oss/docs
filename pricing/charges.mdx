@@ -1,0 +1,235 @@
+---
+title: "Charges and pricing models"
+sidebarTitle: "Charges"
+description: "Add fixed fees, seats, usage and usage levels to a plan, choose a pricing model, and set when each charge is billed."
+---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+A charge is one product on a plan and the way it is billed. You can combine any number of charges on a plan: a platform fee, seats, metered usage, a setup fee. This page shows each kind and pricing model with the amounts it bills.
+
+## Add a charge
+
+<Steps>
+  <Step title="Open the draft">
+    Open the plan in a draft (see [Plans](/pricing/plans#drafts-versions-and-publishing)).
+  </Step>
+  <Step title="Add a product">
+    Under **Products & pricing**, click **Add a product**. Type a name to create a product, or pick one from the catalog to reuse it.
+  </Step>
+  <Step title="Choose what it charges for">
+    Pick a kind under **What it charges for** (table below).
+  </Step>
+  <Step title="Price it">
+    Choose how it is **Priced**, fill in the amounts, and check the **On the invoice** preview. Click **Add product**.
+  </Step>
+</Steps>
+
+The price you enter is for the option and currency selected above the charges. A plan with several options or currencies needs a price in each. See [Currencies and options](/pricing/currencies-and-options).
+
+<Screenshot
+  id="pricing/charges/add-product"
+  caption="Adding a usage charge"
+  shows="Plan Growth draft > Add a product: name 'API calls', What it charges for = Usage, metric 'API calls', Priced = Per unit at $0.002, Included each month 100,000, the On the invoice preview on the right" ready />
+
+## Charge kinds
+
+| What it charges for | Quantity | Pricing models | Billed |
+| --- | --- | --- | --- |
+| **A fixed fee** | One, or a fixed quantity | One amount, Per unit, Graduated, Volume, Package | Every period or once; in advance or in arrears |
+| **Seats** | A quantity each subscription holds and changes | Per seat, Graduated, Volume, Package | In advance |
+| **Usage** | What a [billable metric](/metering/billable-metrics) measures | Per unit, Graduated, Volume, Package, By dimension, Percentage, Price from events | In arrears |
+| **Usage levels** | A level the customer picks, then usage above it | A fee and an overage rate per level | Fee in advance, overage in arrears |
+| **Included, no charge** | None | None | Never: its features come with the plan |
+| **Credits** | A pack of credit | A price per pack | In advance. See [Credit packs](/credits/credit-packs) |
+
+A free plan offers **Included, no charge** only, with **Make it paid** beside it.
+
+## When a charge is billed
+
+| Setting | Choices |
+| --- | --- |
+| **Charged** (fixed fees) | **Every period**, or **Once** on the first invoice |
+| **Billed** frequency | Every month, every quarter, every 6 months, every year |
+| **Billed** timing (under **More pricing options**) | **In advance**, at the start of the period it pays for, or **In arrears, after the period** |
+
+Seats bill in advance, usage in arrears. Different charges of one plan can bill on different frequencies: an annual platform fee with monthly usage, for example.
+
+**Example.** A plan with a $1,200 platform fee every year in advance and API calls at $0.002 per call every month in arrears, from January 1:
+
+| Invoice | Lines | Amount |
+| --- | --- | --- |
+| January 1 | Platform (year) | $1,200.00 |
+| February 1 | API calls (January) 50,000 × $0.002 | $100.00 |
+| March 1 | API calls (February) 80,000 × $0.002 | $160.00 |
+
+## Fixed fees
+
+**One amount** bills the same amount each period: $49 a month.
+
+With a quantity, the fee is priced like any other quantity: **Quantity** 3 at $100 **Per unit** bills $300. Use **Once** for setup or onboarding fees: a $2,000 implementation fee appears once, on the first invoice.
+
+## Seats
+
+A seat charge counts a quantity each subscription holds, such as seats or licenses. Several charges can count the same quantity. Under **More pricing options**, **Limits** sets **At least** and **At most** seats per subscription.
+
+**Example.** $15 per seat a month, at least 3 seats. A subscription with 2 users is billed for 3 seats: $45.00. With 10 users, $150.00.
+
+Seats added mid-period are billed from the day they are added, prorated, on an adjustment invoice. See [Changing a subscription](/subscriptions/changing-a-subscription).
+
+## Usage pricing models
+
+The examples below price 1,500 units in a month.
+
+### Per unit
+
+Every unit at one price. 1,500 units at $0.10 = **$150.00**.
+
+**Included each month** makes the first units free: 1,000 included, then $0.10 per unit, bills 500 × $0.10 = **$50.00**.
+
+### Graduated
+
+Each unit is priced by the tier it falls in. Tiers: first 1,000 units at $1.00, then $0.50.
+
+| Tier | Units | Price | Amount |
+| --- | --- | --- | --- |
+| 0 to 1,000 | 1,000 | $1.00 | $1,000.00 |
+| Above 1,000 | 500 | $0.50 | $250.00 |
+| **Total** |  |  | **$1,250.00** |
+
+### Volume
+
+Every unit is priced at the tier the total reaches. The same tiers and 1,500 units: all 1,500 at $0.50 = **$750.00**.
+
+### Tier flat fee and cap
+
+Graduated and volume tiers can have:
+
+- a **Flat fee**, added once when usage enters the tier;
+- a **Cap**, the most the tier costs, whatever the usage.
+
+**Example.** Graduated: 0 to 1,000 at $0, then $0.10 with a flat fee of $20 and a cap of $100. 1,500 units bill $20 + 500 × $0.10 = **$70.00**. 3,000 units would bill $20 + $200 = $220, capped at **$100.00**.
+
+### Package
+
+Units are billed in blocks; a started block counts in full. Blocks of 1,000 at $25: 1,500 units are 2 blocks = **$50.00**.
+
+### By dimension
+
+A rate per value of an event property, such as region or tier. The usage of each value is priced at its own rate.
+
+| Key (region) | Rate per 1,000 calls | Usage | Amount |
+| --- | --- | --- | --- |
+| `eu` | $0.40 | 1,000,000 | $400.00 |
+| `us` | $0.30 | 2,000,000 | $600.00 |
+| `*` (any other) | $0.50 | 200,000 | $100.00 |
+| **Total** |  |  | **$1,100.00** |
+
+- Up to four dimensions. A key matches an exact value, a prefix ending in `*`, or `*` for anything. The most specific key wins.
+- Rates are per a unit size you set: per call, per 1,000, per 1,000,000.
+- Usage no rate matches either **holds the invoice** until you add a rate, or is **left unbilled**.
+- **Rates** can be **Rates in this plan**, or **From a rate card** shared by several plans. See [Rate cards](/pricing/rate-cards).
+
+### Percentage
+
+A share of an amount the metric sums, such as payment volume. 2.9% of $40,000 processed = **$1,160.00**.
+
+### Price from events
+
+Each event carries its own price, and the metric sums it. The total is billed as it is: events summing to $312.40 bill **$312.40**. Use it when your system already prices each transaction.
+
+## Usage levels
+
+The customer picks a level of usage. Each level has a fee billed in advance, the usage it includes, and an overage rate billed in arrears. It suits capacity commitments.
+
+| Level | Includes | Price per month | Overage per call |
+| --- | --- | --- | --- |
+| 1 | 1,000,000 calls | $99 | $0.0001 |
+| 2 | 5,000,000 calls | $399 | $0.00008 |
+
+**Example.** On level 1 from March 1, the customer makes 1,400,000 calls in March. The March 1 invoice bills the level, $99.00. The April 1 invoice bills April's level, $99.00, and March's overage: 400,000 × $0.0001 = $40.00.
+
+A higher level applies at once, its fee prorated for the days left. A lower level applies at the end of the period and refunds nothing.
+
+## Included, no charge
+
+Adds a product with no price. Its features come with the plan in every currency, and nothing appears on the invoice. Free plans are built from these.
+
+## When credit runs out
+
+When customers pay usage with [credit](/credits/overview), the plan's **When credit runs out** setting (in **Edit details**) says what happens at zero:
+
+| Setting | Effect |
+| --- | --- |
+| **Allow overage** | Usage continues and is invoiced |
+| **Deny access** | Access checks refuse usage at zero |
+| **Allow overage up to a cap, then deny access** | Usage is invoiced up to the cap, then refused |
+
+It defaults to **Deny access** when the version grants credit or prices usage in a credit unit, else to **Allow overage**. See [Spend limits](/credits/spend-limits) for limits set per customer.
+
+## API
+
+Charges are part of a plan version (`PUT /api/v2/plans/{id_or_code}/draft`). A `preset` fills the quantity and timing:
+
+```json
+{
+  "charges": [
+    {
+      "product": "seats",
+      "preset": "seats",
+      "quantity": { "type": "managed", "quantity": "seats", "min": 3 },
+      "prices": [{ "currency": "USD", "model": { "type": "per_unit", "unit_price": "15" } }]
+    },
+    {
+      "product": "api-calls",
+      "preset": "usage",
+      "quantity": { "type": "metered", "metric": "api-calls" },
+      "included": "100000",
+      "prices": [{ "currency": "USD", "model": { "type": "per_unit", "unit_price": "0.002" } }]
+    },
+    {
+      "product": "capacity",
+      "preset": "usage_levels",
+      "quantity": { "type": "metered", "metric": "api-calls" },
+      "prices": [{
+        "currency": "USD",
+        "model": {
+          "type": "levels",
+          "levels": [
+            { "included": "1000000", "price": "99", "overage_unit_price": "0.0001" },
+            { "included": "5000000", "price": "399", "overage_unit_price": "0.00008" }
+          ]
+        }
+      }]
+    }
+  ]
+}
+```
+
+| Field | Values |
+| --- | --- |
+| `preset` | `flat_fee`, `seats`, `usage`, `usage_levels`, `one_time`, `credit_pack` |
+| `quantity.type` | `fixed`, `managed`, `metered` |
+| `timing` | `recurrence`: `recurring`, `one_time`; `billing`: `advance`, `arrears` |
+| `prices[].cadence` | `monthly` (default), `quarterly`, `semiannual`, `annual` |
+| `prices[].model.type` | `flat`, `per_unit`, `graduated`, `volume`, `package`, `dimension_rates`, `rate_card`, `levels`, `percentage`, `dynamic` |
+| `prices[].option` | An option's alias, or `*` for every option |
+
+Tiers are `{ "first_unit", "unit_price", "flat_fee", "flat_cap" }`; a package is `{ "package_size", "package_price" }`; a percentage is `{ "percent" }`. A charge with no price includes its product for free.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Billable metrics" icon="chart-line" href="/metering/billable-metrics">
+    Define what usage charges count.
+  </Card>
+  <Card title="Rate cards" icon="table" href="/pricing/rate-cards">
+    Rates by dimension shared across plans.
+  </Card>
+  <Card title="Currencies and options" icon="coins" href="/pricing/currencies-and-options">
+    Prices per option and currency.
+  </Card>
+  <Card title="Minimum commitments" icon="arrow-trend-up" href="/contracts/minimum-commitments">
+    A floor on what each period bills.
+  </Card>
+</CardGroup>

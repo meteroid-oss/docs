@@ -1,0 +1,186 @@
+---
+title: "Checking access"
+description: "Ask Meteroid whether a customer or workspace may use a feature, read every value at once, and report the counts your app keeps."
+---
+
+Your product asks Meteroid before it lets a customer use a feature, and acts on the answer. This page covers the check, the snapshot of every feature, reporting counts from your app, and how to read each answer.
+
+Use a secret API key, from your backend.
+
+## Check one feature
+
+`POST /api/v2/customers/{customer}/entitlements/check` answers "may this customer use `requested` more of this feature, now?"
+
+```bash
+curl -X POST https://api.meteroid.com/api/v2/customers/acme/entitlements/check \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "feature": "seats",
+    "resource": { "type": "workspace", "key": "ws_design" },
+    "requested": "1"
+  }'
+```
+
+| Field | What it is |
+| --- | --- |
+| `feature` | The feature's code or id |
+| `resource` | The workspace the use is for: `{"type", "key"}` or `{"id"}`. Left out: the customer as a whole |
+| `attributes` | The workspace's attributes, `{"workspace.environment": "sandbox"}`, for rows that depend on them. A stored workspace's own values win |
+| `requested` | The units about to be used, `1` by default. `0` asks whether the customer is still within the limit |
+| `current_count` | For a limit counted by your app: the count now, instead of the last one reported |
+| `explain` | Adds how each value was made |
+
+The `customer` in the path is the Meteroid id or the customer's alias. The same check exists as a `GET`: `GET /api/v2/customers/acme/entitlements/seats/check?resource[type]=workspace&resource[key]=ws_design`.
+
+### Read the answer
+
+```json
+{
+  "feature": { "code": "seats" },
+  "allowed": false,
+  "reason": "limit_reached",
+  "reason_type": "denied",
+  "value": { "type": "limit", "limit": "10" },
+  "used": "10",
+  "limit": "10",
+  "remaining": "0",
+  "near_limit": true,
+  "in_overage": false,
+  "levels": [
+    { "level": "resource_type", "resource": { "type": "workspace", "key": "ws_design" },
+      "primary": true, "used": "10", "limit": "10", "allowed": false, "reason": "limit_reached" },
+    { "level": "customer", "primary": false, "used": "32", "limit": "50", "allowed": true }
+  ],
+  "attributes_ignored": [],
+  "warnings": [],
+  "usage_source": "read",
+  "as_of": "2026-12-06T10:15:00.000Z"
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `allowed` | Every level allows. Act on this |
+| `reason`, `reason_type` | Why not, when refused (below) |
+| `value` | The feature's value: on/off, a value, or a limit |
+| `used`, `limit`, `remaining` | For a limit: the refusing level's, else the feature's own level |
+| `near_limit` | A level is within 5% of a limit that refuses, or past it |
+| `in_overage` | Allowed past a limit that bills overage |
+| `retry_at` | When a refusal may lift: the next reset, or 30 seconds ahead when usage could not be read |
+| `levels[]` | Each level checked (the workspace, then the customer), with its value, usage and deciding subscription |
+| `hint` | `resource_omitted`: see below |
+| `spend_limits_reached` | The customer's [spend limits](/credits/spend-limits) whose usage charges reached their amount |
+
+`spend_limits_reached` never makes the check refuse. If a spend limit's action is to stop usage, stopping it is up to your app.
+
+### Reasons
+
+| `reason` | `reason_type` | Meaning | What to do |
+| --- | --- | --- | --- |
+| `resource_required` | `misconfigured` | The feature applies per workspace, or only workspace subscriptions include it, and the check named no workspace | Pass `resource`. Retrying does not help |
+| `metric_not_found` | `misconfigured` | The metric the limit counts no longer exists | Fix the feature |
+| `not_subscribed` | `denied` | The workspace named has no subscription including the feature | Offer a plan for this workspace |
+| `not_entitled` | `denied` | Nothing grants the feature at this level, or it is off | Show an upgrade |
+| `usage_unavailable` | `unavailable` | Usage could not be read in time, so Meteroid refuses rather than guess | Retry at `retry_at`, or apply your own fallback |
+| `limit_reached` | `denied` | The request would pass the limit (plus grace) | Show an upgrade, or stop the use |
+| `credit_exhausted` | `denied` | No credit left for a limit counted from credits | Offer a top-up |
+
+New reasons may be added: treat an unknown one as a refusal. A limit that allows overage never refuses for usage; it flags `in_overage`.
+
+## Checks for a workspace
+
+Pass `resource` whenever the use is for one workspace. Three answers tell you something is off:
+
+| Answer | Means |
+| --- | --- |
+| `resource_required` | You left out a workspace the feature needs: an integration bug |
+| `not_subscribed` | You named the workspace correctly; it simply has no plan with this feature |
+| `allowed` with `hint: "resource_omitted"` | You named no workspace, so the customer's own subscriptions answered, but workspace subscriptions include the feature too. The answer may not be the workspace's |
+
+The workspace does not have to be stored. Name any key (`{"type": "workspace", "key": "ws_new"}`): it gets the feature's defaults and the rows that depend on attributes, but no override or subscription of its own. This is how you limit per user or per API key without storing each one. Attributes you pass that differ from a stored workspace's are ignored, and listed in `attributes_ignored`.
+
+## Which subscription decides
+
+When a customer holds several subscriptions, each level of a check is decided by one of them:
+
+1. The **workspace's own subscriptions** that include the feature.
+2. Otherwise, the **customer's own subscriptions** (for no workspace) that include it.
+3. Among several, the one giving the **best value**; ties go to the **oldest**.
+
+A subscription includes a feature when its plan, version, add-ons or own rows grant it, or when it sells the feature's product. The deciding subscription gives the value and the reset window; usage is always counted for the workspace, whichever subscription bills it.
+
+**Example.** Acme has Growth (10 seats per workspace) on its Design workspace, and Business (3 seats per workspace, at most 50 across all workspaces) for the whole customer.
+
+| Check | Workspace level decided by | Customer level decided by |
+| --- | --- | --- |
+| Seats on Design | Growth (Design): 10 | Business: at most 50 |
+| Seats on Sales, which has no subscription | Business: 3 | Business: at most 50 |
+
+Each level's `deciding_subscription` names it. Credit and spend controls use the subscription that pays for the usage, not one named in the request.
+
+## Read every feature at once
+
+`GET /api/v2/customers/{customer}/entitlements` returns every feature, with its levels, values and usage, and an `etag`:
+
+```bash
+curl "https://api.meteroid.com/api/v2/customers/acme/entitlements?resource[type]=workspace&resource[key]=ws_design" \
+  -H "Authorization: Bearer $METEROID_API_KEY"
+```
+
+* Each feature says `included_by`: `customer` (its value holds for the whole customer) or `resources` (only workspace subscriptions include it: read it per workspace).
+* A level a workspace is required for carries `reason: "resource_required"` or `"not_subscribed"` instead of a value.
+* `GET …/entitlements/{feature}` reads one feature the same way.
+
+### Caching
+
+The snapshot's `etag` (also the `ETag` header) changes when a value changes: a plan change, an add-on, an override, a row reaching its start or end date. Usage is not part of it.
+
+* Cache the snapshot for on/off and value features. When the cache expires, send the `etag` back as `If-None-Match`: `304` means nothing changed.
+* For limits, check before each use. Never cache an answer that allows when `near_limit` is true.
+* Decide your fallback for `usage_unavailable` and for network errors: allow for a harmless feature, refuse for an expensive one.
+
+## Report counts from your app
+
+For a limit **counted by your app**, tell Meteroid the count with `POST /api/v2/customers/{customer}/entitlements/{feature}/usage`. Send `add` when something is created or deleted, and `set` from time to time to correct drift.
+
+```bash
+curl -X POST https://api.meteroid.com/api/v2/customers/acme/entitlements/seats/usage \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Idempotency-Key: seat-added-usr_8812" \
+  -H "Content-Type: application/json" \
+  -d '{ "add": "1", "resource": { "type": "workspace", "key": "ws_design" } }'
+```
+
+```json
+{ "feature": { "code": "seats" }, "resource": { "type": "workspace", "key": "ws_design" },
+  "count": "8", "applied": true, "replayed": false }
+```
+
+| Rule | Detail |
+| --- | --- |
+| `Idempotency-Key` is required | A retry with the same key returns the first answer and counts nothing again (`replayed: true`). Keys are kept 7 days by default |
+| `set` or `add` | One of them. `add` can be negative |
+| `at` | When the count was true; the time received by default. A report older than the last `set` is recorded and changes nothing (`applied: false`) |
+| Old sets | A `set` older than the operations kept is refused (`409 stale_set`) |
+
+Counts are exact and immediate: the next check reads them. The customer-wide count is the sum of its workspaces'.
+
+Instead of reporting, you can pass `current_count` with each check, when your app already knows the count.
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Features" icon="toggle-on" href="/entitlements/features">
+    Limits, policies and alerts.
+  </Card>
+  <Card title="Gate features and limits" icon="lock" href="/guides/gate-features-and-limits">
+    The recipe from catalog to code.
+  </Card>
+  <Card title="Usage attribution" icon="sitemap" href="/resources/usage-attribution">
+    How workspace events are billed.
+  </Card>
+  <Card title="API" icon="code" href="/developers/api">
+    Keys and the full API reference.
+  </Card>
+</CardGroup>

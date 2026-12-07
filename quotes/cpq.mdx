@@ -1,0 +1,93 @@
+---
+title: "CPQ"
+description: "Standardize quotes with templates, control discounts with approval rules, negotiate with revisions and a discussion, and measure your win rate."
+---
+
+import { Availability } from "/snippets/availability.jsx";
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+<Availability addon="CPQ" />
+
+CPQ (configure, price, quote) adds what a sales team needs once several people send quotes: templates so every quote starts right, approval rules so no discount goes out unchecked, revisions and a discussion to negotiate, PDFs and an audit trail for the record, and insights on what wins.
+
+| Capability | What it gives |
+| --- | --- |
+| [Templates](#templates) | Reusable quotes: plan, pricing, terms, document and signers |
+| [Approvals](#approvals) | Rules a quote must pass before it is sent |
+| [Revisions and discussion](#revisions-and-discussion) | Change requests answered with a new revision, messages and team notes |
+| [Signatures](/quotes/signatures) | Several signers, countersigners, verified signatures with a sealed certificate, signer permissions |
+| [Documents and audit trail](#documents-and-audit-trail) | Quote and signed PDFs, every event recorded |
+| [Insights](#insights) | Funnel, win rate, cycle time and discounts |
+
+## Templates
+
+A template is a quote without a deal: the plan, pricing, coupons, billing configuration, terms, document and signing settings, with no customer, recipients or dates.
+
+* **Save a template**: in the quote editor's **More actions** menu, choose **Save as template…**. Give it a **Name**, a **Description** and **Quotes expire after (days)**. Customer, recipients and dates are not saved.
+* **Start from a template**: on **Billing > Quotes**, open the **Templates** menu beside **New quote**. The quote opens filled in; add the customer and the signers.
+* **Manage templates**: the **Templates** tab of **Billing > Quotes** lists them with their plan, validity, the quotes made from them and when they were updated. Edit, duplicate or archive them there.
+
+## Approvals
+
+An approval rule holds a quote back until an approver agrees. Set rules in **Settings > Billing > Quote approvals**, with **New rule**.
+
+| Field | Options |
+| --- | --- |
+| **Name** | E.g. "Large discounts". |
+| **Conditions** | **Every quote**, or any of: **Discount of at least** (%), **Payment terms longer than** (days), **Trial longer than** (days). A quote meeting any condition needs approval. |
+| **Approvers** | Named members, or **Any member who manages quotes**. |
+
+**Example.** The rule "Large discounts" asks for approval at a discount of at least 20%, approved by the VP Sales. A rep quotes Acme 25% off Growth: the quote shows **Needs approval before publishing** and cannot be sent. The rep clicks **Request approval**; the VP Sales sees the request on their home page and the quote, and clicks **Approve** or **Reject**. Once approved, the rep sends it.
+
+If the quote is edited after approval, it shows **Changed since approved**: **Request approval again** before sending. An approver cannot approve their own request unless a rule names them.
+
+<Screenshot
+  id="quotes/cpq/approval-band"
+  caption="A quote waiting for approval"
+  shows="A draft quote for Acme with 25% off Growth: the Needs approval before publishing band naming the Large discounts rule, the Request approval button" ready />
+
+## Revisions and discussion
+
+A quote can be edited until someone signs it. Each saved change to a sent quote becomes a new revision: the header shows **Rev 2**, **Rev 3**…, and the **Revisions** tab keeps each one, so you can see what the customer was shown and when.
+
+The **Discussion** beside the quote holds:
+
+* **Message to the customer**: shown in the customer's **Questions & changes** panel in the portal. Available once published.
+* **Note for the team**: visible to your team only.
+* The customer's questions and change requests, when you allow them (see [signer permissions](/quotes/signatures#what-signers-can-do-besides-signing)). A change request marks the quote **Changes requested** until you resolve it, typically by saving a new revision.
+
+## Documents and audit trail
+
+* **PDFs**: **More actions > Download PDF** gives the quote as a PDF; once accepted, **Download signed PDF** gives it with its signature pages.
+* **Attached documents**: files you attach in the editor are shown to signers with the quote.
+* **Audit trail**: the tab lists every event of the quote with its actor, time, IP address and hash. With verified signatures, a sealed completion certificate is issued; see [Signatures](/quotes/signatures#the-completion-certificate).
+
+## Insights
+
+**Billing > Quotes > Insights** measures your quoting over the **Last 30 days**, **Last 90 days** or **Last 12 months**.
+
+| Figure | Meaning |
+| --- | --- |
+| **Funnel** | Quotes **Created**, **Published**, **Viewed**, **Accepted**, **Declined**, **Expired**. |
+| **Win rate** | Accepted quotes over those accepted, declined or expired. |
+| **Median days to accept** | From publishing to acceptance, for accepted quotes. |
+| **Avg. discount** | The average of each accepted quote's largest discount. |
+| **Breakdown** | The same figures by **Owner**, **Plan**, **Template** or **Month**. |
+| **Decline reasons** | Why customers declined, as they wrote it. |
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Create and manage quotes" icon="file-pen" href="/quotes/create-and-manage-quotes">
+    The quote editor and its actions.
+  </Card>
+  <Card title="Signatures" icon="signature" href="/quotes/signatures">
+    Signers, countersigners and verified signatures.
+  </Card>
+  <Card title="Contract terms" icon="file-contract" href="/contracts/contract-terms">
+    Terms, lock-ins and early termination fees on quotes.
+  </Card>
+  <Card title="Quotes overview" icon="book" href="/quotes/introduction">
+    From quote to subscription.
+  </Card>
+</CardGroup>

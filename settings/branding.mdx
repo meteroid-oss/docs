@@ -1,35 +1,56 @@
 ---
-title: Branding
+title: "Branding"
+description: "Set the logo, colors and customer-facing language of your invoices, emails, portals and checkout."
 ---
 
-In the **Settings > Branding** section, you can customize how your brand appears to your Customers. Branding is configured **per invoicing entity**, so each entity can have its own logo and colors. To switch to another invoicing entity, click the double arrow in the upper right.
+import { Screenshot } from "/snippets/screenshot.jsx";
 
-## Logo
+Branding is how your company looks to customers: the logo and accent color on invoices, emails, the customer portal and checkout, and the language customers read them in.
 
-Upload a logo for each invoicing entity. The logo is used:
+Open **Settings > Workspace > Branding**. Branding is set per invoicing entity: switch entity with the selector at the top. An entity other than the default inherits every value you leave blank from the default entity.
 
-* On your **invoices**
-* In the **Customer Portal** and the **checkout** page
-* In the **emails** sent to your Customers
+<Screenshot
+  id="settings/branding/portal-invoice-branding"
+  caption="Branding of the default invoicing entity"
+  shows="Settings > Workspace > Branding for Acme Inc.: the Portal & invoice branding section with the logo, Theme, Roundness and Accent color fields, and the preview next to them" ready />
 
-📌 The logo must be a **PNG** or **JPEG** file, with a maximum size of **1 MB**.
+## Portal & invoice branding
 
-## Customer Portal and Checkout
+| Field | What it does |
+| --- | --- |
+| **Logo** | Shown on invoices, emails and portals. PNG, JPEG, WebP or SVG, up to 2 MB. |
+| **Theme** | **Light** or **Dark** portals and checkout. |
+| **Roundness** | **Sharp**, **Modern** or **Rounded** corners on portals and checkout. |
+| **Accent color** | The color of buttons, links and highlights. Pick one or enter a hex code (e.g. `#4C3A82`). Leave it blank to inherit the default entity's. |
 
-You can customize the look and feel of your Customer Portal, checkout and invoice payment pages to match your brand identity:
+**Theme** and **Roundness** appear when the customer portal is part of your edition.
 
-* **Theme**: `Light` or `Dark`.
-* **Roundness**: `Sharp`, `Modern` or `Rounded` corners.
-* **Accent color**: the color used for highlights and primary actions (buttons, links). Pick a color from the palette or enter a custom hex code (e.g. `#4C3A82`).
+If your accent color is too light for the white background of emails, emails keep it as an accent and use a black button. Pick an **Email button color** to use another color; **Use black** sets it back. The preview shows the result before you save.
 
-An **embed preview** shows how your settings look before you save them.
+## Customer-facing language
 
-## White Labelling
+This language is used for the emails and the portal pages your customers see. Invoice PDFs keep the invoice language set in [Invoices settings](/settings/invoices-settings).
 
-With white labelling, you can:
+* **Default language**: either **Each customer's preferred language**, falling back to the invoice language, or one fixed language for everyone.
+* **Additional languages**: the other languages you serve. If you customized the copy of [payment reminders](/retention/payment-recovery), write it in each additional language too.
 
-* Hide the **“Powered by Meteroid”** mention from your portals, checkout and emails
-* Remove the **“Meteroid - billing automation for SaaS”** mention at the bottom of your invoices
-* Serve them from **your own domain**
+Available languages: English, Français, Deutsch, Español, Italiano, Nederlands, Português (Portugal), Português (Brasil), 中文（简体）, 日本語.
 
-📌 White labelling is not enabled by default. Contact your account manager to enable it.
+## White-labelling
+
+The **Remove Meteroid branding** row hides "Powered by Meteroid" from your portals, checkout and emails. It is read-only here: it follows your plan, and is marked as locked when your plan doesn't include it. See [White-label](/platform/white-label).
+
+<CardGroup cols={2}>
+  <Card title="Business details" icon="building" href="/settings/business-details">
+    Legal name, address and invoicing entities.
+  </Card>
+  <Card title="Customer emails" icon="envelope" href="/settings/customer-emails">
+    Which emails customers receive, and from which sender.
+  </Card>
+  <Card title="Customer portal" icon="window" href="/portal/overview">
+    The pages your customers manage their account in.
+  </Card>
+  <Card title="White-label" icon="eye-slash" href="/platform/white-label">
+    Remove Meteroid branding.
+  </Card>
+</CardGroup>

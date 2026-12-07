@@ -1,0 +1,108 @@
+---
+title: "Customer portal"
+sidebarTitle: "Overview"
+description: "Let customers see and manage their subscriptions, invoices, payment methods and credit on their own."
+---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+The customer portal is a page, in your brand, where each customer follows their billing and changes it without your team: they pay invoices, update their card and billing details, follow their usage and credit, and change or cancel their subscriptions within the rules you set.
+
+<Screenshot
+  id="portal/overview/portal-overview"
+  caption="The customer portal"
+  shows="Customer portal of Acme on the Overview tab: the Growth subscription with its next charge, usage this period and recent invoices, in the Acme branding" ready />
+
+## Tabs
+
+| Tab | What the customer finds |
+| --- | --- |
+| **Overview** | Their subscriptions, next charge, usage limits, spend limits, recent invoices, and alerts (a failed payment, credit at zero) |
+| **Subscriptions** | Each subscription in detail: plan, charges, upcoming invoice, and the changes they may make |
+| **Usage** | Metered usage of the current billing period |
+| **Credit** | Wallets, grants, statement, top-ups and promotion codes. See [Credit in the customer portal](/credits/customer-portal) |
+| **Invoices** | Every invoice with its status, to download or pay |
+| **Licenses** | Shown once the customer holds a license. See [Licensing](/platform/licensing) |
+| **Settings** | Payment methods and billing details |
+
+## What customers can do
+
+| Action | Controlled by |
+| --- | --- |
+| Pay an open invoice, download invoices | Always available |
+| Add a payment method, choose the default | **Settings > Customer portal**, **Manage payment methods** |
+| Edit billing details (email, address, tax number…), reflected on future invoices | **Settings > Customer portal**, **Edit billing details** |
+| Upgrade, downgrade, switch option, change seats or usage levels, buy or remove add-ons | The subscription's [portal policy](/portal/policies) |
+| Cancel a subscription | The subscription's portal policy, and the [cancel flow](/retention/cancel-flow) when you run one |
+| Redeem a promotion code | Portal self-service (below) |
+| Buy credit, set up automatic top-up, set spend limits | **Settings > Customer portal**, group **Credit** |
+
+A payment method the customer adds is used only if the subscription collects payments online: a subscription paid by bank transfer shows your bank details instead. A new card of a type becomes the default for that type.
+
+Customers can view and pay invoices, manage payment methods, cancel, and change plans, options, seats, levels and add-ons, or redeem promotion codes, as your [portal policies](/portal/policies) allow.
+
+## Giving customers access
+
+The portal opens with a token that gives access to one customer only. Customers reach it:
+
+* from the links in the emails Meteroid sends them (invoices, quotes, trial reminders…). When a link has expired, the customer enters their email to receive a new one;
+* from your product, with a link or an embed your backend creates with the API (below);
+* from the customer page in the app: **Customer portal** opens it in a new tab, as the customer sees it.
+
+### Creating a portal token
+
+From your backend, with your API key. Never create tokens in the browser.
+
+```bash
+curl -X POST https://api.meteroid.com/api/v2/customers/acme/portal-token \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "expires_in": 3600 }'
+```
+
+| Field | Description |
+| --- | --- |
+| `expires_in` | Lifetime in seconds, 60 to 2,592,000 (30 days). Default: one day |
+| `scopes` | `["read"]` for a token that only reads billing state (e.g. to gate features in a browser), `["manage"]` to change it too. Default: every scope |
+
+The answer:
+
+```json
+{
+  "token": "…",
+  "expires_at": "2026-12-06T15:00:00Z",
+  "url": "https://app.meteroid.com/portal/customer?token=…",
+  "api_url": "…"
+}
+```
+
+Send the customer to `url`, or [embed it](/portal/embedding). A call may return the token of an earlier call with the same scopes and less lifetime left: rely on `expires_at`. The body may be left out.
+
+API v1 has the same call at `POST /api/v1/customers/{id_or_alias}/portal-token`, with `expires_in_seconds` and `scopes`; it answers `token`, `expires_at`, `portal_link` (the hosted portal, token included) and `portal_url` (the portal's base URL).
+
+To open a given tab, add `&page=` with `subscriptions`, `usage`, `balance`, `invoices` or `settings` to the URL.
+
+## Branding and language
+
+The portal follows **Settings > Branding**, per invoicing entity: the **Logo**, the accent color, the **Theme** (**Light** or **Dark**) and the **Roundness** (**Sharp**, **Modern** or **Rounded**). The same branding applies to checkout pages and invoices. See [Branding](/settings/branding).
+
+The portal's language is set there too, under **Customer-facing language**, shared with emails.
+
+"Powered by Meteroid" is hidden on [White-label](/platform/white-label) plans only.
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Portal policies" icon="sliders" href="/portal/policies">
+    What customers may change, subscription by subscription.
+  </Card>
+  <Card title="Embedding the portal" icon="code" href="/portal/embedding">
+    Show the portal, or parts of it, inside your product.
+  </Card>
+  <Card title="Credit in the customer portal" icon="coins" href="/credits/customer-portal">
+    Top-ups, automatic top-up and spend limits.
+  </Card>
+  <Card title="Cancel flow" icon="door-open" href="/retention/cancel-flow">
+    Ask why customers leave, and offer them to stay.
+  </Card>
+</CardGroup>

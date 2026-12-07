@@ -1,0 +1,180 @@
+---
+title: "Manage customers"
+sidebarTitle: "Customers"
+description: "Create, import and edit customers, set their currency and tax details, and find everything about an account on its page."
+---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+A customer is the account you bill: a company or a person, with the invoicing entity that bills them, a currency, tax details and the addresses printed on their invoices. Every subscription, invoice, quote, wallet and signal belongs to one customer.
+
+
+## The Customers section
+
+**Customers** holds three tabs:
+
+| Tab | What it lists |
+| --- | --- |
+| **Customers** | Every account, with its status (**All customers**, **Active**, **Inactive**, **Archived**), its owner and, with Signals, a **Signals** column of what is open on it. |
+| **Wallets** | Every customer's credit. See [Wallets and grants](/credits/wallets-and-grants). |
+| **Segments** | Saved groups of customers. See [Segments](/analytics/segments). |
+
+Select several customers to assign them an owner in one go.
+
+## Create a customer
+
+<Steps>
+  <Step title="Open the panel">
+    Go to **Customers** and click **New customer**.
+  </Step>
+  <Step title="Fill in the account and its details">
+    The fields are listed below. Only the name (or first and last name for a person) is required.
+  </Step>
+  <Step title="Create it">
+    Click **Create customer**. Its page opens.
+  </Step>
+</Steps>
+
+<Screenshot
+  id="customers/managing-customers/create-panel"
+  caption="Creating a customer"
+  shows="Customers > New customer: the New customer panel, Type Company, Name 'Acme Inc', Account currency USD, Advanced tax settings collapsed" ready />
+
+| Section | Field | Notes |
+| --- | --- | --- |
+| **Account** | **Invoicing entity** | The legal company that bills this customer. The default entity is preselected. |
+| | **Account currency** | Optional. See [Currency](#currency). |
+| | **Owner** | The member who owns the account. Signals and targets filter on it. |
+| **Customer details** | **Type** | **Company** (named by **Name**) or **Individual** (named by **First name** and **Last name**; needs a billing country). |
+| | **Alias (external ID)** | Your own ID for the customer, unique in the tenant. The API and your events can use it in place of the Meteroid ID. |
+| | **Email** | The account's contact email. |
+| | **Invoicing email** | Where invoices, receipts and credit notes are sent. |
+| | **Phone** | Optional. |
+| | **Preferred language** | The language of their invoices and credit notes; **Default** follows the invoicing entity. See [Invoice language](/invoices/managing-invoices#invoice-language). |
+| **Billing address** | Address lines, city, state, postal code, country | Printed on invoices. The country drives tax. |
+| **Tax information** | **VAT number** | Checked against VIES. See [Taxes](/finance/taxes#vat-number-validation). |
+| | **Registration number** | The national register ID (SIREN/SIRET, HRB…), printed on e-invoices. |
+| | **Buyer reference** | The reference the buyer routes invoices by, such as a Leitweg-ID for XRechnung. |
+| | **E-invoicing scheme**, **E-invoicing address** | Where the customer receives e-invoices (for example scheme `0225` and a SIREN for the French directory). |
+| | **Advanced tax settings** | **Custom taxes** (code, name, rate; several add up) or a **Tax override**: **Automatic (engine)**, **Exempt** or **Reverse charge**, with an **Exemption reason** printed on documents. See [Customer tax fields](/finance/taxes#customer-tax-fields). |
+| **Shipping address** | **Add shipping address** | When it differs from billing, it is the destination custom tax rates match on. |
+| Custom properties | Your own fields | See [Custom properties](/settings/custom-properties). |
+
+For a person, the tax identifiers sit inside **Advanced tax settings**.
+
+With a self-serve journey set up, the panel can also start the customer on its sign-up plan, and with Connect you can link the customer to a connected account.
+
+### Currency
+
+A customer bills in one currency. You can set it at creation, or leave **Account currency** on **None**: the customer's first subscription, invoice or wallet credit then sets it.
+
+Once set:
+
+* It can be replaced only while the customer has no subscription, no finalized invoice and no credit in it.
+* It can never be removed.
+* Anything sold in another currency is refused.
+
+**Example.** You create Acme without a currency, then subscribe it to Growth in USD at $500 a month. Acme now bills in USD. A quote for the EUR price of Scale is refused until you use its USD price; Acme's currency can no longer change, because it has a subscription.
+
+## Import customers
+
+To create many customers at once, click **Import** on the Customers list and upload a CSV file with headers. Only `name` is required (or `first_name` and `last_name` with `customer_type` set to `INDIVIDUAL`). The dialog lists every column it reads, among them:
+
+| Column | Notes |
+| --- | --- |
+| `alias`, `billing_email`, `invoicing_emails`, `phone` | `invoicing_emails` takes several, comma-separated. |
+| `currency` | 3-letter code. Blank: set by the first subscription or invoice. |
+| `invoicing_entity_id` | The default entity when empty. |
+| `vat_number`, `legal_number`, `buyer_reference`, `electronic_address_scheme`, `electronic_address` | Tax and e-invoicing identifiers. |
+| `is_tax_exempt`, `exemption_reason` | `true` or `false`. |
+| `preferred_locales` | Comma-separated language codes, most preferred first (`fr-FR,en`). |
+| `billing_address.*`, `shipping_address.*` | `line1`, `line2`, `city`, `country`, `state`, `zip_code`; `shipping_address.same_as_billing`. |
+| `tax_rate1.*`, `tax_rate2.*` | `tax_code`, `name`, `rate`. |
+
+The import runs as a batch job: follow its progress in [Batch jobs](/settings/batch-jobs).
+
+## The customer page
+
+<Screenshot
+  id="customers/managing-customers/customer-page"
+  caption="A customer's page"
+  shows="Customers > Acme: the Overview tab with the summary tiles (Recurring, Outstanding, Credit balance, Next charge), Needs attention with one Usage limit signal, Subscriptions below; the Details sidebar on the right" ready />
+
+The header holds **Customer portal**, which opens the portal as this customer, and the **Actions** menu: **Edit customer**, **New subscription**, **New invoice**, **Create quote**, **Temporary override** (entitlements), **Sync to Hubspot**, **Sync to Pennylane** and **Archive customer**. A customer with an active subscription cannot be archived.
+
+### Tabs
+
+| Tab | What it shows | Shown when |
+| --- | --- | --- |
+| **Overview** | Summary tiles (recurring revenue, outstanding, credit balance, next charge), **Needs attention**, entitlement overrides ending soon, **Subscriptions**, usage no subscription bills, **Invoices**, **Quotes** | Always |
+| **Usage & revenue** | Usage per metric with its trend, and the customer's **Revenue** | Always |
+| One tab per resource type (for example **Workspaces**) | The customer's resources of that type, their usage and entitlements | You defined resource types. See [Resources](/resources/overview). |
+| **Entitlements** | The features the customer has, and overrides | Entitlements are on |
+| **Credit** | Wallets, balances, grants and automatic top-up | Always |
+| **Spend limits** | The customer's spend limits | See [Spend limits](/credits/spend-limits) |
+| **Volume agreements** | The agreements the customer signed or its subscriptions belong to | The customer is in an agreement. See [Volume agreements](/contracts/volume-agreements). |
+| **Licenses** | License keys issued to the customer | Licensing is on. See [Licensing](/platform/licensing). |
+
+### Needs attention
+
+With [Signals](/analytics/signals), the Overview opens with the customer's open signals, worst first: a usage limit close, a failed payment, a renewal coming up. Click one to read its evidence and options without leaving the page. Dismissed signals are hidden behind a count.
+
+### The sidebar
+
+| Section | What it holds |
+| --- | --- |
+| **Details** | ID, **Owner**, **Legal name**, **Email**, **Currency** (**Not set yet** until first billed), balances, **Invoicing Entity**, address, country, **Custom taxes**, **Tax ID** with its VIES badge, **Buyer reference**, **E-invoicing address**, **Parent** and **Accounts** (see [Account hierarchy](/customers/account-hierarchy)), **Activation**, custom properties |
+| **Invoicing** | **Invoicing emails**, **Customer portal** access, payment reminder preference |
+| **Integrations** | **Alias (External ID)** and the IDs in Stripe, HubSpot, Pennylane and other connections. **Manage** links or unlinks them. |
+| **Payment methods** | Saved cards and bank accounts, and warnings when a payment method cannot be charged |
+| **Activity** | What happened on the account |
+
+The VAT number's badge reads **VIES verified**, **Not in VIES**, **Unverified** (VIES could not answer; it retries) or **Verifying…**. Click the refresh icon next to it to check again.
+
+### Customer portal access
+
+The **Customer portal** row says whether the customer follows your portal settings (**Defaults**) or has its own. Click **Edit** to open **Customer portal access** and set, for this customer only, **Manage payment methods**, **Edit billing details**, **Top up credit**, **Automatic top-up** and **Spend limits**. Each choice left on **Default** follows the account settings. See [Portal policies](/portal/policies).
+
+## API
+
+```bash
+curl -X POST https://api.meteroid.com/api/v2/customers \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "external_id": "acme",
+    "name": "Acme Inc",
+    "email": "billing@acme.example",
+    "currency": "USD",
+    "billing_address": { "line1": "1 Market St", "city": "San Francisco", "postal_code": "94105", "country": "US" },
+    "invoicing": { "emails": ["ap@acme.example"], "preferred_locales": ["en"] }
+  }'
+```
+
+| Endpoint | Does |
+| --- | --- |
+| `POST /api/v2/customers` | Creates a customer. `type` is `company` (default) or `individual`; `tax.status` is `taxable`, `exempt` or `reverse_charge`; `invoicing.entity` defaults to the default entity. |
+| `GET /api/v2/customers`, `GET /api/v2/customers/{id_or_external_id}` | Lists or reads customers. |
+| `PATCH /api/v2/customers/{id_or_external_id}` | A JSON merge patch: a field left out is unchanged, `null` clears it. |
+| `POST /api/v2/customers/{id_or_external_id}/archive`, `…/unarchive` | Archives or restores a customer. |
+
+## Rules
+
+* The alias is unique in the tenant.
+* An archived customer stays on its invoices and can be restored; it cannot become the parent of another customer.
+* Business emails are sent only when customer emails are delivered and an invoicing email is set. See [Customer emails](/settings/customer-emails).
+
+<CardGroup cols={2}>
+  <Card title="Account hierarchy" icon="sitemap" href="/customers/account-hierarchy">
+    Group accounts under the customer that signed for them.
+  </Card>
+  <Card title="Taxes" icon="landmark" href="/finance/taxes">
+    How a customer's tax fields decide what is charged.
+  </Card>
+  <Card title="Wallets and grants" icon="wallet" href="/credits/wallets-and-grants">
+    The customer's credit.
+  </Card>
+  <Card title="Signals" icon="signal" href="/analytics/signals">
+    What needs attention on an account.
+  </Card>
+</CardGroup>

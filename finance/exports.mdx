@@ -1,0 +1,68 @@
+---
+title: "Finance exports"
+sidebarTitle: "Exports"
+description: "Download the files your accountant needs for a period: invoices and credit notes, AR aging, payments, VAT return, EC Sales List and sales by rate."
+---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+Finance exports gathers the files an accountant takes away at month end, for one invoicing entity and a range of months: the register of invoices and credit notes, what customers still owe, the payments received, and the tax reports to file. Every file is CSV.
+
+
+## Download an export
+
+<Steps>
+  <Step title="Open Exports">
+    Go to **Finance > Exports**.
+  </Step>
+  <Step title="Pick the period and entity">
+    Choose the months (last month by default) and the invoicing entity at the top right.
+  </Step>
+  <Step title="Download">
+    Click **Download** on the file you need.
+  </Step>
+</Steps>
+
+<Screenshot
+  id="finance/exports/exports-page"
+  caption="Finance exports for one month"
+  shows="Finance > Exports with the month range set to May and an invoicing entity selected: the Billing group (Invoices & credit notes with Per document selected, AR aging, Payments & refunds) and the Tax group (VAT return, EC Sales List, Sales by rate), each with a CSV tag and a Download button" ready />
+
+## Billing
+
+| Export | Content |
+| --- | --- |
+| **Invoices & credit notes** | Every invoice issued and credit note finalized over the period, with its customer, amounts, payment status and the invoice a note credits. **Per document** or **Per line**. |
+| **AR aging** | What each customer owed at the end of the period, per currency: current, and 1–30, 31–60, 61–90 and over 90 days past due. |
+| **Payments & refunds** | Every payment and refund processed over the period, with its customer, document, provider, and the amounts refunded, reversed or disputed. |
+
+## Tax
+
+| Export | Content |
+| --- | --- |
+| **VAT return** | Output VAT by customer country and rate, with the net it was charged on. |
+| **EC Sales List** | Reverse-charged supplies to EU businesses, per customer and VAT number. |
+| **Sales by rate** | Net, VAT and gross at each tax rate. |
+
+Tax reports count a document in the period it was issued. A credit note counts negative in its own period, and a voided invoice is reversed in the period of the void, so a period you filed never changes.
+
+**Example.** In May, Acme's French entity issues €10,000 of invoices at 20% VAT and, on May 28, credits €500 of an April invoice. The May VAT return shows net €10,000 − €500 = €9,500 and VAT €2,000 − €100 = €1,900. April's return is unchanged.
+
+## Accounting
+
+German and Austrian invoicing entities also get the **DATEV booking batch**. See [DATEV](/finance/datev).
+
+## Rules
+
+* Amounts are in each document's currency; rows never add up different currencies.
+* Exports need the accounting read permission; the billing exports also need invoice read.
+* There is no API for these exports.
+
+<CardGroup cols={2}>
+  <Card title="Taxes" icon="landmark" href="/finance/taxes">
+    How the tax in these reports is decided.
+  </Card>
+  <Card title="DATEV" icon="file-export" href="/finance/datev">
+    Booking batches for DATEV Rechnungswesen.
+  </Card>
+</CardGroup>

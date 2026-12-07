@@ -4,13 +4,66 @@ ContentWidth: 734
 ---
 <Info>[Get started with Meteroid for free](https://app.meteroid.com/registration)</Info>
 
+<Update label="December 2026" description="Offers, phases, rollouts, resources and signals">
+
+## Breaking changes
+
+* **Portal embedding needs an allow-list.** The embedded portal and its widgets now load only inside the origins you list under **Settings > Customer portal > Portal embedding** (`https://app.example.com`, no path). Add the origins of your app before you upgrade, or the embeds stop showing. See [Embedding](/portal/embedding).
+* **Budgets are now spend limits**, on usage charges, one per currency. Meteroid never refuses an access check because of a limit: your product reads `spend_limits_reached` on the check, or the `spend_limit.*` webhooks, and decides. See [Spend limits](/credits/spend-limits).
+* **`branding=false`** on portal links and embeds is no longer read. Hiding "Powered by Meteroid" is the [white-label](/platform/white-label) setting.
+
+## Catalog
+
+* **Free plans without a currency.** A new plan is **Paid** or **Free**. A free plan has no currency; **Make it paid** asks for one when you add prices. See [Plans](/pricing/plans).
+* **Plan options and currencies.** A plan is priced per currency and per option (Monthly, Annual…), each with its own prices. See [Currencies and options](/pricing/currencies-and-options).
+* **Offers.** Trials, discounts, credit, features and add-ons are packaged as offers, given by a plan's start offer, by coupons and by purchase links. Reverse trials on free plans. See [Offers and trials](/pricing/offers-and-trials).
+* **Phases.** Ramp a plan, a quote or a subscription over its term: an introductory price, a seat ramp, a discount for a period. See [Phases](/pricing/phases).
+* **Storefront and purchase links.** Order the plans you sell self-serve, publish a pricing page, and share links that open a checkout for one plan, with an offer applied. See [Storefront](/pricing/storefront).
+* **Rate cards** price one metric by dimension, and are reused across plans. See [Rate cards](/pricing/rate-cards).
+
+## Subscriptions and contracts
+
+* **Rollouts** carry a price change to live subscriptions: a new version, another plan, or an indexation, for a cohort you filter, scheduled and tracked. See [Rollouts](/subscriptions/rollouts).
+* **Resources.** Define resource types (sites, workspaces, projects), then sell a subscription per resource, attribute usage to it and check entitlements for it. See [Resources](/resources/overview).
+* **Contract terms** with renewal, notice and uplift; minimum commitments; volume agreements across subscriptions; parent and child accounts. See [Contract terms](/contracts/contract-terms).
+* **Amend a subscription** in one step, with a review of what changes, and a timeline of its phases.
+
+## Metering and credit
+
+* **Event corrections for everyone**: amend or void ingested events. See [Correcting events](/metering/correcting-events).
+* **Events API v2**: `POST /api/v2/events/ingest`, with partial failures and deduplication on `event_id`. See [Sending events](/metering/sending-events).
+* **When credit runs out**: allow overage, deny access or cap overage per plan, with an override per wallet. See [Prepaid credit](/credits/overview).
+
+## Customer portal
+
+* **Portal policies.** Decide per action what customers do themselves: allowed, ask your team, or hidden. Self-serve and sales-led defaults, a policy per plan and per subscription. See [Portal policies](/portal/policies).
+* Customers can top up credit, turn on automatic top-up and see their spend limits from the portal, and a new `cancel` view embeds the cancellation flow.
+
+## Intelligence
+
+* **Signals, redesigned.** An inbox of what to act on, by category (Expansion, Risk, Contracts, Billing), with built-in signals, your own rules, metric rules, owners and suggested actions. See [Signals](/analytics/signals).
+* **Targets** on revenue and metrics, with their owners. See [Targets](/finance/targets).
+* **Activation** follows new customers from sign-up to their first revenue. See [Activation](/analytics/activation).
+* New metric groups in reports: **Leads and Conversion** and **Credits**. See [Reports](/analytics/reports).
+
+## Finance and retention
+
+* **Finance exports**: invoice and credit note register, AR aging, payments and refunds, VAT return and EC Sales List. See [Exports](/finance/exports).
+* **Retention**: payment recovery (retries and reminder sequences) and a cancel flow that asks why customers leave and offers them a reason to stay. See [Payment recovery](/retention/payment-recovery) and [Cancel flow](/retention/cancel-flow).
+
+## Settings
+
+Settings are regrouped: **Workspace**, **Billing**, **Customer experience**, **Finance**, **Integrations**, **Data model**, **Organization** and **Advanced**. Coupons moved to **Catalog > Offers**, credit notes to a tab of **Billing > Invoices**, wallets and segments to **Customers**, and batch jobs to **Settings > Advanced**. Customer emails in non-production tenants go to your team only. See [Go live](/guides/go-live).
+
+</Update>
+
 <Update label="September 2026" description="v1.0.0">
 
 ## E-invoicing and EU Compliance
 
 We've added **EN 16931 e-invoicing** (Factur-X/ZUGFeRD, or XRechnung for Germany), with a compliance report on each document to prepare you for European mandates. Reverse charge, VAT exemption and export mentions are now generated automatically, with the correct legal references for your jurisdiction, in the invoice's language.
 
-💡 More information on e-invoicing in Meteroid [here](https://docs.meteroid.com/invoices/managing-invoices#e-invoices)
+💡 More information on e-invoicing in Meteroid [here](/invoices/managing-invoices)
 
 <Frame>
 <img
@@ -28,7 +81,7 @@ Customers can now be created as an **Individual** (B2C) rather than a Company:
 
 Plans can also be set as **tax-included**: the price shown is the price paid (ie. tax included), and Meteroid carves the tax out of it on the invoice. 
 
-💡 More information on how B2B and B2C customers are taxed [here](https://docs.meteroid.com/settings/taxes#customer-tax-status)
+💡 More information on how B2B and B2C customers are taxed [here](/finance/taxes)
 
 ## Refunds
 
@@ -43,7 +96,7 @@ Refund credit notes are now executed: online through **Stripe, Mollie or GoCardl
 
 ## Payments
 
-* **Mollie** — a new payment provider, supporting cards and SEPA Direct Debit ([documentation](https://docs.meteroid.com/integrations/mollie))
+* **Mollie** — a new payment provider, supporting cards and SEPA Direct Debit ([documentation](/integrations/mollie))
 * **Test gateway** — a simulated payment provider for sandbox environments, so you can try checkouts, invoice payments and the Customer Portal (successful payment, declined card, 3DS, SEPA…) without integrating a PSP
 * **Connection lifecycle** — payment provider connections can now be saved as draft, disabled and re-enabled, and their credentials can be rotated without disconnecting
 * **3D Secure from the portal** — customers can complete a payment awaiting 3DS authentication directly from the invoice page of the Customer Portal
@@ -68,10 +121,10 @@ Meteroid Intelligence gets a new view, **Activation**, that shows how your new c
 
 ## Developers
 
-* **Catalog in the REST API** — create and manage [products](https://docs.meteroid.com/api-reference/products/create-a-product), [plans](https://docs.meteroid.com/api-reference/plans/create-a-plan) and prices through the REST API
+* **Catalog in the REST API** — create and manage [products](/developers/api), [plans](/developers/api) and prices through the REST API
 * **Frontend SDK (preview)** — a new browser-facing client API, authenticated with scoped Customer Portal tokens, lets your frontend read a customer's subscriptions and entitlements directly
-* **Checkout redirect URLs** — [checkout sessions](https://docs.meteroid.com/api-reference/checkout-sessions/create-a-checkout-session) accept `success_url` and `cancel_url` to send customers back to your app
-* New endpoints to [refresh an invoice](https://docs.meteroid.com/api-reference/invoices/refresh-invoice) and get a [subscription summary](https://docs.meteroid.com/api-reference/subscriptions/get-subscription-summary)
+* **Checkout redirect URLs** — [checkout sessions](/subscriptions/check-out) accept `success_url` and `cancel_url` to send customers back to your app
+* New endpoints to [refresh an invoice](/developers/api) and get a [subscription summary](/developers/api)
 
 </Update>
 
@@ -116,11 +169,11 @@ We released Meteroid Intelligence that turns the billing and usage data you alre
 
 **27 built-in metrics**
 
-MRR, ARR, NRR, churn, cash, retention, revenue mix — plus your own usage metrics — in one explorer you can break down, filter, compare and forecast.
+MRR, ARR, NRR, churn, cash, retention, revenue mix — plus your own usage metrics — in one explorer you can break down, filter and compare.
 
-**Steering**
+**Metric alerts**
 
-Put a monitor on any metric and get alerted on thresholds, % changes, anomalies, usage limits, even forecast breaches.
+Put a monitor on any metric and get alerted on thresholds, % changes, anomalies and usage limits. These are now metric rules in [Signals](/analytics/signals).
 
 **Customer Signals**
 
@@ -156,7 +209,7 @@ Define granular roles and permissions to control what each team member can acces
 
 Your team can now sign in through your organization's OIDC identity provider — Okta, Microsoft Entra ID, Google Workspace, Auth0, or any OIDC-compliant provider. Admins verify their email domains, connect the provider, and can optionally require SSO and auto-provision members on first sign-in.
 
-💡 More information on SSO in Meteroid [here](https://docs.meteroid.com/settings/single-sign-on)
+💡 More information on SSO in Meteroid [here](/settings/single-sign-on)
 
 <Frame>
 <img
@@ -190,7 +243,7 @@ Customer and subscription CSV imports now support custom properties, so you can 
 
 The Customer Portal can now be customized to match your brand and for an even deeper level of integration, the Customer Portal can now be embedded directly inside your own application using our UI components, so Customers never have to leave your product at all. 
 
-💡 More information on Meteroid's Customer Portal customization [here](https://docs.meteroid.com/customer/customer-portal#portal-customization)
+💡 More information on Meteroid's Customer Portal customization [here](/portal/overview)
 
 <Frame>
 <img
@@ -203,7 +256,7 @@ The Customer Portal can now be customized to match your brand and for an even de
 
 You can now enable Multi-Factor Authentication on your Meteroid account for an extra layer of login security.
 
-💡 More information on MFA in Meteroid [here](https://docs.meteroid.com/settings/two-factor-authentication)
+💡 More information on MFA in Meteroid [here](/settings/two-factor-authentication)
 
 <Frame>
 <img
@@ -218,7 +271,7 @@ You can now define a **minimum invoiced amount** on a Plan, regardless of the ca
 * the floor price can be applied to the Plan or to specific Products within a Plan
 * it can be overridden per Subscription, to set customer-specific minimum commitments without touching the Plan itself
 
-💡 More information on floor prices in Meteroid [here](https://docs.meteroid.com/billing/creating-products-and-modeling-your-pricing#floor-price)
+💡 More information on floor prices in Meteroid [here](/pricing/charges)
 
 <Frame>
 <img
@@ -231,7 +284,7 @@ You can now define a **minimum invoiced amount** on a Plan, regardless of the ca
 
 Meteroid can now merge invoices from a Customer's different subscription into one single consolidated invoice simplifying both your end your Customers' accounting. 
 
-💡 More information on invoice consolidation in Meteroid [here](https://docs.meteroid.com/settings/invoices-settings#consolidating-recurring-invoices)
+💡 More information on invoice consolidation in Meteroid [here](/invoices/consolidation)
 
 <Frame>
 <img
@@ -244,7 +297,7 @@ Meteroid can now merge invoices from a Customer's different subscription into on
 
 You can now attach detailed appendices to your invoices, for example, a full breakdown of the usage events behind a usage-based charge. This gives Customers full visibility into what they're being billed for, directly alongside the invoice.
 
-💡 More information on Invoice Appendices in Meteroid [here](https://docs.meteroid.com/billing/managing-invoice-annexes)
+💡 More information on Invoice Appendices in Meteroid [here](/invoices/annexes)
 
 <Frame>
 <img
@@ -278,7 +331,7 @@ This helps ensure end users always access exactly what they are entitled to (no 
 />
 </Frame>
 
-To Learn more about how to manage entitlements in Meteroid, read our [dedicated documentation](https://docs.meteroid.com/entitlements/create-and-manage-entitlements)
+To Learn more about how to manage entitlements in Meteroid, read our [dedicated documentation](/entitlements/overview)
 
 ## Amend Subscriptions
 
@@ -297,7 +350,7 @@ You can now:
 />
 </Frame>
 
-This is especially important for custom deals and evolving customer requirements, enabling smoother upsell and expansion workflows over time.
+This is especially important for custom deals and evolving customer requirements, making upsells and expansions over time smoother.
 
 ## Quotes Simulation
 
@@ -414,13 +467,6 @@ Built on our new product architecture (cf. above), you can now manage optional f
 * **Plan extension**: Add-ons act as modular extensions to a base Plan, allowing you to attach additional features while keeping an independent pricing logic
 * **Self-Serve Control**: Decide whether an add-on is available for customers to purchase via the self-serve portal. You can also define purchase limits to control how many times a specific add-on can be bought by a single customer.
 
-<Frame>
-<img
-  src="/public/meteroid-add-ons.png" 
-  alt="Add Ons in Meteroid"
-/>
-</Frame>
-
 ## Real Time Usage Preview
 
 Transparency is key for usage-based billing adoption. We’ve introduced at the subscription level a live preview of Upcoming Invoices based on all data processed by Meteroid to date, whether it is flat rates or usage-based events.
@@ -434,7 +480,7 @@ Transparency is key for usage-based billing adoption. We’ve introduced at the 
 
 ## Subscription Lifecycle: Upgrades & Downgrades
 
-We have formalized the workflow for changing customer plans (whether it is upgrading or downgrading) to improve lifecycle management and support Product-Led Growth (PLG) strategies. Plan upgrades and downgrades can be managed in two ways:
+We have formalized how customer plans change (whether it is upgrading or downgrading) to improve lifecycle management and support Product-Led Growth (PLG) strategies. Plan upgrades and downgrades can be managed in two ways:
 * **Customer Portal**: Customers can transition between plans in total autonomy via the Customer Portal.
 * **Directly in Meteroid**: Account managers can trigger transitions via the subscription dashboard.
 

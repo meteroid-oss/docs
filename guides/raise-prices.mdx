@@ -1,0 +1,96 @@
+---
+title: "Raise prices for existing customers"
+sidebarTitle: "Raise prices"
+description: "Publish new prices for new customers, then move existing subscriptions to them on their renewals, with notice, protected contracts and owner review."
+---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+You are raising Growth from $100.00 to $120.00 a month. New customers should pay the new price at once. Existing customers should move on their next renewal, after 30 days' notice, without breaking a contract or surprising a key account. This guide does it with a new plan version and a [rollout](/subscriptions/rollouts).
+
+
+## The result
+
+With the rollout scheduled on December 6:
+
+| Customer | Today | After the rollout |
+| --- | --- | --- |
+| New customers | | $120.00 a month, from today |
+| Acme Corp, self-serve, list price, renews on the 15th | $100.00 | Notice on December 16; $120.00 from January 15 |
+| Acme Labs, negotiated 20% discount | $80.00 | $96.00: still 20% off |
+| Acme GmbH, 12-month contract to March 31, 3% uplift | $100.00 | $103.00 when the term renews, as signed |
+| Acme Inc, with an account owner | $100.00 | Its owner accepts, adjusts or keeps the price |
+
+Each customer receives a price change notice on their notice date, stating the plan, the date, each price that changes, and the recurring amount before and after discounts. Their first invoice after the date bills the new price; nothing is prorated, because every move happens on a renewal.
+
+## 1. Publish the new prices
+
+<Steps>
+  <Step title="Draft a new version">
+    Open **Catalog > Plans > Growth** and click **Edit prices in a draft**. Change the monthly fee to $120.00.
+  </Step>
+  <Step title="Publish it">
+    Click **Review & publish v2**, check the option to plan the move of its subscriptions, and confirm.
+  </Step>
+</Steps>
+
+New subscriptions now get v2. Existing ones stay on v1 until a rollout moves them; Meteroid takes you to a new **Version move** from v1 to v2. Create the draft: nothing changes for customers yet.
+
+## 2. Set how subscriptions move
+
+In the rollout's settings:
+
+| Setting | Choose | Why |
+| --- | --- | --- |
+| **Notice, days ahead** | 30 | Customers are told 30 days before their new price applies. |
+| **Email customers about their change** | On | Meteroid sends the notice. |
+| **Negotiated prices** | **Keep the discount** | A discount you negotiated is kept on the new price. |
+| **Price cap, percent (optional)** | Empty, or e.g. 15 | No fee rises more than the cap. |
+| **Contracts under a term** | **At most the contract's own uplift** | A contract renews at the increase it signed, never more. |
+| **Sales-led subscriptions** | **Owner review**, 14 **Days to decide** | Account owners decide for their customers. |
+
+For larger increases on self-serve customers, **Self-serve protections** can delay them to a later renewal, or **Ramp the larger increases**: half on the next renewal, the rest on the one after.
+
+## 3. Review the proposals
+
+<Screenshot
+  id="guides/raise-prices/rollout-review"
+  caption="Reviewing the Growth v1 → v2 rollout"
+  shows="Billing > Subscriptions > Rollouts > Growth v1 → v2 in Draft: MRR before → after, the Self-serve and Sales-led counts, rows for Acme Corp (At renewal), Acme GmbH (At term end) and Acme Inc (To review)" ready />
+
+The draft shows the MRR before and after, and a row per subscription with its date and new prices. Open a row to see its price table and its notice. **Exclude…** any subscription that should stay where it is, with a reason.
+
+## 4. Schedule
+
+Click **Schedule**. Meteroid writes each change on its subscription, emails each account owner their accounts to decide, and sends each notice on its date. Follow progress on the rollout: rows move from **Scheduled** to **Live** as their dates pass. You can **Withdraw…** a row, or **Cancel rollout**, while a date is ahead; customers already told are told the change will not happen.
+
+## Variations
+
+### Index every price by a percentage
+
+For a yearly increase, such as inflation, there is no new version. Go to **Billing > Subscriptions > Rollouts**, click **New rollout**, choose **Price increase by %**, pick the plan and enter the **Increase, %**. Every flat or per-unit price rises by that percent on the version each subscription holds, rounded to the cent: at 4.5%, $100.00 becomes $104.50. Tiered and usage prices are unchanged, and contracts that renew with their own uplift are left out.
+
+### Retire a plan
+
+To move everyone off a plan, choose **Actions > Retire plan…** on it. This opens a **Plan move** to the plan you choose, fees mapped by product. The old plan is archived when the rollout is scheduled.
+
+### Build increases into contracts
+
+For customers under contract, set an uplift on the [contract term](/contracts/contract-terms): it renews at that increase every time. The [Renewals](/subscriptions/renewals) tab and its notices tell you, and the customer, ahead of each renewal.
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Rollouts" icon="route" href="/subscriptions/rollouts">
+    Every rollout setting and status.
+  </Card>
+  <Card title="Plans" icon="box" href="/pricing/plans">
+    Versions and publishing.
+  </Card>
+  <Card title="Contract terms" icon="file-contract" href="/contracts/contract-terms">
+    Uplifts at renewal.
+  </Card>
+  <Card title="Renewals" icon="calendar" href="/subscriptions/renewals">
+    Terms renewing soon, and their notices.
+  </Card>
+</CardGroup>

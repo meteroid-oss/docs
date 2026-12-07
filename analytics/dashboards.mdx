@@ -1,48 +1,77 @@
 ---
 title: "Dashboards"
-description: "Composable dashboards assembled from saved charts and shareable via public link or embed."
+description: "Lay out saved charts on one page, start from a template, and share it read-only with people who have no account."
 ---
 
-## Composable dashboards
+import { Availability } from "/snippets/availability.jsx";
+import { Screenshot } from "/snippets/screenshot.jsx";
 
-Beyond the home page, you can build your own dashboards from saved charts. Open the **Dashboards** tab in **Intelligence > Analytics**.
+<Availability addon="Revenue Intelligence" />
 
-![Analytics dashboard](/assets/analytics_dashboard.png)
+A dashboard puts several charts on one page: your weekly revenue review, a board summary, a team's KPI wall. Start from a template or a blank page, add built-in metrics or your saved charts as tiles, and share a public link with investors or teammates who have no Meteroid account.
+
+
+## Create a dashboard
 
 <Steps>
-  <Step title="Save the charts you want">
-    Build each view in the [explorer](/analytics/reports#the-explorer) and save
-    it as a custom chart.
+  <Step title="Open Dashboards">
+    Go to **Intelligence > Analytics > Dashboards**.
   </Step>
-  <Step title="Assemble a dashboard">
-    Create a dashboard and add your saved charts as **tiles**, laid out at half
-    or full width to compose the cockpit you want.
+  <Step title="Start it">
+    Click **Start from template** to begin with a set of tiles, or **New dashboard** (**Blank dashboard** when you have none) to begin empty.
   </Step>
-  <Step title="Reuse it">
-    Open the dashboard any time as a standing view—your morning revenue cockpit,
-    a board-meeting summary, a team KPI wall.
+  <Step title="Add charts">
+    Click **Add chart** and pick a built-in metric or one of your [saved charts](/analytics/reports#save-export-watch).
+  </Step>
+  <Step title="Arrange the tiles">
+    Click **Edit**: drag tiles to reorder them, switch each between half and full width, set a tile's own range or leave it on **Dashboard range**, and remove tiles with **Remove from dashboard**.
   </Step>
 </Steps>
 
-## Sharing & embedding a dashboard
+<Screenshot
+  id="analytics/dashboards/mrr-overview"
+  caption="A dashboard from the MRR Overview template"
+  shows="Intelligence > Analytics > Dashboards > MRR Overview: MRR and Active customers KPI tiles at half width, MRR trend and MRR movements at full width, Net new MRR and ARPA at half width, the Edit and Share buttons in the header" ready />
 
-A dashboard can be shared **outside** Meteroid—useful for investors, board members, or teammates without an account.
+## Templates
 
-From a dashboard, open **Share** to:
+| Template | Tiles |
+| --- | --- |
+| **MRR Overview** | MRR, Active customers, MRR trend, MRR movements, Net new MRR, ARPA |
+| **Usage & Billing Health** | Billed revenue, Collected revenue, Billed revenue trend, Payments by method, Failed payments, Overdue AR |
+| **Investor Update** | MRR, ARR, Active subscriptions, Active customers, MRR trend, Net new MRR |
+| **Retention & churn** | NRR, GRR, Churned MRR, Logo churn rate, Net MRR churn rate, Churned subscriptions by churn reason |
+| **Trials & conversion** | Trial-to-paid rate, Trials in progress, Trials started, Trial conversions, New paying customers, Sales cycle (days), Time to convert (days) |
+| **Prepaid credit** | Outstanding credit, Credit sold, Credit consumed, Outstanding credit trend, Credit breakage |
 
-- **Public link** — generate a tokenized, read-only URL (`/portal/dashboard?token=…`) that anyone with the link can open. No login required.
-- **Embed** — get an `<iframe>` snippet (the same URL with `&embed=1`) to drop the dashboard into a wiki, a Notion page, or an internal app.
-- **Powered by** — optionally hide the Meteroid attribution on the shared view.
+A template creates an ordinary dashboard: change it as you like.
+
+**Example.** For a monthly investor update, Acme starts from **Investor Update** and sets the dashboard range to the last 12 months. The **MRR** tile reads $48,000, **ARR** reads $576,000 ($48,000 × 12), and **Net new MRR** shows one bar per month.
+
+## Share a dashboard
+
+Click **Share** on the dashboard, then **Enable public link**. Anyone with the link can view the dashboard without an account; it stays in sync with your dashboard and its data refreshes hourly. The dialog gives:
+
+| Item | Use |
+| --- | --- |
+| **Public link** | A read-only URL to send. |
+| **Embed (iframe)** | A snippet to put the dashboard in a wiki, a Notion page or your own app. |
+
+The button then reads **Shared**. **Disable public link** revokes the link at once.
 
 <Warning>
-  A public dashboard link is **read-only** but **unauthenticated**—anyone who
-  has the link can view the data it contains. Share it deliberately, and revoke
-  it when it's no longer needed.
+  A public link needs no sign-in: anyone who has it sees the data. Share it deliberately and disable it when it is no longer needed.
 </Warning>
 
-<Info>
-  This is a separate surface from the [customer portal
-  embed](/customer/customer-portal#embedded-ui-components): dashboards share
-  **your** analytics with people you choose, whereas the customer portal shows a
-  **single customer** their own billing.
-</Info>
+## Limits
+
+* A shared dashboard shows built-in metrics and saved charts only: compound charts stay off the public link, and a dashboard needs at least one other chart to be shared.
+
+<CardGroup cols={2}>
+  <Card title="Reports" icon="chart-line" href="/analytics/reports">
+    Build and save the charts you put on a dashboard.
+  </Card>
+  <Card title="Revenue Intelligence" icon="compass" href="/analytics/overview">
+    How the numbers are built.
+  </Card>
+</CardGroup>

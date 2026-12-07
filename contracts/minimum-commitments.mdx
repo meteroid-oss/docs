@@ -1,0 +1,103 @@
+---
+title: "Minimum commitments"
+description: "Guarantee the least a subscription pays each billing period, and bill the gap as a true-up line when usage falls short."
+---
+
+import { Availability } from "/snippets/availability.jsx";
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+<Availability plan="Scale" />
+
+A minimum commitment is the least a subscription pays per billing period. The customer pays for what they use; when that comes to less than the minimum, the invoice that closes the period adds the difference. It lets you sell usage pricing with a guaranteed floor of revenue.
+
+## How the floor is billed
+
+At the end of each period, Meteroid adds up what the subscription spent on the charges that count, and compares it with the minimum.
+
+| Rule | Detail |
+| --- | --- |
+| What counts | **All components**, or only the charges of **Specific** products |
+| Net of | Coupons and corrections: a discount lowers the spend |
+| Gross of | Promotional and prepaid credit: credit pays the invoice, it does not lower the spend |
+| True-up | A **Minimum commitment** line on the recurring invoice that closes the period, never on the first period's opening invoice |
+| Partial periods | The minimum is prorated by days |
+| Never negative | Spend above the minimum adds nothing |
+
+**Example.** Acme's Scale subscription has a $1,000 monthly minimum on all components. In March, Acme uses $700 of API calls and has a 10% coupon.
+
+| Line | Amount |
+| --- | --- |
+| API calls | $700.00 |
+| Coupon, 10% | −$70.00 |
+| Spend counted | $630.00 |
+| **Minimum commitment** | $1,000.00 − $630.00 = **$370.00** |
+
+The April 1 invoice bills $1,000.00 in total for March before tax. In April, Acme uses $1,400: the spend clears the floor and no true-up line is added.
+
+## Set a minimum on a plan
+
+The minimum is part of the plan version.
+
+<Steps>
+  <Step title="Open a draft">
+    Open the plan and start a draft.
+  </Step>
+  <Step title="Add the minimum">
+    Under **More for this plan**, open **Minimum commitment**.
+  </Step>
+  <Step title="Fill it in">
+    Enter **Minimum per period** in the plan's currency, and choose what **Counts toward the floor**: **All components**, or **Specific** products.
+  </Step>
+  <Step title="Save and publish">
+    Click **Add minimum**, then publish the draft. **Remove minimum** takes it off the next version.
+  </Step>
+</Steps>
+
+Free plans cannot have a minimum.
+
+<Screenshot
+  id="contracts/minimum-commitments/plan-minimum"
+  caption="A plan's minimum commitment"
+  shows="Plan Scale draft > More for this plan > Minimum commitment: Minimum per period (USD) 1,000, Counts toward the floor All components, the Add minimum button" ready />
+
+## On a subscription, quote or phase
+
+| Where | How |
+| --- | --- |
+| A subscription | Keeps the plan's minimum (**From the plan**), or gets its own (**Set for this subscription**) |
+| A quote | Sets the minimum the subscription will have once signed |
+| A phase | A different minimum for part of the subscription, such as a lower floor during a ramp. See [Phases](/pricing/phases) |
+
+## API
+
+`minimum` is part of the version body sent to `PUT /api/v2/plans/{id_or_code}/draft`, with an amount in minor units of the version's currency:
+
+```json
+{
+  "currency": "USD",
+  "charges": [ … ],
+  "minimum": { "amount": 100000, "products": ["api-calls"] }
+}
+```
+
+| Field | Does |
+| --- | --- |
+| `minimum` on a plan version | `amount` in minor units, `products` that count (none: every charge). `403 feature_not_available` without the feature |
+| `minimum` on `POST /api/v2/subscriptions` | `{ "type": "plan" }` (default), `{ "type": "none" }` or `{ "type": "custom", "amount": 100000 }` |
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Contract terms" icon="file-contract" href="/contracts/contract-terms">
+    Commit the customer for a term.
+  </Card>
+  <Card title="Coupons" icon="ticket" href="/pricing/coupons">
+    Discounts lower the spend counted.
+  </Card>
+  <Card title="Annual commitment with overage" icon="calendar" href="/guides/annual-commitment-with-overage">
+    A minimum as a variation of a yearly contract.
+  </Card>
+  <Card title="Prepaid credit" icon="wallet" href="/credits/overview">
+    Credit pays invoices, including the true-up.
+  </Card>
+</CardGroup>

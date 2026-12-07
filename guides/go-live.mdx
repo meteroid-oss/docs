@@ -1,0 +1,84 @@
+---
+title: "Go live"
+description: "Move from a Development tenant to Production: create or promote the tenant, then switch payments, taxes, emails, webhooks and API keys to live."
+---
+
+Going live means billing real customers from a **Production** tenant. A Production tenant takes live payment keys only, can deliver emails to customers, counts its invoices as revenue, and cannot be deleted. This checklist takes you there from the Development tenant you built and tested in.
+
+## Choose how to get a Production tenant
+
+| | Start a new Production tenant | Promote your Development tenant |
+| --- | --- | --- |
+| What you get | An empty tenant: you recreate the catalog, or create it through the API | The same tenant, in place, with everything in it |
+| Best when | Your Development tenant is full of test data, or you keep it for testing | You built the real catalog and customers there |
+| Test data | None | Stays: remove test customers and subscriptions first |
+
+### Start a new Production tenant
+
+On Meteroid Cloud, click **Go Live**: enter your company's legal details, choose a plan for your Meteroid subscription, and Meteroid creates the Production tenant. Self-hosted, create it from the tenant menu with **New tenant**, environment Production.
+
+### Promote your Development tenant
+
+<Steps>
+  <Step title="Clean up">
+    Remove the test customers and subscriptions that must not be billed. Disconnect the **Test gateway** in **Settings > Integrations**: a Production tenant cannot use it.
+  </Step>
+  <Step title="Promote">
+    Go to **Settings > General** and click **Promote to production**, then confirm. The tenant becomes your Production tenant with its catalog, customers, subscriptions and settings.
+  </Step>
+</Steps>
+
+On promotion, the tenant's API keys become production keys, and invoices finalized before the promotion are not counted as production revenue. Payment providers stay connected as they were, and emails keep going to your team: the checklist below switches them.
+
+## Checklist
+
+Work through it in the Production tenant.
+
+| Step | Where | Why |
+| --- | --- | --- |
+| 1. Business details | **Settings > Business details** | Legal name, address, tax numbers and bank details print on every invoice. |
+| 2. Invoice settings | **Settings > Invoices** | Invoice number pattern, net terms, grace period, e-invoicing and footer. |
+| 3. Taxes | **Settings > Taxes** | Your tax registrations, or an external tax provider, so invoices carry the right tax. |
+| 4. Live payment keys | **Settings > Integrations** | Replace test keys with live ones. A Production tenant refuses new test keys. |
+| 5. Payment methods | **Settings > Payment methods** | What customers can pay with: card, direct debit, bank transfer. |
+| 6. Customer emails to Live | **Settings > Customer emails** | Until you switch delivery to **Live**, only your team receives customer emails. |
+| 7. Webhooks | **Developers > Webhooks** | Endpoints belong to a tenant: add your production endpoints here. |
+| 8. API keys | **Developers > API keys** | Create production keys (`pv_prod_…`) and put them in your production configuration. |
+| 9. Rename | **Settings > General** | If the tenant's name or slug still says it is a test workspace. |
+
+### Business details and taxes
+
+Check every field of [Business details](/settings/business-details) against your company registration: the legal name, address and VAT number are legal mentions on invoices. Then set your tax registrations in [Taxes](/finance/taxes). If you invoice from several legal companies, set up each invoicing entity the same way.
+
+### Payments
+
+In **Settings > Integrations**, open your payment provider and replace the test credentials with live ones, for example a Stripe live restricted key. Meteroid checks the account the provider reports: a Production tenant refuses test credentials. See [Integrations](/integrations/general-information).
+
+### Customer emails
+
+In **Settings > Customer emails**, open **Email delivery** and choose **Live**: invoices, receipts and reminders now go to your customers. Before switching, check the sender name and the emails that go out. See [Customer emails](/settings/customer-emails).
+
+### Webhooks and API keys
+
+Webhook endpoints and API keys belong to one tenant: those of your Development tenant do not work in Production. Add your production endpoints under **Developers > Webhooks**, create the production API keys under **Developers > API keys**, and deploy them to your production environment. Keep your Development tenant and its keys for testing. See [Webhooks](/developers/webhooks) and [API](/developers/api).
+
+<Warning>
+  A Production tenant cannot be deleted. Check its name, business details and currencies before you start billing.
+</Warning>
+
+## After going live
+
+- Create the first real subscriptions, or send customers to checkout or [purchase links](/pricing/storefront).
+- Watch the first invoices finalize under **Billing > Invoices**, and the first payments arrive.
+- Invite your team under **Settings > Members**, with the roles they need. See [Members and roles](/settings/members-and-roles).
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Tenants" icon="layers" href="/settings/tenants">
+    Environments, promotion and API keys per tenant.
+  </Card>
+  <Card title="Quickstart" icon="rocket" href="/introduction/quickstart">
+    Build and test your setup in Development first.
+  </Card>
+</CardGroup>

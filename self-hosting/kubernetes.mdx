@@ -23,8 +23,8 @@ them, managed or operated in your cluster.
 - **Traefik**, for the `IngressRoute`s the chart creates by default. With another ingress
   controller, set `ingress.useIngressRoute: false` to get a standard `Ingress`.
 
-Optional: Redis (`global.redis.url`), which shares rate limits and caches across replicas, and an
-SMTP server (`global.smtp.*`).
+Optional: Redis (`global.redis.url`), which the API needs to apply rate limits and shares caches
+across replicas, and an SMTP server (`global.smtp.*`).
 
 ## Install
 
@@ -108,8 +108,16 @@ See the chart's `values.yaml` for every value. The ones most installations set:
 | `global.secrets.kafka.password`, `clickhouse.password`, `redis.password` | Their credentials. |
 | `global.secrets.objectStore.accessKeyId`, `secretAccessKey` | Object storage credentials. |
 | `global.smtp.host`, `from`, `customerFromAddr`, `replyTo` | Email delivery. `from` is required once `host` is set. Credentials: `global.secrets.smtp.*`. |
-| `global.redis.url` | Optional Redis. |
-| `global.webhooks.*` | Outgoing webhook delivery, for example an egress proxy. |
+| `global.redis.url` | Optional Redis. Without it, the API is not rate limited. |
+| `global.webhooks.*` | Outgoing webhook delivery, for example an egress proxy. Private and internal destinations are refused unless `allowPrivateDestinations` is set. |
+| `global.mfaIssuer` | Name shown in authenticator apps. Default `Meteroid`. |
+| `edition` | `enterprise` (default) or `oss`: which images the chart runs. |
+| `global.imageRegistry`, `global.imagePullSecrets` | Registry host of the Meteroid images and the pull secrets of every pod. See [Private registry](#private-or-air-gapped-registry). |
+| `api.config.pgPoolMaxSize`, `worker.config.pgPoolMaxSize` | PostgreSQL connections per pod: `5` for the API, `15` for the worker. Keep replicas × pool size under the server's `max_connections`. |
+| `api.config.organizationsPerUser`, `api.config.organizationLimitExemptDomains` | With several organizations: how many a user may admin (default `10`, `0` for no limit), and the email domains exempt from it. |
+| `api.strategy`, `worker.strategy` | Update strategy. `Recreate` by default; see [Upgrade](#upgrade). |
+| `metering.eventsArchive.*` | Copy of the usage events to object storage. See [Events archive](#events-archive). |
+| `alerts.enabled` | A `PrometheusRule` with billing alerts. Needs the Prometheus operator. |
 | `<component>.resources`, `<component>.autoscaling` | Unset by default. CPU autoscaling needs CPU requests. |
 | `<component>.extraEnv` | Extra environment variables, as a list of `name`/`value` entries, for any setting of the [configuration reference](/self-hosting/configuration). |
 
@@ -137,11 +145,55 @@ keys from it:
 
 The chart runs the official images, free for companies under 50 employees and €2M in annual
 revenue (see [Editions](/self-hosting/editions)). You can activate a license online from
-**Settings → License** in the app, with no change to your values.
+**Settings > License** in the app, with no change to your values.
 
-To run the open-source edition, set `edition: oss`: the chart runs the AGPL images
+To run the Community Edition, set `edition: oss`: the chart runs the AGPL images
 (`ghcr.io/meteroid-oss/meteroid-oss-*`) and leaves out the license settings. Both editions share
 the database, so you can switch either way.
+
+### Probes
+
+The API's startup probe waits up to 60 minutes for the database migrations: `api.httpStartupProbe.failureThreshold`
+(`720`) times its `periodSeconds` (`5`). The metering API's waits up to 30 minutes
+(`metering.grpcStartupProbe`). Lower them only once you have measured how long your upgrades take: a
+probe that gives up restarts the pod, which starts the migrations over.
+
+### Events archive
+
+The metering API can copy every usage event it receives to object storage, so that Kafka and
+ClickHouse can be rebuilt from it after a disaster. It is off until you set a URL:
+
+```yaml values.yaml
+metering:
+  eventsArchive:
+    url: "s3://meteroid-archive/events"
+    flushSeconds: 60
+    s3:
+      endpoint: ""
+      region: "eu-west-1"
+      existingSecret: "meteroid-events-archive"
+```
+
+`flushSeconds` is the recovery point: events reach the bucket at most this late. The Secret holds
+`ACCESS_KEY_ID` and `ACCESS_SECRET_KEY`. Until it exists, the archive retries and logs errors;
+ingestion is not affected.
+
+### Private or air-gapped registry
+
+Copy the images into your registry, keeping their `meteroid-oss/<name>` path, then set:
+
+```yaml values.yaml
+global:
+  imageRegistry: registry.example.com
+  imagePullSecrets:
+    - name: regcred
+```
+
+The pods then run `registry.example.com/meteroid-oss/<name>:<tag>`. `global.imageRegistry` is the
+registry host only, without `meteroid-oss`. List the images to copy with
+`helm template … | grep 'image:'`. Without internet access, also turn off the telemetry report
+(below) and set `METEROID_RATES_URL` on the API and the worker, through `extraEnv` (see
+[Exchange rates](/self-hosting/configuration)).
 
 ### Telemetry
 
@@ -154,14 +206,49 @@ global:
 
 ## Upgrade
 
-Back up the database, then upgrade the release to the new chart version:
+The API and the worker use the `Recreate` strategy: on an upgrade, their old pods stop before the
+new ones start, so the upgrade has a short downtime. A release's migrations may remove what the
+previous release reads, and old pods must not run against the new schema. Recreate works per
+Deployment, so a new API pod could migrate while old worker pods are still stopping: before a
+release that migrates, scale both to zero yourself.
 
-```bash
-helm upgrade meteroid oci://ghcr.io/meteroid-oss/charts/meteroid --version 2.0.1 -f values.yaml
+<Steps>
+  <Step title="Stop the API and the worker">
+    ```bash
+    kubectl scale deployment <release>-meteroid-api <release>-meteroid-worker --replicas=0
+    ```
+
+    When the release name contains `meteroid`, the deployments are `<release>-api` and
+    `<release>-worker`.
+  </Step>
+  <Step title="Back up the database">
+    Take a `pg_dump` or a snapshot once nothing writes to it. Upgrades are forward-only: rolling
+    back means restoring this backup, then installing the previous chart version.
+  </Step>
+  <Step title="Upgrade the release">
+    ```bash
+    helm upgrade meteroid oci://ghcr.io/meteroid-oss/charts/meteroid --version <version> -f values.yaml
+    ```
+
+    `helm upgrade` sets the replica counts back. With autoscaling on, scale the API and the
+    worker back to one by hand.
+  </Step>
+</Steps>
+
+Leave the `image.tag` values unset, so the chart version alone decides what runs. Metering and the
+web app keep rolling updates. Set `RollingUpdate` on the API and the worker only for a release
+whose notes say it can run alongside the previous one:
+
+```yaml values.yaml
+api:
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+worker:
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 0, maxUnavailable: 1}
 ```
-
-Leave the `image.tag` values unset, so the chart version alone decides what runs. Until the last
-old pod is replaced, the old pods may fail some requests against the new schema.
 
 Coming from an earlier public release? Read [Upgrading to 2.0](/self-hosting/upgrading-to-2-0)
 first: the chart changed.

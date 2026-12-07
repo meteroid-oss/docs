@@ -1,0 +1,149 @@
+---
+title: "Granting access"
+description: "Grant features through plans, plan versions, add-ons, offers, subscriptions and quotes, and adjust one customer or one workspace with overrides."
+---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+A feature does nothing until something grants it. Most access comes from the plan a customer buys; add-ons, offers and negotiated terms add to it; overrides handle the exceptions. Each grant is a **row** with a value and an effect, and rows combine in a fixed order. See [How a value is decided](/entitlements/overview#how-a-value-is-decided).
+
+## Ways to grant a feature
+
+| Grant | Effect | Use it for | Where |
+| --- | --- | --- | --- |
+| Feature default | Set to | A baseline for everyone, or for holders of the feature's product | The feature, **Defaults** |
+| Plan | Set to | What each plan includes | The plan's **Entitlements** section |
+| Add-on | Add, Raise to | Packs and upgrades customers buy | The add-on's entitlements |
+| Offer or coupon | The feature's usual effect, for a period | Trials of a feature, launch promotions | An offer's **Add feature** |
+| Subscription or quote | Set to | Negotiated terms for one deal | The subscription or quote's **Entitlements** |
+| Customer override | Raise to, Set to, Cap at | Exceptions for one customer | The customer's **Entitlements** tab |
+| Workspace override | Raise to, Set to, Cap at | Exceptions for one workspace | The workspace's **Overrides…** |
+
+## In a plan
+
+A plan grants features on its **Entitlements** section. A plan also includes every feature of the products it sells, at the value its rows (or the feature's defaults) give.
+
+<Steps>
+  <Step title="Open a draft">
+    Open the plan. On a published plan, click **Edit in a draft** (or **Continue the draft**): a published version's entitlements never change.
+  </Step>
+  <Step title="Add a row">
+    Click **Add entitlement** and pick the **Feature**.
+  </Step>
+  <Step title="Set the level">
+    Under **Applies to**, choose **Each workspace** for a per-workspace value, or **Across all workspaces** for a customer-wide cap (on a plan sold to the customer).
+  </Step>
+  <Step title="Set the value">
+    Fill **Value**: on or off, a value, an amount or **Unlimited**. Under **Applies**, keep **Always**, or pick **Only when…** to depend on a workspace attribute.
+  </Step>
+  <Step title="Override the policy (optional)">
+    For a limit, the **Policy** comes from the feature. Click **Override policy** to give this plan its own reset or behaviour at the limit.
+  </Step>
+  <Step title="Publish">
+    Review and publish the version. Subscriptions on older versions keep their entitlements until you move them. See [Rollouts](/subscriptions/rollouts).
+  </Step>
+</Steps>
+
+<Screenshot
+  id="entitlements/granting-access/plan-entitlements"
+  caption="A plan's entitlements"
+  shows="Plan Growth, draft v2, Entitlements section: Sold for Workspace, rows Seats · Each workspace · Set to 10, Seats · Each workspace · Set to 3 when Workspace environment is sandbox, SSO · Set to on, API calls · Each workspace · Set to 1,000,000" ready />
+
+Rows marked **All versions** belong to the plan rather than one version, and apply to every version.
+
+**Example.** Starter, Growth and Scale grant **Seats** at 3, 10 and 25 per workspace, and Scale adds **SSO** on. A customer moving from Growth to Scale gets 25 seats per workspace and SSO the moment the change applies.
+
+## In an add-on
+
+On an add-on, a row **Adds** its value once per add-on bought, or **Raises** to it.
+
+**Example.** The "Extra seats" add-on adds 5 seats. Acme buys 2 on its Design workspace's subscription: Design gets 10 + 5 × 2 = 20 seats.
+
+Where an add-on's value lands depends on the subscription it is bought on: on a workspace's subscription, that workspace; on the customer's subscription, the customer-wide value and every workspace without a subscription of its own. See [Add-ons](/pricing/add-ons).
+
+## With offers, coupons and trials
+
+* **Offers.** An offer's **Add feature** grants a feature for a period, such as "SSO for 3 months". When the offer applies, it writes a dated row on the subscription. A coupon can give an offer. See [Offers and trials](/pricing/offers-and-trials) and [Coupons](/pricing/coupons).
+* **Trials.** During a trial, the subscription gets the features of the plan its trial names (**Features of**), not necessarily the plan it subscribed to.
+* **For a period.** On a subscription, **Add for a period…** then **Feature access** grants a feature until a date. See [Phases](/pricing/phases).
+
+## On a subscription or a quote
+
+When creating a subscription or editing a quote, the **Entitlements** section adds rows for this deal only, above the plan's: "15 seats per workspace for this customer". These rows **Set to** a value; to give more than the plan without capping future upgrades, use a customer override instead.
+
+## Overrides
+
+Overrides adjust one customer, or one of its workspaces, whatever they are subscribed to. They also apply to a customer without any subscription.
+
+<Steps>
+  <Step title="Open the customer">
+    Go to the customer page, **Entitlements** tab. For one workspace, open the workspace's tab instead and choose **Overrides…** in its row menu.
+  </Step>
+  <Step title="Add an override">
+    On the **Overrides** card, click **Add override**, or **Temporary** for one that ends on a date, and pick the **Feature**.
+  </Step>
+  <Step title="Choose the effect and value">
+    **Effect** is **Raise to** by default. Fill **Value**, and optionally **Ends** and **Reason (optional)**.
+  </Step>
+  <Step title="Check the preview and save">
+    **Preview** compares the value **Without this override** and **With this override**.
+  </Step>
+</Steps>
+
+| Effect | Means | Use it when |
+| --- | --- | --- |
+| **Raise to** | Never less than this | Give more, and let upgrades give even more |
+| **Set to** | Exactly this | Fix a value, whatever the plan and add-ons give |
+| **Cap at** | Never more than this | Restrict one customer or workspace |
+
+**Set to** replaces what the customer bought, add-ons included. Prefer **Raise to** unless that is intended. Overrides ending this week are listed on the customer's **Entitlements** tab, and the webhooks `entitlement.override_ending_soon` and `entitlement.override_ended` tell your systems.
+
+### Why this value?
+
+Next to every value, **Why this value…** shows how it was made: which subscription decides, each row in order with what it changed, and rows that did not count with the reason (replaced by a later source, condition not met, outside its dates). **Evaluate for** on the **Effective entitlements** card shows the values for one workspace.
+
+## API
+
+| To grant | Endpoint | Field |
+| --- | --- | --- |
+| In a plan | `PUT /api/v2/plans/{plan}/draft`, then `POST …/draft/publish` | `entitlements[]` |
+| In an add-on | `POST /api/v2/add-ons`, `PATCH /api/v2/add-ons/{add_on}` | `entitlements[]` |
+| On a subscription | `POST /api/v2/subscriptions`, `PATCH /api/v2/subscriptions/{subscription}` | `entitlement_overrides[]` |
+| As an override | `POST /api/v2/customers/{customer}/entitlement-overrides` | The row itself |
+
+A row names the `feature`, a `value` (`{"type": "on"}`, `{"type": "limit", "limit": "10"}`, `{"type": "unlimited"}`, `{"type": "number", "number": "90"}`…), and optionally `effect` (`set`, `add`, `raise_to`, `cap_at`), `level` (`customer` for "across all workspaces"), `condition`, `valid_from`, `valid_until` and `reason`.
+
+A temporary override for one workspace:
+
+```bash
+curl -X POST https://api.meteroid.com/api/v2/customers/acme/entitlement-overrides \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "feature": "seats",
+    "value": { "type": "limit", "limit": "15" },
+    "effect": "raise_to",
+    "resource": { "type": "workspace", "key": "ws_design" },
+    "valid_until": "2027-03-01T00:00:00Z",
+    "reason": "Onboarding a new team"
+  }'
+```
+
+Edits keep history: changing a row replaces it with a new revision. `GET /api/v2/entitlements/{id}/history` lists them.
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Entitlements overview" icon="key" href="/entitlements/overview">
+    The order rows apply in, with a worked example.
+  </Card>
+  <Card title="Checking access" icon="shield-check" href="/entitlements/checking-access">
+    Read the resulting values from your app.
+  </Card>
+  <Card title="Plans" icon="layer-group" href="/pricing/plans">
+    Drafts, versions and publishing.
+  </Card>
+  <Card title="Add-ons" icon="puzzle-piece" href="/pricing/add-ons">
+    Sell packs that add to a plan's limits.
+  </Card>
+</CardGroup>

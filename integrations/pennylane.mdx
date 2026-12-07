@@ -1,67 +1,53 @@
 ---
-title: Pennylane Integration
+title: "Pennylane"
+description: "Send your customers, invoices and credit notes to Pennylane as they are issued, and reconcile invoices as they are paid."
 ---
 
-## Overview
 
-Pennylane is a leading French financial and accounting management solution, available as SaaS.
+Pennylane is a French accounting and finance platform. With the integration, your books follow your billing without re-keying: every customer, invoice and credit note Meteroid issues lands in your Pennylane company, and invoices are marked paid there when they are paid in Meteroid.
 
-With **Meteroid’s native integration**, you can automatically sync to Pennylane, ensuring alignment with your accounting system. The integration enables synchronization for changes in:
+Data goes one way, from Meteroid to Pennylane.
 
-* **Customers**
-* **Invoices**
+## What is synced
 
-Meteroid-Pennylane is a **one-way integration** from Meteroid to Pennylane. When new Customers or Invoices are created in Meteroid, they are **automatically synced** to Pennylane.
+* **Customers**, with their name, billing address, phone, VAT number, invoicing emails and Meteroid ID as reference.
+* **Invoices** and **credit notes**, as they are issued, with their lines, dates and totals.
+* **Payments**: invoices are reconciled in Pennylane as they are paid.
+* Documents in another currency than the euro also carry their figures converted to euros.
 
-💡 **Important:** Only changes occuring *after* the integration is enabled will be automatically synced. Previously existing data in Meteroid is not retroactively propagated to Pennylane.
+## Connect Pennylane
 
-## Prerequisites
+The integration is available when your Meteroid instance has a Pennylane app configured; otherwise it is greyed out.
 
-To enable the integration, your Pennylane account must be on the **Essential** or **Premium** plan, which includes support for third-party integrations.
+<Steps>
+  <Step title="Start">
+    Open **Settings > Integrations > Integrations** and click **Connect** next to **Pennylane**.
+  </Step>
+  <Step title="Authorize">
+    Sign in to Pennylane and approve Meteroid's access.
+  </Step>
+  <Step title="Pick the invoicing entity">
+    With several invoicing entities, choose which one this Pennylane company keeps the books of under **Invoicing entity**, or **All entities**. A Pennylane company usually keeps the books of one legal entity.
+  </Step>
+</Steps>
 
-## Data Mapping
+## Fix sync issues
 
-### Customer 
+Open the Pennylane connection to see its **Sync issues**: the documents that did not reach Pennylane, with the reason. A common one is a VAT or phone number Pennylane refuses: use a valid format, e.g. `FR12345678901` or `+33612345678`.
 
-When a new Customer is created in Meteroid, Meteroid updates the Sales > Customers section in Pennylane. The following fields are mapped: 
+Fix what is reported, then click **Retry all**. You can also push a single customer, invoice or credit note again with **Sync to Pennylane** on it.
 
-| Pennylane                                     | Meteroid                                              |
-| --------------------------------------------- | ----------------------------------------------------- |
-| name                            | name                                                    |
-| billing_address                                | billing_address                                        |
-| phone                                          | phone                                          |
-| external_reference                                      | customer_id |
-| vat_number                                      | vat_number                                              |
-| emails                      | invoicing_emails                                 |
-| billing_iban       | null                               |
-
-💡 Important: For Customers to be successfully synced to Pennylane:
-- The VAT number must have a valid format (*e.g* FRXX123456789).
-- The Phone number must have a valid format (*e.g* +33612345678).
-
-### Invoices
-
-Meteroid exports invoices to Pennylane's Sales > Customer invoices section with the following fields:
-
-| Pennylane                                     | Meteroid                                              |
-| --------------------------------------------- | ----------------------------------------------------- |
-| external\_reference                            | id                                                    |
-| invoice\_number                                | invoice\_number                                        |
-| date                                          | invoice\_date                                          |
-| deadline                                      | due\_at (fallbacks to invoice\_date if due\_at is empty) |
-| currency                                      | currency                                              |
-| currency\_amount                               | total                                                 |
-| invoice\_lines → currency\_amount               | line\_items → total                                    |
-| invoice\_lines → label                         | line\_items → name                                     |
-| invoice\_lines → quantity                      | line\_items → quantity                                 |
-| invoice\_lines → raw\_currency\_unit\_price       | line\_items → unit\_price                               |
-| invoice\_lines → description                   | null                                                  |
-| invoice\_lines → imputation\_dates → start\_date | line\_items → start\_date                               |
-| invoice\_lines → imputation\_dates → end\_date   | line\_items → end\_date                                 |
-
-## How to Set It Up
-
-1. Go to `Settings > Integrations` in your Meteroid dashboard.
-2. Select **Pennylane** from the list.
-3. Click **Connect** and complete the OAuth authorization flow.
-4. Once connected, invoices created in Meteroid will be automatically pushed to your Pennylane account.
+<CardGroup cols={2}>
+  <Card title="Managing invoices" icon="file-invoice" href="/invoices/managing-invoices">
+    How invoices are issued and paid.
+  </Card>
+  <Card title="Business details" icon="building" href="/settings/business-details">
+    Invoicing entities and their details.
+  </Card>
+  <Card title="Taxes" icon="percent" href="/finance/taxes">
+    VAT on your invoices.
+  </Card>
+  <Card title="Integrations" icon="plug" href="/integrations/general-information">
+    All integrations.
+  </Card>
+</CardGroup>

@@ -1,80 +1,147 @@
 ---
-title: Create and manage credit notes
+title: "Credit notes"
+description: "Correct or give back part or all of a finalized invoice: reduce what is owed, refund it, or keep it as customer credit."
 ---
 
-## Create a Credit Note
+import { Screenshot } from "/snippets/screenshot.jsx";
 
-Credit notes can only be created from **finalized invoices**, regardless of their payment status.
-To create one, go to **Billing > Invoices**, open the relevant invoice, then click **Actions > Create Credit Note**.
+A finalized invoice never changes. To correct it or give something back, you issue a credit note against it: a numbered document that reduces what the customer owes, records a refund, or adds credit to their balance. Meteroid also issues credit notes itself when a subscription change gives back time already billed.
 
-## Credit Note Types
 
-### Credit Note Scope
+## Where the money goes
 
-When creating a credit note, you can define what should be credited:
+| Choice | Offered when | Effect | `type` in the API |
+| --- | --- | --- | --- |
+| **Reduce the amount due** | The invoice is unpaid or partly paid | Cancels part of what is still owed. | `debt_cancellation` |
+| **Refund to customer** | Something was paid | States what the customer is owed back; you then refund it from the credit note. | `refund` |
+| **Apply as customer credit** | Something was paid | Adds the amount to the customer's balance, paid out of their next invoices. | `credit_to_balance` |
 
-* Credit specific line(s): You can select one or several invoice lines to cancel or adjust. This is useful for partial corrections (e.g., overbilling on a specific component).
-* Cancel the entire invoice: Choose this option to fully cancel the invoice. 
+**Example.** Acme's invoice: 10 seats at $50.00 = $500.00, plus 20% tax = $600.00, paid. Two seats were added by mistake. You credit 2 seats and pick **Apply as customer credit**:
 
-    💡**Note:** If you cancel the entire invoice, you can select the option “Also open a corrected draft invoice”. Meteroid will automatically create a new draft invoice replicating the original data, which can then be edited by clicking Actions > Edit Invoice. If you do not choose this option during the credit note creation, you can always go back to the fully credited invoice and click Actions > Create Corrected Invoice to generate a new draft invoice replicating the original data.
-    
-### Handling Credited Amounts
+| Credit note | Amount |
+| --- | --- |
+| 2 seats × $50.00 | −$100.00 |
+| Tax (20%) | −$20.00 |
+| **Total** | **−$120.00** |
 
-If the invoice is marked as Paid or Partially Paid, you will be able to choose how the credited amount is handled. 2 options can can chosen :
+Acme's balance gains $120.00, applied to its next invoice. Had the invoice been unpaid, **Reduce the amount due** would have left $480.00 to pay.
 
-* **Credit to Customer Balance**, the credited amount is added to the Customer’s balance and will automatically be applied to future **recurring invoices**.
+## Create a credit note
 
-💡**Note:** This balance is not used for manually created invoices.
+<Steps>
+  <Step title="Open the invoice">
+    In **Billing > Invoices**, open a finalized invoice and click **Actions > Create credit note**.
+  </Step>
+  <Step title="Choose the scope">
+    **Credit specific lines or amounts**: tick lines and set the quantity or amount to credit; the invoice stays open for the rest. **Cancel the entire invoice**: credits its full amount; the cancelled invoice is kept on record.
+  </Step>
+  <Step title="Choose where the money goes">
+    Under **Where should the money go?**, when there is a choice.
+  </Step>
+  <Step title="Say what it is">
+    **A correction of what was billed** or **Goodwill** (see below), an optional **Reason** and **Memo**.
+  </Step>
+  <Step title="Create it">
+    Click **Create credit note**. It is finalized and numbered at once.
+  </Step>
+</Steps>
 
-💡**Note:** This balance is credited even if the associated invoice's payment status is unpaid or partially paid.
+<Screenshot
+  id="credit-notes/create-and-manage-credit-notes/create-panel"
+  caption="Crediting two seats"
+  shows="Billing > Invoices > a paid Acme invoice > Create credit note: Credit specific lines or amounts selected, the Seats line ticked with credit quantity 2, Apply as customer credit selected, A correction of what was billed selected" ready />
 
-* **Refund to customer**, the credit note records that the Customer must be paid back. Once the credit note is finalized, you issue the refund from it (see [Refunds](#refunds) below).
+| Field | Meaning |
+| --- | --- |
+| Credit quantity, Credit amount | Per line. A line priced by tiers or a package credits what the units kept no longer cost. A line priced in credit units credits only its money overage. |
+| Sub-lines | On a line with sub-lines, untick or change each one. |
+| **Reason (optional)** | Printed on the credit note. |
+| **Memo (optional)** | Internal; not printed. |
+| Custom properties | Your credit note fields, when you defined some. |
 
-💡**Note:** Refunds are only available for paid or partially paid invoices.
+The panel shows the amount credited before discounts, promotional credit and tax, and an estimate of the tax.
 
-## Refunds
+### Correction or goodwill
 
-A **Refund** credit note doesn't move money on its own: it states how much the Customer is owed. The money can be given back from the credit note, once it is finalized.
+| Kind | Use it for | What happens later |
+| --- | --- | --- |
+| **A correction of what was billed** | Undoing a billing mistake, such as days refunded by hand | A later plan change or cancellation in the period does not credit these days again. |
+| **Goodwill** | A gesture on top of what was billed | A later plan change or cancellation still credits its unused time, within what the line has left. |
 
-### Issue a refund
+Meteroid suggests one; you can change it.
 
-1. Go to **Billing > Credit Notes** and open the finalized refund credit note.
-2. In the **Refunds** section, click **Refund**.
-3. Choose how the money is given back:
-   * **Through the payment provider**: the provider sends the money back on the payment method the Customer originally paid with.
-   * **Record a refund made outside Meteroid**: for a bank transfer, cheque or cash refund you have already made yourself. You can add the refund date and a reference (e.g. the wire reference).
-4. Enter the **amount** and, optionally, a **reason**, then click **Refund**.
+### Cancel and reissue
 
-💡**Note:** Partial refunds are supported: you can refund the credit note in several steps. The amount can't exceed what is left on the credit note, nor what was actually collected on the payment.
+When you cancel the entire invoice, tick **Also open a corrected draft invoice to reissue**: the button becomes **Cancel and reissue**, and an editable copy of the invoice opens as a draft. Later, from a fully credited invoice, **Actions > Create corrected invoice** does the same.
 
-💡**Note:** The refund is made on the **most recent settled payment** of the invoice. If the invoice has no settled payment, the **Refund** button is disabled.
+## Refund a credit note
 
-💡**Note:** **Through the payment provider** is only offered when the invoice was paid through a connected payment provider. Otherwise, only the offline option is available.
+A refund credit note does not move money by itself. Open it in **Billing > Invoices > Credit notes**; its **Refunds** section shows **Refundable**, **Refunded** and **In flight**. Click **Refund**, then choose:
 
-### Follow a refund
+* **Through the payment provider**: back to the card or account the customer paid with. Offered when the invoice was paid through a connected provider.
+* **Record a refund made outside Meteroid**: a transfer or cheque you made yourself, with its date and reference.
 
-The **Refunds** section of the credit note shows:
+You can refund in several steps, up to what is left on the credit note and what was collected. The refund goes against the invoice's most recent settled payment.
 
-* **Refundable**: what is left to refund on this credit note.
-* **Refunded**: what has already been given back.
-* **In flight**: online refunds sent to the provider and not confirmed yet.
+## Credit notes Meteroid issues
 
-Each refund is listed below, with its status. On the invoice, refunds appear in the payment list with a negative amount and a link to their credit note.
+| Origin | When |
+| --- | --- |
+| Plan change, amendment, cancellation | A subscription change gives back time already billed in advance. |
+| Credit pack billed late | A credit pack billed after the fact is given back. |
+| Scheduled change not applied | A change billed in advance did not happen. |
 
-💡**Note:** Issuing a refund doesn't change the invoice's amount due or payment status: the credit note is what reduces the invoice.
+They appear in the list with the rest, with their origin in the API (`plan_change`, `amendment`, `cancellation`, `late_pack`, `unapplied_change`).
 
-💡**Note:** Refunds can also be issued from the invoice, in the payment list. See [Refunds and reversals](https://docs.meteroid.com/invoices/managing-invoices#refunds-and-reversals).
+## Manage credit notes
 
-## Managing Credit Notes
+**Billing > Invoices > Credit notes** lists every credit note with its amount, status, invoice and customer.
 
-All issued credit notes can be found in **Billing > Credit Notes**, where you get an overview of their amount, status, associated invoice, and Customer.
+| Status | Meaning |
+| --- | --- |
+| **Draft** | Not issued yet (drafts created through the API). **Finalize** or **Delete** it. |
+| **Finalized** | Issued and applied. |
+| **Voided** | Cancelled with **Void**. |
 
-💡 **Note:** Unlike invoices, once finalized, credit notes are not automatically sent by email to Customers.
+A credit note also offers **Download PDF**, the XML when e-invoicing is on, and **Sync to Pennylane**.
+
+## Email
+
+When a credit note is finalized, the customer receives **Credit note issued** with the PDF. It is on by default; turn it off per invoicing entity in [Customer emails](/settings/customer-emails).
 
 ## Language, e-invoicing and tax mentions
 
-Credit notes are rendered by the same document pipeline as invoices, so they follow the same rules:
+Credit notes follow the invoice's rules: the same [languages](/invoices/managing-invoices#invoice-language), the same [e-invoicing](/invoices/managing-invoices#e-invoicing) check, and their own number pattern in **Settings > Billing > Invoices > Credit note number pattern**. Tax mentions are worded for a credit note: a reverse-charged one states that the tax is accounted for by the recipient on the original invoice.
 
-* They are issued in the **same eight languages**, resolved the same way. See [Invoice language](https://docs.meteroid.com/invoices/managing-invoices#invoice-language).
-* Where structured e-invoicing is enabled on the invoicing entity, credit notes are issued as **EN 16931** documents too, and get the same [compliance report](https://docs.meteroid.com/invoices/managing-invoices#the-compliance-report).
-* **Statutory tax mentions** are generated automatically, worded for a credit note rather than an invoice — a reverse-charged credit note states that the tax is to be accounted for by the recipient *on the original invoice*. See [Legal tax mentions on documents](https://docs.meteroid.com/settings/taxes#legal-tax-mentions-on-documents).
+## API
+
+```bash
+curl -X POST https://api.meteroid.com/api/v2/credit-notes \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "invoice": "inv_3sPWEvyMpZDnFU0LPAYm4r",
+    "type": "credit_to_balance",
+    "correction": true,
+    "reason": "Two seats were added by mistake",
+    "lines": [{ "line": "s5UPZ8Rwoc28i", "quantity": "2" }]
+  }'
+```
+
+Leave `lines` out to credit the whole invoice. Each line takes one of `quantity`, `amount` (minor units, before tax) or `sub_lines`. `status` is `finalized` by default, or `draft`. `GET /api/v2/credit-notes` lists them (filter by `customer`, `invoice`, `subscription`, `status`); `GET /api/v2/credit-notes/{id}/pdf` and `…/xml` download the documents.
+
+## Rules
+
+* Only finalized invoices take credit notes.
+* A note cannot reduce more than is still owed, nor apply as customer credit on an unpaid invoice.
+* While a payment is in flight, only customer credit is offered.
+* Credit the customer bought (a credit pack or top-up) is given back with a refund, up to what is still unspent, never as customer credit.
+
+<CardGroup cols={2}>
+  <Card title="Manage invoices" icon="file-invoice" href="/invoices/managing-invoices">
+    Refunds and reversals from the invoice.
+  </Card>
+  <Card title="Wallets and grants" icon="wallet" href="/credits/wallets-and-grants">
+    Where customer credit goes.
+  </Card>
+</CardGroup>

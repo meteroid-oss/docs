@@ -1,0 +1,93 @@
+---
+title: "How Meteroid works"
+description: "Understand the objects Meteroid bills with, from your organization to the invoice, and how they connect."
+---
+
+Meteroid turns what you sell (the catalog) and what your customers use (their events) into invoices, payments and revenue figures. This page walks through the objects involved, in the order money flows, so you know where each setting lives.
+
+```mermaid
+flowchart LR
+  subgraph Catalog
+    P[Products] --> PL[Plans]
+    O[Offers and coupons] --> PL
+  end
+  Q[Quotes] --> S[Subscriptions]
+  PL --> S
+  C[Customers and resources] --> S
+  E[Usage events] --> M[Billable metrics]
+  M --> S
+  S --> EN[Entitlements]
+  S --> I[Invoices]
+  W[Credit wallets] --> I
+  I --> PAY[Payments]
+  I --> INT[Intelligence and finance]
+  S --> INT
+```
+
+## Organization, tenants and environments
+
+Your **organization** is your company's account: its members, roles and security settings. It holds one or more **tenants**. A tenant is a complete, separate billing workspace with its own catalog, customers, invoices, API keys and integrations. Nothing is shared between tenants.
+
+Each tenant has an environment:
+
+| Environment | Use it to |
+| --- | --- |
+| **Production** | Bill your customers for real. Live payment keys, emails delivered to customers. |
+| **Development** | Build and test your setup and your integration. Test payment keys; customer emails go to your team only. |
+| **Sandbox** | Explore Meteroid with sample data. |
+| **QA**, **Staging** | Test releases of your own product against Meteroid. |
+
+Inside a tenant, an **invoicing entity** is the legal company that issues the invoices, with its address, tax numbers, numbering and bank details. A **product line** groups the plans you sell for one product. See [Tenants](/settings/tenants) and [Business details](/settings/business-details).
+
+## Catalog: products, plans and offers
+
+- A **product** is something you charge for: a platform fee, seats, API calls, storage, credits.
+- A **plan** prices products for a customer: a fixed fee, per seat, by usage, in tiers, or credits. A plan is priced per currency and per **plan option** (for example Monthly and Annual). Plans are versioned: publishing a new version leaves existing subscriptions on theirs until you move them with a [rollout](/subscriptions/rollouts).
+- A **phase** changes a plan's prices over time, such as an introductory price for the first three months.
+- An **offer** packages a trial and grants (a discount, credit, a feature, an add-on). Plans give an offer at the start, coupons and purchase links give one on demand.
+- **Add-ons** extend a subscription without changing its plan.
+
+See [Pricing overview](/pricing/overview).
+
+## Customers and resources
+
+A **customer** is the company or person you bill: billing address, currency, tax status, payment methods, invoicing entity. Customers can be grouped in an [account hierarchy](/customers/account-hierarchy).
+
+A **resource** is something a customer owns that you bill or limit separately: a site, a workspace, a project. You define the kinds in **resource types**. A customer can hold one subscription per resource, so the same plan can be sold several times to one customer. See [Resources](/resources/overview).
+
+## Subscriptions and quotes
+
+A **subscription** puts a customer, or one of their resources, on a plan from a start date: it decides what is billed, when, and what the customer may use. You create it in the app, through the API, from a checkout or a purchase link, or by converting a signed **quote**.
+
+Sales-led deals add a **contract term** (length, renewal, notice), a **minimum commitment** per period, or a **volume agreement** counting the usage of several subscriptions together. See [Subscriptions](/subscriptions/what-is-a-subscription) and [Quotes](/quotes/introduction).
+
+## Metering and entitlements
+
+Your product sends **usage events** (an API call, a gigabyte stored, a model run) to Meteroid. A **billable metric** filters and aggregates them, such as "sum of `bytes` where `region` is `eu`". A usage charge on a plan prices the metric, and every invoice counts it over its billing period.
+
+**Entitlements** tell your product what a customer may use: a **feature** turned on or off, or a limit such as "10 seats" or "100,000 API calls a month". They come from the plan, add-ons and overrides, and your product checks them in real time. See [Metering](/metering/overview) and [Entitlements](/entitlements/overview).
+
+## Invoices
+
+Meteroid keeps a **draft invoice** for each subscription's current period, updated as usage comes in. At the end of the period it **finalizes** it: the invoice gets its number, its PDF and, where required, its e-invoice, and is sent to the customer. A **credit note** corrects or refunds a finalized invoice. See [Invoices](/invoices/managing-invoices).
+
+## Payments and credit
+
+Meteroid does not hold money. It charges the customer's card or direct debit through the payment provider you connect (Stripe, GoCardless, Mollie, Stancer), or waits for a bank transfer, and records the payment on the invoice. When a payment fails, retries and reminders follow.
+
+**Prepaid credit** is value a customer holds with you, in a **wallet**. Each amount added is a **grant**. Credit pays invoices and usage before any payment is collected, and a **spend limit** alerts you, or stops usage, when spending reaches a threshold. See [Payment methods](/settings/payment-methods) and [Prepaid credit](/credits/overview).
+
+## Intelligence and finance
+
+Because every subscription, invoice, payment and event is in Meteroid, the same data produces your revenue figures: MRR, ARR, churn and retention in **reports** and **dashboards**, and **signals** that tell your team which customers are ready to expand or at risk. Finance exports give the invoice register, AR aging and VAT returns. See [Intelligence](/analytics/overview) and [Finance exports](/finance/exports).
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/introduction/quickstart">
+    Bill your first customer in a Development tenant.
+  </Card>
+  <Card title="Glossary" icon="book" href="/introduction/glossary">
+    Every term used in the app, with a link to its page.
+  </Card>
+</CardGroup>

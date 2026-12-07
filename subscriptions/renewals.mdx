@@ -1,0 +1,74 @@
+---
+title: "Renewals"
+description: "See which contract terms renew or end soon, before their opt-out deadline, and notify your team and your customers ahead of each renewal."
+---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+A contract term renews on a date, and a customer can only opt out until a deadline before it. The **Renewals** tab lists the terms coming up, soonest deadline first, and Meteroid notifies your team and the customer ahead of time, so no renewal or ending surprises anyone.
+
+
+## How a renewal works
+
+A [contract term](/contracts/contract-terms) has a length, an end date, and what happens then: it renews for a number of months, possibly with an uplift, or it ends. With a notice period, the customer must opt out before the **opt-out deadline**: the end date minus the notice.
+
+**Example.** Acme signed a 12-month term from January 1, 2026, renewing for 12 months with a 5% uplift and 60 days' notice.
+
+| Date | What happens |
+| --- | --- |
+| November 2, 2026 | Opt-out deadline: 60 days before the renewal |
+| January 1, 2027 | The term renews for 12 months; fees rise 5%, e.g. $1,000.00 to $1,050.00 a month |
+
+## The Renewals tab
+
+Go to **Billing > Subscriptions > Renewals**. The tab shows once a contract term renews or ends within the next 12 months.
+
+<Screenshot
+  id="subscriptions/renewals/renewals-tab"
+  caption="Renewals"
+  shows="Billing > Subscriptions > Renewals, Within 90 days: the Renewing, Opt-out within 14 days and Ending figures, then rows for Acme customers with an Opt-out by date in red" ready />
+
+**Within** sets the window: 30, 90 or 180 days, or 12 months. Above the list, **Renewing**, **Opt-out within 14 days** and **Ending** count the terms in it.
+
+| Column | Meaning |
+| --- | --- |
+| **Customer**, **Plan** | The subscription; click a row to open it. |
+| **Term ends** | The term's end date. |
+| **Opt-out by** | The deadline, with the days left; red within 14 days. |
+| **Renews for** | The renewal length, in months. |
+| **Uplift** | The increase applied at renewal. |
+| **MRR** | What the subscription bills a month today. |
+| **Cancellation** | **Any time**, **Fee** (an early termination fee) or **Locked**. |
+| **Renewal** | **Renews**, **Cancelling** (a cancellation is scheduled) or **Ends** (the term does not renew). |
+
+## Renewal notices
+
+Go to **Settings > Billing > Renewals** to set one policy for every renewal.
+
+| Setting | What it does |
+| --- | --- |
+| **Team notices** | Up to 6 checkpoints, each 1 to 365 days before. At each, Meteroid sends the `subscription.renewal_upcoming` webhook once. A checkpoint already past when a renewal is first tracked is skipped. |
+| **Customer reminder** | **Email the customer** a number of days before. Sent once, never after the opt-out deadline. Its delivery and audience follow the **Renewal reminder** kind in [Customer emails](/settings/customer-emails). |
+
+Days count to the opt-out deadline when the term has a notice period, else to the renewal or end date.
+
+Use the webhook to create a task in your CRM, or to warn the account owner. See [Webhooks](/developers/webhooks).
+
+With the **Retention** product, the same notices also cover renewals without a contract term: an annual or semiannual period renewing, an end date, or a scheduled cancellation.
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Contract terms" icon="file-contract" href="/contracts/contract-terms">
+    Length, renewal, notice and uplift.
+  </Card>
+  <Card title="Cancel a subscription" icon="ban" href="/subscriptions/cancelling-a-subscription">
+    Cancelling under a term.
+  </Card>
+  <Card title="Rollouts" icon="route" href="/subscriptions/rollouts">
+    Move contracts to new prices when they renew.
+  </Card>
+  <Card title="Customer emails" icon="envelope" href="/settings/customer-emails">
+    The renewal reminder email.
+  </Card>
+</CardGroup>

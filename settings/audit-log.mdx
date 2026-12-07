@@ -1,9 +1,73 @@
 ---
-title: Audit Logs
+title: "Audit log"
+description: "Know who changed what in your billing, and every sign-in and security change in your organization."
 ---
 
-The Audit Log provides a complete, historical trail of all actions occurring within your Meteroid tenant. To access the audit log, navigate to **Settings > Organization > Audit Log** (available on plans that include audit logging). The ledger records every state change and event, identifying whether the action was performed by an administrator, or automatically. For example, the following events are tracked:
-* Customer Modifications: Profile creation, edits to customer details...
-* Invoice Lifecycle: Automated generation invoices, status changes...
-* Communication & Notifications: Delivery status of all system-generated and automated transactional emails sent to Customers...
-* Subscription Operations: Plan upgrades/downgrades, cancellations...
+import { Availability } from "/snippets/availability.jsx";
+
+<Availability plan="Enterprise" />
+
+When a price changes, an invoice is voided or a customer's details are edited, you need to know who did it and when: for an auditor, a customer dispute or an internal review. Meteroid keeps two trails: the **audit log** for billing data, and the **security log** for access to your organization.
+
+## The problem it solves
+
+Billing data moves money. A changed price, a credit note issued by mistake or a customer's bill-to edited the day before an invoice is finalized all need an answer to the same questions: who, what, when, and through which channel. Without a trail, finance reconstructs it from Slack threads and memory; with one, the answer is a filter away.
+
+The same goes for access. A security review, a SOC 2 audit or a suspicious sign-in asks who signed in, from where, and who changed the rules for signing in.
+
+## Who uses it
+
+| Team | Uses it to |
+| --- | --- |
+| **Finance** | Answer auditors, explain a customer's invoice history, check who changed a plan or a price |
+| **Support** | See what happened on a customer's account before replying to a dispute |
+| **Security and IT** | Review sign-ins, failed attempts and policy changes across the organization |
+
+## Audit log: changes to billing data
+
+The audit log covers one tenant. Each entry records what changed, on which record, by whom and when. It follows customers, invoices, quotes, subscriptions, plans, products, add-ons, coupons, billable metrics, rate cards, credit notes and payment transactions.
+
+Every change has an **actor**, so a trail reads the same whether a person or a machine made the change:
+
+| Actor | Example |
+| --- | --- |
+| **User** | A member of your team edits a customer in the app |
+| **API token** | Your backend creates a subscription |
+| **System** | Meteroid finalizes an invoice on schedule |
+| **Customer** | The customer updates their billing address in the portal or at checkout |
+| **Quote recipient** | The customer's signer accepts a quote |
+| **OAuth app** | A connected platform acts through [Connect](/connect/oauth) |
+
+You can follow one record over time, or everything one actor did over a period.
+
+**Example.** Acme disputes its March invoice: it shows the Scale plan, while Acme believes it is on Growth. The audit log for Acme's subscription shows that on February 27 an API token upgraded it to Scale, after the customer's own checkout session. Support has the answer, with the time and the channel, before replying.
+
+## Security log: access to your organization
+
+The security log covers the whole organization, across its tenants. It records:
+
+* Sign-ins and failed sign-ins, including through [single sign-on](/settings/single-sign-on)
+* Passkeys, [two-factor authentication](/settings/two-factor-authentication) and recovery codes added, used or removed
+* Password resets
+* Changes to the 2FA policy and to SSO
+* Domains added, verified, removed, and failing their periodic DNS check
+* Invites accepted and members leaving
+
+Each event can show the IP address it came from, so a review can tell a sign-in from the office from one on the other side of the world.
+
+## Rules
+
+* Entries are written by Meteroid as changes happen; members cannot edit or remove them.
+* Reading the logs needs the **Manage organization** permission.
+* The audit log is per tenant; the security log is per organization.
+
+<CardGroup cols={2}>
+  <Card title="Members and roles" icon="users" href="/settings/members-and-roles">
+    Who can access the organization.
+  </Card>
+  <Card title="Single sign-on" icon="key" href="/settings/single-sign-on">
+    Sign in through your identity provider.
+  </Card>
+</CardGroup>
+
+To enable the audit and security logs, [talk to us](https://meteroid.com/talk-to-us).

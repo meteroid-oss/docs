@@ -1,0 +1,155 @@
+---
+title: "Signals"
+description: "An inbox of the accounts and business numbers that need action, opened by built-in rules, your own rules and metric rules."
+---
+
+import { Availability } from "/snippets/availability.jsx";
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+<Availability addon="Revenue Intelligence" />
+
+Signals tells your team which customers to act on today: an account nearing its usage limit, a payment failing, a renewal in 30 days, a new customer stuck before paying. Each signal says what happened, what it is worth, and what happens if nothing changes. Built-in rules run with no setup; you add your own rules on customers and on business numbers.
+
+
+## How it works
+
+* A **rule** looks at each account, or at a metric, and opens a **signal** when its condition holds.
+* Rules run every hour. Rules on usage check each account at least once a day; **Run now** on a rule checks at once.
+* A signal opens once per window. If the account gets worse (a warning turning critical), the same signal escalates and notifies once more. When the condition clears, the signal resolves on its own.
+* Every signal has a category and an impact in money, so the inbox can be sorted by what is at stake.
+
+| Category | Inbox heading | Covers |
+| --- | --- | --- |
+| Expansion | Expansion potential | Customers outgrowing their plan. Upside is not priced. |
+| Risk | Revenue at risk | Customers who might churn or contract. Their MRR is at stake. |
+| Contracts | Contracts in play | Commitments and renewals to act on. |
+| Billing | Billing issues | Getting paid. |
+
+**Example.** Acme Labs is on Growth with 20,000 API calls a month included and $0.01 per call above. Halfway through the cycle it has used 16,000 calls. **Usage limit** projects 32,000 by cycle end (16,000 ÷ 50%) and opens an Expansion signal: 80% of the limit used, 12,000 calls over, worth $120 of overage at cycle end (12,000 × $0.01). Its options compare moving Acme Labs to Scale with letting the overage bill.
+
+## Work the inbox
+
+Go to **Intelligence > Signals**. The **Inbox** tab lists open signals.
+
+<Screenshot
+  id="analytics/signals/inbox"
+  caption="The signals inbox"
+  shows="Intelligence > Signals > Inbox: the left rail with All open, Expansion potential, Revenue at risk, Contracts in play and Billing issues with their amounts, and Metrics; the list sorted by Impact with a Usage limit signal for Acme Labs selected, its Evidence, If nothing changes and Options sections open on the right" ready />
+
+| Control | Use |
+| --- | --- |
+| Rail | **All open**, one entry per category with its amount, and **Metrics** for metric rules. |
+| Views | **My accounts** (customers you own) and **Unassigned** (customers with no owner). |
+| Filters | Category, signal, severity, status (open or dismissed). Search by customer name or alias. |
+| Sort | **Impact** or **Most recent**. |
+| Bulk actions | Select signals, then **Assign owner** (sets the customers' account owner) or **Dismiss**. |
+
+A signal opens on three sections:
+
+| Section | Content |
+| --- | --- |
+| **Evidence** | The facts that opened it: usage against the limit, the failed payment, the renewal date… |
+| **If nothing changes** | What the account will cost or bring if no one acts. |
+| **Options** | The moves that apply, compared side by side and never ranked: change plan, add to the subscription, move to the plan's active version, undo a cancellation, share a payment link, create a quote. |
+
+**Open customer** goes to the account. **Dismiss** hides a signal you will not act on; **Restore** brings it back.
+
+## Built-in rules
+
+Open **Rules** to see them, switch each on or off, and change its settings.
+
+| Rule | Category | Opens when | Settings (default) |
+| --- | --- | --- | --- |
+| **Usage limit** | Expansion | An account approaches or passes a billing-cycle usage limit, with the projected usage at cycle end. | Approaching at 80%; Project after 10% of the cycle |
+| **Usage collapse** | Risk | Usage pace this cycle falls well below the previous cycle's. | Opens below 50% of last cycle's pace; Evaluate after 25%; Minimum previous pace 1 unit a day; Minimum revenue at risk 0 |
+| **Below commitment** | Contracts | Spend is projected below the committed minimum, so unused commitment will be billed. | Evaluate after 50%; Minimum shortfall 5% |
+| **Overdue or failed payment** | Billing | A payment failed, a retry is scheduled, or an invoice is unpaid past the threshold. | Overdue after 7 days |
+| **Renewal approaching** | Contracts | A subscription ends, or a non-monthly one renews, within the window. | Window 30 days; Include monthly renewals off |
+| **Legacy plan version** | Contracts | A subscription is on an older version of its plan, with what it would pay on the active one. | None |
+| **Credit access** | Billing | An automatic top-up fails or stopped, or a paying account's credit is used up where the plan denies access at zero. Always critical. | None |
+| **Activation stalled** | Risk | A new customer is stuck before [activation](/analytics/activation). | Customers created in the last 90 days; Minimum MRR 0 |
+
+Changing a setting restarts the rule's windows.
+
+## Custom rules
+
+Your own rules flag the customers that matter to you, from their plan, lifecycle, properties or usage.
+
+<Steps>
+  <Step title="Start a rule">
+    In **Intelligence > Signals**, click **New rule > About accounts**. From a chart, **Watch as a signal** opens the same editor with the chart's audience.
+  </Step>
+  <Step title="Pick the customers">
+    Under **Customers**: **Are in a saved segment**, **Are in a segment** (built on the spot) or **Match conditions**.
+  </Step>
+  <Step title="Classify it">
+    Give it a **Name**, a **Category** and a **Severity** (**Warning** or **Critical**).
+  </Step>
+  <Step title="Create it">
+    Click **Create rule**. Each customer that enters the group opens a signal for its account owner; leaving the group resolves it.
+  </Step>
+</Steps>
+
+A rule's page shows **When it opens a signal**, **Notify** (channels besides the Signals list), an on/off switch, **Run now**, **Edit conditions**, **View open signals** and **Delete rule**.
+
+## Metric rules
+
+A metric rule watches a business number (MRR, usage revenue, churn) crossing a line, moving sharply or leaving its usual range. Each time it does, a signal opens under **Metrics**, for the rule's owner.
+
+Click **New rule > About a metric**, or **Watch this metric** on a chart in [Reports](/analytics/reports).
+
+| Field | Meaning |
+| --- | --- |
+| **Name**, **Owner** | Who the signals go to. |
+| **Metric** | Any metric, or one of your usage metrics. |
+| **Split by (optional)** | Check each value (each plan, each country) instead of the total. |
+| **Customer segment (optional)** | Watch the metric for a segment only. |
+| **Condition** | See below. |
+| **Severity** | **Info**, **Warning** or **Critical**. |
+| **Window granularity** | Daily, hourly or per minute. |
+| **Notify** | The first time it holds, or every window it holds. |
+| **Deliver to** | The channels to notify. |
+
+| Condition | Opens when | Options |
+| --- | --- | --- |
+| **Threshold** | The value is above or below a number. | &gt;, ≥, &lt;, ≤; **For N windows** in a row; **Summed over days** |
+| **% change vs previous** | The value moves more than a percentage from the previous window. | Direction and percentage |
+| **Statistical anomaly** | The value leaves its usual range. | Sensitivity (z-score); spike only, dip only, or both |
+| **Soft / hard limit** | Usage nears or passes a cap. | **Hard limit**; **Soft fraction (0–1)** warns before it |
+
+Money thresholds are typed in the reporting currency, in major units ($1,000, not 100,000 cents). The panel previews whether the rule would have opened a signal on recent data. A metric rule's menu offers **Duplicate**, **Mute notifications** (or until a date), **Check now** and **Delete rule**.
+
+**Example.** A **Threshold** rule on **Churned MRR**, above $5,000, **Summed over days** 30: when the last 30 days of churn reach $5,200, a signal opens for its owner.
+
+## Notifications
+
+Signals always show in the inbox. To also send them to Slack, email, Discord or a webhook, add a channel in [Notifications](/settings/notifications), then pick it under **Notify** on a rule.
+
+Built-in signals also send [webhooks](/developers/webhooks):
+
+| Event | When |
+| --- | --- |
+| `customer_signal.raised` | A built-in signal opens. |
+| `customer_signal.escalated` | It gets worse. |
+| `customer_signal.resolved` | Its condition cleared. |
+| `alert.triggered` | A metric rule or a custom rule opens a signal. |
+
+A `customer_signal.*` payload carries the customer and the signal: `code`, `name`, `category`, `severity`, `peak_severity`, `impact`, `impact_currency`, `evidence` and its dates.
+
+## On the customer page
+
+A customer with open signals shows **Needs attention** at the top of its page, and the customers list has a **Signals** column.
+
+## Rules
+
+* Reading signals needs the alerts read permission; creating and changing rules needs alerts manage.
+* Custom rules on usage refresh hourly; other conditions are live.
+
+<CardGroup cols={2}>
+  <Card title="Segments" icon="filter" href="/analytics/segments">
+    The customer groups rules watch.
+  </Card>
+  <Card title="Activation" icon="rocket" href="/analytics/activation">
+    Where Activation stalled comes from.
+  </Card>
+</CardGroup>

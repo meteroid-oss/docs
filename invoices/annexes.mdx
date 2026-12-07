@@ -1,0 +1,73 @@
+---
+title: "Invoice annexes"
+sidebarTitle: "Annexes"
+description: "Add pages after a plan's invoices, such as a table of the usage billed, built from the customer's events in the period."
+---
+
+import { Availability } from "/snippets/availability.jsx";
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+<Availability plan="Enterprise" />
+
+An annex is a page added after an invoice: a table of the events behind a usage charge, or a fixed text such as service terms. Customers who check their bill against their own records get the detail on the invoice itself, without asking.
+
+## The problem it solves
+
+A usage invoice reads "Missions closed: 6 × $12.00". For many customers that is not enough: their finance team reconciles each line against its own records, re-bills it to its own clients, or must justify it to a cost center. Without the detail, they open a ticket, and someone on your side exports events into a spreadsheet every month. Annexes put that detail on the invoice, built from the same events that were billed, so it always matches.
+
+## Who uses it
+
+* **Finance and billing ops** define the annex once per plan and stop sending monthly usage exports.
+* **The customer's accounts payable** checks each line against the annex and approves the invoice faster.
+* **Customers who re-bill** their own clients use the annex as the basis for their own invoices.
+
+## How it works
+
+* An annex is a **template** attached to a plan version. Every invoice of that version carries it.
+* A template can be attached to several plans. Editing it changes it everywhere it is used; duplicate it to change it on one plan only.
+* An event table reads the customer's raw events of the billed period, by event code, independently of how the metric aggregates them.
+* On a draft, annexes are rebuilt when the invoice is refreshed or finalized, so they always match the lines.
+
+**Example.** Your "Missions" plan bills $12.00 per closed mission. An annex **Detail of billed missions**, aggregated by `client_name` and `mission_id`, with a grand total:
+
+| Client | Mission | Missions closed | Billed amount |
+| --- | --- | --- | --- |
+| Acme Labs | M-104 | 3 | $36.00 |
+| Acme Labs | M-117 | 1 | $12.00 |
+| Acme Retail | M-121 | 2 | $24.00 |
+| **Total** | | **6** | **$72.00** |
+
+The invoice line reads "Missions closed: 6 × $12.00 = $72.00"; the annex shows which missions they were.
+
+## What an annex can show
+
+An annex is either **static text**, such as service terms or a rate sheet, or an **event table**. An event table reads the events of one or more event codes and lays them out as you define:
+
+* **Rows**: one row per event, or rows aggregated by the properties you choose, such as one row per client and mission.
+* **Columns**: event properties, the event date, the unit price billed, the number of events, the sum of a numeric property, the date range covered, or the amount billed.
+* **Grouping and sorting**: a heading per group, such as per project, with subtotals, and a grand total.
+
+<Screenshot
+  id="invoices/annexes/annex-editor"
+  caption="An event table annex"
+  shows="Catalog > Plans > Growth draft > More > Invoice annexes > Add invoice annex: Kind Event table, Event codes 'mission_closed', Rows Aggregated, Aggregate by 'client_name, mission_id', three columns, Show grand total on" ready />
+
+## Annexes on an invoice
+
+Annexes are printed after the invoice pages of the PDF.
+
+* Before finalizing, you can retitle an annex or adjust its cells. Editing an annex freezes the draft: its lines and annexes are no longer recomputed from usage, until you rebuild them from the events.
+* A corrected invoice carries its original's annexes until they are rebuilt.
+* A consolidated invoice carries the annexes of every subscription it merges, titled by plan.
+* An annex reads at most 50,000 events. Past that, the annex says on the document that it was cut short.
+
+<CardGroup cols={2}>
+  <Card title="Manage invoices" icon="file-invoice" href="/invoices/managing-invoices">
+    Drafts, statuses and documents.
+  </Card>
+  <Card title="Sending events" icon="paper-plane" href="/metering/sending-events">
+    The events annexes read.
+  </Card>
+</CardGroup>
+
+To add annexes to your invoices, [talk to us](https://meteroid.com/talk-to-us).

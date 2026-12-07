@@ -1,28 +1,49 @@
 ---
-title: "Credit in the Customer Portal"
-sidebarTitle: "Customer Portal"
-description: "What customers see of their credit, and the self-service actions you can enable."
+title: "Credit in the customer portal"
+sidebarTitle: "Customer portal"
+description: "What customers see of their credit, and the credit actions you let them take."
 ---
 
-Customers see their credit in the [Customer Portal](/customer/customer-portal):
+import { Screenshot } from "/snippets/screenshot.jsx";
 
-* **Overview**: the balance, the usage of the period with a forecast of when the credit runs out, budgets and limits, and alerts when the balance is at zero or an automatic top-up has stopped.
-* **Credit** tab: the balance of each wallet, the next credit and next expiry, the automatic top-up, every grant in the order it is used, and a statement of all movements.
+Customers follow their credit in the [customer portal](/portal/overview), and can buy credit, set up automatic top-up and set their own spend limits when you allow it.
 
-<Frame>
-  <img src="/public/meteroid-credits-portal.png" alt="Credit in the Customer Portal" />
-</Frame>
+## What customers see
 
-## Self-service actions
-
-Go to **Settings > Credit**, section **Customer portal**, pick an invoicing entity and enable:
-
-| Switch | What customers can do |
+| Where | What |
 | --- | --- |
-| **Top-ups** | Buy credit with a saved payment method or a new card |
-| **Automatic top-up** | Top up from a saved card when their balance runs low |
-| **Budgets** | Set their own spend budget and alerts |
+| **Overview** tab | Alerts when the balance is at zero or an automatic top-up has stopped, their limits, and their spend limits with how much of each is used |
+| **Credit** tab | The balance of each wallet, every grant in the order it is used, a statement of all movements, the automatic top-up, **Add credit** and **Redeem a code** |
 
-All three are **off** by default. Top-ups also need a way to pay: an active card provider on the invoicing entity, or a saved card. Automatic top-up needs a saved card. When customers can't buy credit, the portal asks them to contact you instead.
+<Screenshot
+  id="credits/customer-portal/credit-tab"
+  caption="The Credit tab of the portal"
+  shows="Customer portal of Acme, Credit tab: Your credit with a USD balance, the Add credit button, the Automatic top-up section set to On, and the Redeem a code card" ready />
 
-Whatever the settings, customers can always see their balance and usage, see the budgets you set for them, redeem promotion codes, and turn automatic top-up off.
+## Credit actions
+
+Go to **Settings > Customer portal**, section **Account**, group **Credit**:
+
+| Setting | What customers can do |
+| --- | --- |
+| **Top up credit** | Buy credit with a saved payment method or a new card |
+| **Automatic top-up** | Set their own automatic top-up and authorize it |
+| **Spend limits** | Set their own spend limit per currency, alert only, or alert and stop usage |
+| **My product stops usage at a customer's limit** | Offers customers **Alert me and stop my usage** on their spend limits. Turn it on only if your product acts on it (see [Spend limits](/credits/spend-limits#stopping-usage-at-a-limit)) |
+
+Each action is **Allowed** or **Hidden**, and all three are **Hidden** until you change them. The settings apply to every customer of the tenant. To change them for one customer, open the customer page, then **Customer portal** in its details: each action can follow the default or be set for this customer.
+
+Top-ups also need a way to pay: a payment provider on the customer's invoicing entity, or a saved card. When customers can't buy credit, the portal asks them to contact you.
+
+Customer spend limits and automatic top-ups are available from the Scale plan.
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Top-ups" icon="arrow-up" href="/credits/top-ups">
+    Portal top-ups and automatic top-up.
+  </Card>
+  <Card title="Portal policies" icon="sliders" href="/portal/policies">
+    What customers may do with their subscriptions.
+  </Card>
+</CardGroup>

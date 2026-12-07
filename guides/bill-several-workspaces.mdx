@@ -1,0 +1,117 @@
+---
+title: "Bill several workspaces"
+description: "Give each of a customer's workspaces its own plan, its own usage and its own invoice, with seats limited per workspace."
+---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+## The case
+
+Acme uses your product in three workspaces: **Design**, **Marketing** and **Sandbox**. Each team has its own budget, so each workspace needs its own plan, its own seat limit and its own invoice. Your app already tags every API call with the workspace it came from.
+
+## The result
+
+* Design and Marketing are each on **Growth**: $49 a month plus $0.002 per API call, 10 seats.
+* Each workspace's API calls are billed to its own subscription, and each subscription gets its own invoice, with the workspace's name on it.
+* Your app checks seats per workspace: Design can be full while Marketing still has room.
+* Sandbox has no subscription: its calls show as unattributed usage until you decide what to do with them.
+
+In March, Acme's invoices read:
+
+| Invoice | Subscription fee | API calls | Total |
+| --- | --- | --- | --- |
+| Growth, Design | $49.00 | 300,000 × $0.002 = $600.00 | **$649.00** |
+| Growth, Marketing | $49.00 | 120,000 × $0.002 = $240.00 | **$289.00** |
+
+## Steps
+
+<Steps>
+  <Step title="Create the resource type">
+    Go to **Settings > Data model > Resource types** and click **New resource type**. Name it "Workspace" (plural "Workspaces"). Under **Identified by**, add `workspace_id`, the property your events carry, and `ws` if older events use a shorter name. **Add attribute** `environment`, then **Create resource type**. See [Resources](/resources/overview).
+  </Step>
+  <Step title="Store Acme's workspaces">
+    On Acme's customer page, open the **Workspaces** tab and add Design (`ws_design`), Marketing (`ws_marketing`) and Sandbox (`ws_sandbox`, environment `sandbox`). Or, from your app, as each workspace is created:
+
+    ```bash
+    curl -X PUT https://api.meteroid.com/api/v2/customers/acme/resources/workspace/ws_design \
+      -H "Authorization: Bearer $METEROID_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{ "name": "Design", "attributes": { "environment": "production" } }'
+    ```
+  </Step>
+  <Step title="Attribute API calls to the workspace">
+    Open the **API calls** metric in **Catalog > Metrics** and set **Attributed to** to Workspace. The preview shows how much of the last period's usage carries a workspace key. See [Billable metrics](/metering/billable-metrics#attributed-to).
+  </Step>
+  <Step title="Sell Growth per workspace">
+    Open Growth and, on a draft, set **Sold for** to Workspace in its **Entitlements** section. Add a row: **Seats**, **Each workspace**, **Set to** 10. Publish.
+  </Step>
+  <Step title="Subscribe each workspace">
+    On Acme's **Workspaces** tab, open Design's menu and choose **New subscription**: **Subscribed for** is already Design. Pick Growth and create it. Repeat for Marketing.
+  </Step>
+  <Step title="Name the workspace on its invoices">
+    In each subscription's settings, set **Invoice memo**, such as "Workspace: Design". It prints on every invoice of the subscription.
+  </Step>
+</Steps>
+
+<Screenshot
+  id="guides/bill-several-workspaces/workspaces-tab"
+  caption="Acme's workspaces, each with its subscription"
+  shows="Customer Acme > Workspaces tab: rows Design (ws_design) on Growth, Marketing (ws_marketing) on Growth, Sandbox (ws_sandbox, environment sandbox) with no subscription and its row menu open on New subscription" ready />
+
+Invoices do not name the workspace by themselves: the memo is how the customer's teams tell them apart.
+
+## Send events and check seats
+
+Events keep the shape they had: `workspace_id` in the properties routes them.
+
+```json
+{
+  "event_id": "req_7f3a91",
+  "code": "api_call",
+  "customer": "acme",
+  "timestamp": "2026-03-14T09:30:00Z",
+  "properties": { "workspace_id": "ws_design" }
+}
+```
+
+Before adding a member to Design, check its seats, naming the workspace:
+
+```bash
+curl -X POST https://api.meteroid.com/api/v2/customers/acme/entitlements/check \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "feature": "seats", "resource": { "type": "workspace", "key": "ws_design" } }'
+```
+
+See [Gate features and limits](/guides/gate-features-and-limits) for the full check-and-report loop.
+
+## What to watch
+
+* **Unattributed usage.** Sandbox's 15,000 calls, and any call without `workspace_id`, appear in Acme's **Unattributed usage** section. Subscribe Sandbox, or add a subscription for the whole customer that prices API calls to bill them. See [Usage attribution](/resources/usage-attribution#unattributed-usage).
+* **One subscription per workspace.** To move Design to another plan, change its subscription's plan; a second Growth subscription for Design over the same dates is refused.
+* **Fixed once active.** A subscription's workspace cannot change once it is active. To bill a workspace that replaces another, end one subscription and start the other.
+
+## Variations
+
+**One invoice for all workspaces.** With [invoice consolidation](/invoices/consolidation), subscriptions that renew on the same day are merged into one invoice. Drafts merge only when their purchase orders match, so name workspaces with the memo rather than separate purchase orders.
+
+**A platform fee for the whole customer.** Add a subscription for Acme itself (**Subscribed for** Customer) with a monthly platform fee. It also bills usage of metrics attributed to the customer, and, if its plan prices API calls, the calls no workspace subscription bills.
+
+**A cap across all workspaces.** On the customer's own plan, or as a customer override, add **Seats**, **Across all workspaces**, **Set to** 50. Each workspace keeps its 10, and a check passes only while Acme has fewer than 50 seats in total. See [Entitlements](/entitlements/overview#per-customer-or-per-workspace).
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Resources" icon="cubes" href="/resources/overview">
+    Resource types, keys and attributes.
+  </Card>
+  <Card title="Usage attribution" icon="sitemap" href="/resources/usage-attribution">
+    How each event finds the subscription that bills it.
+  </Card>
+  <Card title="Checking access" icon="shield-check" href="/entitlements/checking-access">
+    Checks for a workspace, and which subscription decides.
+  </Card>
+  <Card title="Invoice consolidation" icon="file-invoice" href="/invoices/consolidation">
+    Merge a customer's invoices into one.
+  </Card>
+</CardGroup>

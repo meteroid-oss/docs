@@ -64,10 +64,12 @@ storage. Use it to try Meteroid or for a small installation. For production, pre
     ```
 
     The first start downloads the images and runs the database migrations, which takes a few
-    minutes. Follow it with `docker compose logs -f meteroid-api`.
+    minutes. Follow it with `docker compose logs -f meteroid-api`. The worker and the web app
+    start once the API reports healthy. Its healthcheck leaves the migrations up to an hour
+    (`start_period: 3600s`) before failed checks count, for upgrades of large databases.
 
-    The default images are Meteroid Enterprise, free for companies under 50 employees and €2M in
-    annual revenue (see [Editions](/self-hosting/editions)). For the open-source images, start with
+    The default images are the official images, free for companies under 50 employees and €2M in
+    annual revenue (see [Editions](/self-hosting/editions)). For the Community Edition images, start with
     `docker compose -f docker-compose.yml -f docker-compose.oss.yml up -d`, or set
     `COMPOSE_FILE=docker-compose.yml:docker-compose.oss.yml` in `.env`.
   </Step>
@@ -98,9 +100,8 @@ reachable from the internet, restrict them with a firewall, or remove their `por
 
 Compose passes to each container only the variables listed under its `environment:` in
 `docker-compose.yml`; a variable that is only in `.env` is not seen by Meteroid. Optional
-settings (S3 storage, Redis, SMTP, Google sign-in, outbound webhooks, OpenTelemetry) are listed
-there, commented
-out. To use one, uncomment its lines in both `meteroid-api` and `meteroid-worker`, then set the
+settings (S3 storage, Redis, SMTP, Google sign-in, outbound webhooks, exchange rates, the
+authenticator app name, OpenTelemetry) are listed there, commented out. To use one, uncomment its lines in both `meteroid-api` and `meteroid-worker`, then set the
 values in `.env`. For a setting that is not listed, such as `LICENSE_KEY`, add a line to the
 `environment:` of both services.
 
@@ -112,13 +113,46 @@ See the [configuration reference](/self-hosting/configuration) for every setting
 With the default `file://` object storage, the API and the worker share the `object_store_data`
 volume.
 
+## Use a private or air-gapped registry
+
+By default, the images come from their upstream registries. To pull them from a registry you run,
+copy the images into it, then set in `.env`:
+
+| Variable | Default | Images |
+|---|---|---|
+| `METEROID_REGISTRY` | `ghcr.io/meteroid-oss` | Meteroid and its PostgreSQL image. Includes the `meteroid-oss` namespace, no trailing slash. |
+| `DOCKERHUB_REGISTRY` | `docker.io` | ClickHouse and Alpine. |
+| `REDPANDA_REGISTRY` | `docker.redpanda.com` | Redpanda. |
+
+`docker compose config --images` lists the images to copy.
+
+## Run without internet access
+
+An installation with no outgoing internet access needs two changes, in both `meteroid-api` and
+`meteroid-worker`:
+
+- Uncomment `METEROID_TELEMETRY=off`, so the worker does not try to send the
+  [telemetry report](/self-hosting/telemetry).
+- Uncomment the exchange rates lines and set `METEROID_RATES_URL` to a rates API you host. The
+  API reads it at its first start to load historical rates, and every hour for the current ones
+  unless `OPENEXCHANGERATES_API_KEY` is set. When it cannot be reached, the API logs a warning,
+  starts anyway and retries the historical rates at its next start. See
+  [Configuration](/self-hosting/configuration) for the API it must mirror.
+
+An installation of the official images that is offline also needs an [offline license](/self-hosting/editions#activate-it)
+for its licensed features.
+
 ## Update Meteroid
 
-[Back up](#backups) the database first: an upgrade cannot be undone except by restoring a
-backup. Take `docker/deploy` from the tag of the new release if its files changed, reapply your
-changes to `docker-compose.yml`, then:
+Upgrades are forward-only: an upgrade cannot be undone except by restoring a backup. Take
+`docker/deploy` from the tag of the new release if its files changed, and reapply your changes to
+`docker-compose.yml`. Then stop the API and the worker, so no process of the previous release
+reads the database while the new one migrates it, [back up](#backups) the database, and start the
+new release:
 
 ```bash
+docker compose stop meteroid-api meteroid-worker
+docker compose exec -T meteroid-db pg_dump -U meteroid -Fc meteroid > meteroid-before-upgrade.dump
 docker compose pull
 docker compose up -d --remove-orphans
 ```

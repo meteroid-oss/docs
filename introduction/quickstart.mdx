@@ -1,0 +1,123 @@
+---
+title: "Quickstart"
+description: "Go from sign-up to a first invoice in a Development tenant: business details, payments, a metric, a plan, a customer, a subscription and usage events."
+---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+This guide bills a first customer end to end, safely: everything happens in a **Development** tenant, with test payment keys and customer emails going to your team only. It takes about 20 minutes. When it works, follow [Go live](/guides/go-live) to bill for real.
+
+The example: a plan "Growth" at $49.00 a month plus $0.002 per API call, for the customer "Acme".
+
+## 1. Sign up and open your Development tenant
+
+Sign up at [app.meteroid.com](https://app.meteroid.com/registration), then enter your company's trade name, country, accounting currency and invoice language. Meteroid creates your organization with a **Development** tenant, where you work in this guide, and a **Sandbox** tenant with sample data to explore.
+
+The tenant switcher at the top left shows which tenant you are in. The **Launch pad** on **Home** tracks the same steps as this guide.
+
+## 2. Check your business details
+
+Go to **Settings > Business details**. These are the legal name, address, tax numbers and bank details printed on every invoice. Fill them in now, so the invoices you test look like the real ones. See [Business details](/settings/business-details).
+
+## 3. Connect a payment provider in test mode
+
+Go to **Settings > Integrations** and connect your payment provider (Stripe, GoCardless, Mollie or Stancer) with its **test** keys. A Development tenant accepts test keys only. To try payments without any provider account, connect the **Test gateway** instead: it simulates successful and declined payments.
+
+Then, in **Settings > Payment methods**, choose what customers can pay with: card, direct debit or bank transfer. See [Payment methods](/settings/payment-methods).
+
+## 4. Create a billable metric
+
+Skip this step if you only charge fixed fees or seats.
+
+Go to **Catalog > Metrics** and register a new metric:
+
+| Field | Example |
+| --- | --- |
+| **Metric name** | API calls |
+| **Event Code** | `api_call` (the `code` your events will carry) |
+| **Aggregation type** | Count |
+
+The preview on the right shows matching events as soon as you send some. See [Billable metrics](/metering/billable-metrics).
+
+## 5. Create a plan
+
+<Steps>
+  <Step title="Create the plan">
+    Go to **Catalog > Plans > New plan**. Name it "Growth", keep **Paid** selected, and click **Create plan**. The plan opens as a draft.
+  </Step>
+  <Step title="Add a fixed fee">
+    Click **Add a product**, choose a fixed fee billed every month, and set $49.00.
+  </Step>
+  <Step title="Add a usage charge">
+    Click **Add a product** again, choose usage, pick the "API calls" metric, and set a per-unit price of $0.002.
+  </Step>
+  <Step title="Publish">
+    Click **Review & publish**. Only published plans can be subscribed to.
+  </Step>
+</Steps>
+
+<Screenshot
+  id="introduction/quickstart/plan-draft"
+  caption="A plan with a fixed fee and a usage charge"
+  shows="Catalog > Plans > Growth, draft: a $49.00 monthly fixed fee and an API calls usage charge at $0.002 per unit, Review & publish button visible" ready />
+
+See [Plans](/pricing/plans) and [Charges](/pricing/charges).
+
+## 6. Add a customer
+
+Go to **Customers** and create "Acme" with a billing email, a billing address and the currency USD. Give it an **alias**, such as `acme`: your product can then send events with `acme` instead of Meteroid's id. See [Managing customers](/customers/managing-customers).
+
+<Tip>
+  Use your own email as the billing email. In a Development tenant, customer emails go only to your team, so you see exactly what Acme would receive.
+</Tip>
+
+## 7. Start a subscription
+
+Go to **Billing > Subscriptions > New subscription**, choose Acme and the plan Growth, start it today, and create it. Meteroid bills the $49.00 fee in advance and counts API calls over the month. See [Creating a subscription](/subscriptions/creating-a-subscription).
+
+## 8. Send usage events
+
+Create a secret key under **Developers > API keys**, then send events to the REST API:
+
+```bash
+curl -X POST https://api.meteroid.com/api/v2/events/ingest \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "events": [
+      { "event_id": "evt_0001", "code": "api_call", "customer": "acme" },
+      { "event_id": "evt_0002", "code": "api_call", "customer": "acme" }
+    ]
+  }'
+```
+
+Each event needs a unique `event_id`: a copy sent again with the same `event_id` is ignored. The events appear under **Developers > Events**, and on the metric's preview. See [Sending events](/metering/sending-events).
+
+## 9. See the invoice
+
+Open **Billing > Invoices**. The current period's invoice for Acme is a **draft**, updated as usage arrives. With 10,000 API calls sent:
+
+| Line | Amount |
+| --- | --- |
+| Growth, monthly fee | $49.00 |
+| API calls, 10,000 × $0.002 | $20.00 |
+| **Total** | **$69.00** |
+
+Usage is billed in arrears, so the $20.00 lands on the invoice that closes the month, alongside the next month's $49.00 fee. Meteroid finalizes the invoice at the end of the period, numbers it and sends it. See [Managing invoices](/invoices/managing-invoices).
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Go live" icon="circle-check" href="/guides/go-live">
+    Move from Development to Production.
+  </Card>
+  <Card title="How Meteroid works" icon="map" href="/introduction/how-meteroid-works">
+    The objects behind what you just built.
+  </Card>
+  <Card title="Check access" icon="lock-open" href="/entitlements/checking-access">
+    Gate features and limits from your product.
+  </Card>
+  <Card title="Customer portal" icon="app-window" href="/portal/overview">
+    Let Acme pay, see invoices and manage their plan.
+  </Card>
+</CardGroup>

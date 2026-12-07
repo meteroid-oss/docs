@@ -1,0 +1,175 @@
+---
+title: "Features"
+description: "Create the features your product checks, choose how limits are counted, and decide what happens when a customer reaches one."
+---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+A feature is one thing your product checks: whether a customer has SSO, their data retention, how many seats a workspace may have. You create it once in the catalog, then plans, add-ons and overrides grant it. This page covers creating features and the rules a limit follows.
+
+## Create a feature
+
+<Steps>
+  <Step title="Open the form">
+    Go to **Catalog > Features** and click **New feature**.
+  </Step>
+  <Step title="Name it">
+    Fill **Name**. The **Code** is suggested from it: it is what your code checks, and it cannot change later.
+  </Step>
+  <Step title="Choose its type">
+    Pick a **Feature type**: **On/off**, **Value** or **Usage limit**, then fill its section below.
+  </Step>
+  <Step title="Choose where it applies">
+    If you have [resource types](/resources/overview), set **Applies per**: **Customer**, or a type such as **Workspace**.
+  </Step>
+  <Step title="Save">
+    Click **Create feature**. Then add its defaults, or grant it in plans and add-ons.
+  </Step>
+</Steps>
+
+| Field | Notes |
+| --- | --- |
+| **Description (optional)** | For your team |
+| **Product** | The product it belongs to, or **All products**. A plan that includes the product includes the feature |
+| **Group (optional)** | Features of one product with the same group are listed together, such as "API limits" |
+
+<Screenshot
+  id="entitlements/features/create-feature"
+  caption="Creating a usage limit"
+  shows="Catalog > Features > New feature: name 'Seats', Feature type Usage limit selected, Unit 'seats', How usage is counted By your app, Alerts at 80, 100, Applies per Workspace" ready />
+
+## Values
+
+A **Value** feature has a **Type**:
+
+| Type | Holds | Options |
+| --- | --- | --- |
+| **Number** | A number, such as 90 | **Unit** ("days"); **Higher is better**, off for something like a latency |
+| **Text** | Free text | |
+| **Select** | One option from a list | **Options**; **Ordered** when later options are better ("Bronze, Silver, Gold") |
+| **JSON** | Any JSON | |
+
+Ordered values (numbers, ordered selects) can be raised and capped by overrides. Text, JSON and unordered selects can only be **Set to**.
+
+## Limits
+
+A **Usage limit** has a **Unit** ("seats") and a way of counting, under **How usage is counted**:
+
+| Counted | What Meteroid compares to the limit | Use it for |
+| --- | --- | --- |
+| **From usage events** | A billable metric over the current window | API calls, tokens, builds per month |
+| **By your app** | A count your app reports, or sends with each check | Seats, projects, dashboards: things that exist |
+| **From credits** | The customer's balance in a credit unit | "600 credits left" on a prepaid allowance |
+
+The counting, the metric and the credit unit are fixed once the feature is created.
+
+### Counted from usage events
+
+Pick the **Metric**. A limit per workspace needs a metric [attributed to](/metering/billable-metrics#attributed-to) Workspace: otherwise the form warns, and offers **Attribute to workspace** or **Apply per customer**.
+
+| Setting | Options |
+| --- | --- |
+| **Resets** | **Each billing period** (each calendar month for a customer without a subscription), **On calendar boundaries**, **Every period from activation**, **Over the last period** (a sliding window), **Never** |
+| **Every** | For calendar, fixed and sliding windows: a number of hours, days, weeks, months or years |
+| **When the limit is reached** | **Deny access** or **Allow overage** |
+| **Grace (%)** | With **Deny access**: extra usage allowed before checks deny |
+| **Alerts at (%)** | Percentages of the limit that send an alert, such as 80, 100 |
+
+### Counted by your app
+
+Your app tells Meteroid the count: report it when it changes, or pass it with each check. See [Report counts from your app](/entitlements/checking-access#report-counts-from-your-app). The count never resets. At the limit, checks deny new items; what exists stays. Only **Alerts at (%)** is set.
+
+### Counted from credits
+
+Pick the **Credit unit**. The limit is the customer's balance in that unit: what plans include, credit packs and top-ups add, and priced usage spends. Rows grant it on or off, never an amount, and it applies per customer.
+
+**When the limit is reached** is **Deny access** (checks refuse, and usage priced in the unit stops at zero) or **Allow overage** (usage continues and is invoiced past zero). All features counted from one credit unit make the same choice. **Deny access** needs the Enterprise edition. See [Prepaid credit](/credits/overview).
+
+### Per seat
+
+For a limit that grows with seats ("5 projects per seat"), open the feature and set **Limit counted** to **Per seat** (or another managed quantity) instead of **Per subscription**. The plan's value is then multiplied by the seats the subscription holds; add-ons and overrides stay absolute.
+
+## At the limit
+
+**Deny access.** Checks answer "not allowed" once usage passes the limit plus grace. Meteroid does not stop the usage itself: events your app still sends are recorded, and billed if the plan prices the metric.
+
+**Example.** **API calls**: 1,000,000 a month, **Deny access**, **Grace (%)** 10, **Alerts at (%)** 80, 100.
+
+| Usage this month | Check answer | Alert |
+| --- | --- | --- |
+| 800,000 | Allowed | 80% reached |
+| 1,000,000 | Allowed, within grace | 100% reached |
+| 1,100,000 | Refused, `limit_reached` | |
+
+**Allow overage.** Checks keep allowing and flag the request `in_overage`. Usage past the limit is billed only if the plan prices the metric, for instance with a usage charge whose first 1,000,000 calls are free.
+
+A plan can override a feature's policy on its own row, for instance **Allow overage** on Enterprise while every other plan denies. Customer overrides that only change the number keep the plan's policy.
+
+## Alerts
+
+When usage crosses a percentage in **Alerts at (%)**, Meteroid sends the webhook `entitlement.usage_threshold_reached`, and `entitlement.limit_reached` at 100%. Each alert names the customer, the feature, the level (the customer, or the workspace) and the usage. Alerts are sent once per window. They come with the Enterprise edition, on every Meteroid Cloud plan.
+
+## Defaults
+
+A feature can grant a value before any plan does. Open the feature, then **Defaults**:
+
+| Reaches | Who gets it |
+| --- | --- |
+| **Everyone** | Every customer, with or without a subscription |
+| **Holders of this product** | Customers whose subscription includes the feature's product |
+
+Use defaults for a baseline ("every workspace gets 3 seats") that plans raise. The **Used by** tab lists the plans, add-ons and overrides that grant the feature.
+
+## Status
+
+| Status | Effect |
+| --- | --- |
+| **Active** | Granted as configured |
+| **Disabled** | Every customer loses access while it is off. Settings stay; **Enable** restores them |
+| **Archived** | Customers lose access, the feature and its rows are hidden, and its code is free for a new feature. **Restore** brings it back as it was |
+
+A feature's level (**Applies per**) cannot change while entitlements use it: remove them first.
+
+## API
+
+```bash
+curl -X POST https://api.meteroid.com/api/v2/features \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "code": "seats",
+    "name": "Seats",
+    "type": { "type": "limit", "counted_by": "app" },
+    "unit": "seats",
+    "applies_per": "workspace",
+    "defaults": [
+      { "feature": "seats", "value": { "type": "limit", "limit": "3" }, "reach": "everyone" }
+    ]
+  }'
+```
+
+| Field | Values |
+| --- | --- |
+| `type` | `{ "type": "boolean" }`; `{ "type": "value", "value_type": "number" \| "text" \| "select" \| "json", … }`; `{ "type": "limit", "counted_by": "events" \| "app" \| "credits", "metric", "credit_unit", "per_unit_of", "policy" }` |
+| `policy` | `resets` (`billing_cycle`, `calendar`, `fixed_window`, `sliding_window`, `never`), `at_limit` (`deny`, `allow_and_bill`, `deny_new`), `grace_percent`, `threshold_percents` |
+| `applies_per` | A resource type code; left out for the customer |
+| `defaults[]` | Rows granted before any plan; `reach` is `held` (default) or `everyone` |
+
+`PATCH /api/v2/features/{code}` updates it; `…/disable`, `…/enable`, `…/archive` and `…/unarchive` change its status.
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Entitlements overview" icon="key" href="/entitlements/overview">
+    Sources, effects and how values combine.
+  </Card>
+  <Card title="Granting access" icon="gift" href="/entitlements/granting-access">
+    Grant features in plans, add-ons and overrides.
+  </Card>
+  <Card title="Checking access" icon="shield-check" href="/entitlements/checking-access">
+    Check features and report counts from your app.
+  </Card>
+  <Card title="Spend limits" icon="gauge" href="/credits/spend-limits">
+    Cap what a customer spends on usage.
+  </Card>
+</CardGroup>

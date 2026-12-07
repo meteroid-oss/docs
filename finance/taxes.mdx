@@ -1,0 +1,140 @@
+---
+title: "Taxes"
+description: "Choose how each invoicing entity calculates tax, classify your products, add custom rates, and set customers' tax details."
+---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+Meteroid works out the tax on every invoice line from three things: the invoicing entity's method, the product's tax category, and the customer's tax details and address. An EU seller can let Meteroid apply EU VAT automatically, reverse charge and exports included; anyone can set their own rates by product category and customer location.
+
+
+## How tax is decided
+
+Tax is set per invoicing entity. Its **Method** is the gate: with **No tax**, nothing is taxed. Otherwise each line takes the first rule that applies:
+
+| Order | Rule | Result |
+| --- | --- | --- |
+| 1 | The customer is exempt or reverse-charged | No tax on the line, with the legal mention. Intra-EU B2B reverse charge is derived from the VAT number. |
+| 2 | The product's category is **Non-taxable / exempt** | No tax, whatever the method or custom rates. |
+| 3 | A custom rate targets the line's category and matches the customer's location | That rate. Under **Automatic EU VAT** it replaces the calculated VAT. |
+| 4 | Otherwise | **Manual**: the customer's own rates, else no tax. **Automatic EU VAT**: the statutory rate for the case. |
+
+The same ladder is in the app, behind **How is tax decided?** next to the method.
+
+**Example.** A French invoicing entity on **Automatic EU VAT** bills Growth at €1,000 a month, in the **Digital services** category, to three customers:
+
+| Customer | Case | Tax | Total |
+| --- | --- | --- | --- |
+| Acme France, Paris | Domestic | 20% = €200.00 | €1,200.00 |
+| Acme GmbH, Berlin, VAT number verified | Intra-EU B2B: reverse charge | €0.00, with the reverse-charge mention | €1,000.00 |
+| Acme Inc, Delaware | Outside the EU: export | €0.00, with the export mention | €1,000.00 |
+
+## Set the method
+
+<Steps>
+  <Step title="Open tax settings">
+    Go to **Settings > Billing > Taxes** and pick the invoicing entity.
+  </Step>
+  <Step title="Choose the method">
+    Under **Tax calculation**, set **Method**.
+  </Step>
+  <Step title="Set the defaults">
+    Pick a **Default product tax category** and decide on **Require a valid tax ID for reverse charge**.
+  </Step>
+</Steps>
+
+<Screenshot
+  id="finance/taxes/tax-calculation"
+  caption="Tax settings of an invoicing entity"
+  shows="Settings > Billing > Taxes for a French entity: Tax calculation with Method Automatic EU VAT, Default product tax category Digital services, Require a valid tax ID for reverse charge on, the How is tax decided? link, then the Overrides and Product tax categories sections" ready />
+
+| Setting | Meaning |
+| --- | --- |
+| **Method** | **No tax**: nothing is taxed; custom rates and customer settings are ignored. **Manual — custom rates only**: each line takes the customer's own rate or a matching custom rate, otherwise no tax. **Automatic EU VAT**: Meteroid applies EU VAT (EU sellers only). |
+| **Default product tax category** | Used for lines whose product has no category. |
+| **Require a valid tax ID for reverse charge** | Reverse charge applies only once the customer's VAT number passes VIES; until then their country's standard rate applies. Off, a well-formed VAT number is enough. |
+
+### Automatic EU VAT
+
+* A customer is a business when its VAT number is well formed (and, with the setting above, verified in VIES). Without one, it is a consumer.
+* Domestic sales take your country's rate.
+* Sales to EU businesses are reverse-charged.
+* Sales to EU consumers take the customer's country rate, within the EU distance-selling threshold.
+* Sales outside your VAT territory are zero-rated exports.
+
+## Product tax categories
+
+A category says what a product is for tax. Meteroid ships three, marked **Built-in**:
+
+| Category | Tax |
+| --- | --- |
+| **Digital services** | Standard rate. SaaS, software, electronically supplied services. |
+| **Physical goods** | Standard rate. |
+| **Non-taxable / exempt** | Never taxed, under any method. |
+
+Add your own under **Product tax categories** (such as Training), optionally under a **Parent category**. Then set each product's category in **Catalog > Products** > the product > **Tax category**. **Entity default** uses the entity's default category.
+
+## Custom rates
+
+The section is called **Custom rates** under **Manual** and **Overrides** under **Automatic EU VAT**. Under Manual a custom rate sets the tax; under EU VAT it replaces the calculated VAT.
+
+| Field | Meaning |
+| --- | --- |
+| **Name** | Printed on the invoice, such as "US sales tax". |
+| **Applies to** | The product tax category it targets. |
+| **Rate by customer location** | One or more rules: a country (or **Any country**), an optional region, and a rate. A region beats a country, and a country beats **Any country**. |
+| **Accounting code** | Carried onto the invoice's tax breakdown, such as `SALES_US`. Required and unique. |
+
+Rules match the customer's destination: its shipping address when it has one, otherwise its billing address. If no rule matches, the line falls through to the method.
+
+**Example.** On **Manual**, a rate "US sales tax" on **Digital services**: United States, region NY, 8.875%. Acme Inc in New York is billed $1,000.00 + $88.75 = $1,088.75. A customer in Texas matches no rule and pays no tax.
+
+## Customer tax fields
+
+On a customer's **Tax information**:
+
+| Field | Meaning |
+| --- | --- |
+| **VAT number** | Checked for format, then in VIES. Drives B2B and reverse charge. |
+| **Registration number**, **Buyer reference** | Printed on invoices. |
+| E-invoicing scheme and address | For [e-invoicing](/invoices/managing-invoices#e-invoicing). |
+| **Advanced tax settings** > **Custom taxes** | The customer's own rates. Several add up, for TPS and TVQ in Canada or CGST and SGST in India. |
+| **Advanced tax settings** > **Tax override** | **Automatic (engine)** (default), **Exempt** (no tax on any line) or **Reverse charge** (the customer accounts for the tax). |
+| **Exemption reason** | With Exempt or Reverse charge: printed on the customer's invoices and credit notes, as EU law requires. |
+
+**Tax override** is hidden when the customer has custom taxes, which then decide its tax entirely. See [Manage customers](/customers/managing-customers).
+
+## VAT number validation
+
+A VAT number is checked for format, then validated against VIES in the background and re-checked periodically. The customer page shows **VIES verified**, **Not in VIES**, **Unverified** (VIES could not answer; it retries) or **Verifying…**. Meteroid keeps what VIES returns (date, registered name and address) as evidence for reverse charge.
+
+An unanswered check is not a failure. Whether it blocks reverse charge depends on **Require a valid tax ID for reverse charge**.
+
+## Legal mentions on documents
+
+When a document carries no tax (reverse charge, exemption, export), Meteroid prints the statutory mention for the seller's jurisdiction, in the document's [language](/invoices/managing-invoices#invoice-language). You configure nothing.
+
+* Reverse charge: "VAT to be accounted for by the customer (Article 196 of Directive 2006/112/EC)."
+* Export: the provision for a business or a consumer customer, which differ.
+* Exemption: the heading plus the customer's **Exemption reason**.
+
+EU sellers get the EU VAT Directive wording, and national citations and registration labels (*UID-Nummer*, *NIF*, *CNPJ*…) where Meteroid has them. A seller outside the EU never gets EU wording. Tax rows are labelled in the document's language: *USt.* on a German invoice, *MWST* for a Swiss seller.
+
+<Note>
+  Meteroid makes a document say the right thing. It does not replace a country's issuing rules: a Portuguese seller still needs certified software with ATCUD and QR code; a Brazilian sale still needs an NF-e or NFS-e.
+</Note>
+
+## Rules
+
+* Tax is set per invoicing entity: configure each one.
+* **Automatic EU VAT** is offered only to entities based in the EU.
+* Tax reports (VAT return, EC Sales List, sales by rate) are in [Finance exports](/finance/exports).
+
+<CardGroup cols={2}>
+  <Card title="Finance exports" icon="file-export" href="/finance/exports">
+    VAT return, EC Sales List and sales by rate.
+  </Card>
+  <Card title="Manage customers" icon="users" href="/customers/managing-customers">
+    Where customers' tax fields are set.
+  </Card>
+</CardGroup>

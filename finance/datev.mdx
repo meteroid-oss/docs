@@ -1,0 +1,91 @@
+---
+title: "DATEV"
+description: "Export a month of invoices, credit notes, payments and refunds as a DATEV booking batch, with its customers file, for your tax adviser."
+---
+
+import { Availability } from "/snippets/availability.jsx";
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+<Availability plan="Scale" />
+
+German and Austrian companies usually keep their books in DATEV, through their tax adviser. Meteroid exports each month as a DATEV booking batch: every invoice, credit note, payment and refund booked on the right accounts, with the customers file to import first. Your adviser imports both into DATEV Rechnungswesen instead of typing invoices in by hand.
+
+
+## How it works
+
+* DATEV is offered to invoicing entities based in Germany or Austria.
+* Each invoicing entity maps to one DATEV client (Mandant) of your tax adviser (Berater).
+* Invoices book on the chart's automatic revenue accounts, so DATEV derives the VAT. Payments and refunds book between the customer's account and a clearing account.
+* A customer gets its own account number at its first export and keeps it.
+
+**Example.** Acme GmbH, on SKR 03, bills a customer €1,000 + 19% VAT = €1,190 on May 3, paid by card on May 10. This customer is exported for the first time, so it gets account 10000. The May batch holds:
+
+| Booking | Amount | Debit | Credit |
+| --- | --- | --- | --- |
+| Invoice of May 3 | €1,190.00 | 10000 (customer) | 8400 (revenue 19%) |
+| Payment of May 10 | €1,190.00 | Payments clearing account | 10000 (customer) |
+
+DATEV splits the €1,190.00 on 8400 into €1,000.00 of revenue and €190.00 of VAT.
+
+## Set up DATEV
+
+<Steps>
+  <Step title="Open the DATEV settings">
+    Go to **Settings > Finance > Accounting**, open the **DATEV** tab and pick the invoicing entity.
+  </Step>
+  <Step title="Fill in the client">
+    Enter the fields below, with your tax adviser's numbers.
+  </Step>
+  <Step title="Save">
+    Save. **Monthly export** takes you to the export.
+  </Step>
+</Steps>
+
+<Screenshot
+  id="finance/datev/settings"
+  caption="DATEV settings of a German entity"
+  shows="Settings > Finance > Accounting > DATEV for a German invoicing entity: Consultant and client number filled, Chart of accounts SKR 03, Account length 4, Fiscal year starts in January, First customer account 10000, the Monthly export link" ready />
+
+| Setting | Meaning |
+| --- | --- |
+| **Consultant and client number** | Beraternummer and Mandantennummer, from your tax adviser. |
+| **Chart of accounts** | **SKR 03** or **SKR 04**. Invoices book on its automatic revenue accounts (8400 or 4400 for 19% VAT). |
+| **Account length** | Digits of a general ledger account in this client; customer accounts have one more. The chart's default accounts need 4. |
+| **Fiscal year starts in** | The month the client's fiscal year starts. |
+| **First customer account** | Customers are numbered from here at their first export, and keep their number. 10000 by default. |
+| **Payments clearing account** | Where payments and refunds are booked against the customer. The chart's Geldtransit account by default. |
+| **Customer advances** | The account for prepaid credit sold, whose VAT is due when the credit is used. |
+| **Lock exported batches** | Festschreibung: locked bookings can no longer be changed in DATEV. Usually left to your tax adviser. |
+
+## Export a month
+
+<Steps>
+  <Step title="Open Exports">
+    Go to **Finance > Exports** and pick the invoicing entity.
+  </Step>
+  <Step title="Pick one month">
+    Select a single month. With several months selected, the button reads **Pick a single month**.
+  </Step>
+  <Step title="Download">
+    On **DATEV booking batch**, click **Download**. You get the booking batch and the customers file, in DATEV CSV (Windows-1252).
+  </Step>
+</Steps>
+
+Send both files to your tax adviser: the customers file is imported first. A message reports how many bookings were exported. Anything your adviser should know (a booking Meteroid could not place, for example) is listed under **For your tax adviser**.
+
+If the entity is not set up yet, the row shows **Set up DATEV**.
+
+## Rules
+
+* Only German and Austrian invoicing entities see DATEV.
+* One month per batch.
+* A customer's account number never changes once exported.
+
+<CardGroup cols={2}>
+  <Card title="Finance exports" icon="file-export" href="/finance/exports">
+    The other files for your accountant.
+  </Card>
+  <Card title="Taxes" icon="landmark" href="/finance/taxes">
+    How the VAT on invoices is decided.
+  </Card>
+</CardGroup>

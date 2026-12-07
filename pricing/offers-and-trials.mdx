@@ -1,0 +1,190 @@
+---
+title: "Offers and trials"
+description: "Give new subscriptions a trial, a discount, credit, features or an add-on, from a plan's start offer, the offer catalog or a one-off gift."
+---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+An offer is what a subscription gets on top of its plan: a free trial, and grants such as a discount, credit, a feature or an add-on for a while. Each plan can have a **start offer** given to every new subscription. Reusable offers live in **Catalog > Offers**, where you can give them to a subscription or attach them to a coupon code.
+
+## What an offer holds
+
+| Part | Choices |
+| --- | --- |
+| **Trial** | A free trial of a set length (or, on a free plan, a reverse trial) |
+| **Gives** | Any number of grants: **Discount**, **Credit**, **Feature**, **Add-on** |
+| **Who can get it** | **No limit**, or **Once per customer** for this offer, the plan or the product family |
+
+### Grants
+
+| Grant | What it gives | Window |
+| --- | --- | --- |
+| **Discount** | A percentage or an amount off, on the whole invoice or chosen add-ons | Months, or forever, from the billing start |
+| **Credit** | Promotional credit that **Pays for** the customer (any subscription) or **This subscription** (ends with it) | Days, months or forever |
+| **Feature** | Access to a feature, or a higher limit | Days, months, until the trial ends, or forever |
+| **Add-on** | An add-on for free, then **Removed** or **Kept** at its catalog price | Until the trial ends, or months |
+
+Each window counts from **The start** of the subscription or its **Billing start** (the end of a free trial). Credit is promotional: it comes off after coupons and before tax. See [Promotional credit](/credits/promotional-credit).
+
+## Example: a trial with a launch discount
+
+Growth costs $100 a month. Its start offer gives a 14-day trial, 20% off for 3 months and $50 of credit. A customer subscribes on January 1.
+
+| Date | Invoice |
+| --- | --- |
+| January 1 to 14 | Trial: nothing billed, usage included |
+| January 15 | $100.00 − 20% = $80.00, then $50.00 of credit: **$30.00** before tax |
+| February 15, March 15 | $80.00 each |
+| April 15 | $100.00 |
+
+The billing day follows the trial: the customer is billed on the 15th. Billed on the 1st instead, the January 15 invoice covers January 15 to 31, prorated, and the next ones fall on the 1st. The discount's 3 months count from the first paid period.
+
+## Trials
+
+Trials are free: nothing is billed during the trial, usage included. Set the trial in a plan's **Start offer** or in a catalog offer.
+
+| Field | Description |
+| --- | --- |
+| **Length** | In days, 1 to 3,650 |
+| **Features of** | **This plan**, or another plan whose features the customer gets during the trial |
+| **Card at sign-up** | **Required** (checkout collects a card) or **Optional** (can start without one). Applies to checkout, sign-up and the pricing page |
+| **At the end** | **Convert** (billing starts), **Decide at the end** (waits for your team), **Cancel** (ends with the trial), **Switch plan** |
+| **If it can't be charged automatically** | With **Convert**, when no payment method is on file: **Await payment** (invoice issued, paused until paid), **Cancel**, **Convert** (active, its first invoice unpaid), **Switch plan** |
+
+What a trial does is fixed when it starts: editing the offer or the plan later never changes a running trial.
+
+<Note>
+  To charge a reduced price at the start instead of nothing, use a discount grant or an [intro phase](/pricing/phases).
+</Note>
+
+### Reverse trials
+
+On a free plan, the start offer is a **Reverse trial**: new customers get the features of a paid plan for a while (**Features of**), then fall back to the free plan's features. Nothing is billed, and no card is asked.
+
+### Extend or end a trial
+
+From the API, `POST /api/v2/subscriptions/{id_or_external_id}/trial/extend` moves the trial's end, and `…/trial/end` ends it now, applying its end action. Grants counted from the billing start move with it. Webhooks `subscription.trial_ending_soon` (7 days ahead) and `subscription.trial_ended` let you notify the customer.
+
+## A plan's start offer
+
+<Steps>
+  <Step title="Open the plan">
+    Open the plan and, under **More for this plan**, click **Start offer**.
+  </Step>
+  <Step title="Set the trial">
+    Turn on **Trial** (**Reverse trial** on a free plan) and fill in its fields.
+  </Step>
+  <Step title="Add grants">
+    Under **Also gives**, add a discount, credit, feature or add-on.
+  </Step>
+  <Step title="Save">
+    Click **Add start offer**. Or pick an offer from the catalog instead of defining one.
+  </Step>
+</Steps>
+
+The start offer is live on every version of the plan as soon as you save it; it needs no new version. Subscriptions created before keep what they were given. When you create a subscription, you can keep the plan's start offer, pick another offer, or give none.
+
+<Screenshot
+  id="pricing/offers-and-trials/start-offer"
+  caption="A plan's start offer"
+  shows="Plan Growth > More for this plan > Start offer: Trial on, Length 14 days, Features of 'This plan', Card at sign-up Optional, At the end Convert; Also gives '20% off · 3 months'" ready />
+
+## The offer catalog
+
+Reusable offers are listed in **Catalog > Offers**, beside **Coupons**.
+
+1. Click **New offer**.
+2. Fill in **Name**, **Code (optional)** and **Description (optional)**. Turn on **Trial** if it includes one.
+3. Under **Gives**, add the grants. Under **Eligibility**, choose **Who can get it**.
+4. Click **Create offer**.
+
+An offer is used by:
+
+| Where | How |
+| --- | --- |
+| A plan | As its start offer |
+| A subscription | At creation, or later with **Give…** |
+| A coupon | A coupon can give an offer. See [Coupons](/pricing/coupons) |
+| A purchase link | **Applied at purchase**. See [Storefront](/pricing/storefront#purchase-links) |
+| The cancel flow | As a save offer. See [Cancel flow](/retention/cancel-flow) |
+| A quote | Frozen when the quote is published, given when it converts |
+
+Archiving an offer removes it from the plans that use it as their start offer and skips it in the cancel flow. Subscriptions keep what they were given.
+
+## Give an offer
+
+On a subscription, choose **Give…**. The **Give an offer** dialog has two tabs:
+
+- **Offer**: pick a catalog offer, then **Give**.
+- **Coupon**: enter a code to redeem it on the subscription.
+
+On a running subscription, an offer starts today: credit and features at once, discounts from the next period. An offer with a trial can't be given to a running subscription.
+
+## Rules
+
+| Rule | Detail |
+| --- | --- |
+| Once per subscription | The same offer twice on a subscription is refused |
+| Eligibility | **Once per customer** counts offers and trials already given for the offer, plan or product family. A plan's start offer the customer already had is skipped silently; an offer asked explicitly is refused |
+| Currency | A credit or amount-off grant not available in the subscription's currency is left out of a start offer, and refused when the offer is named or given by a code |
+| When it applies | Recorded at creation; credit and features start when the subscription starts |
+| End of subscription | Grants end with the subscription, except customer-wide credit |
+
+A subscription lists its grants with their status (**Scheduled**, **Active**, **Ended**, **Withdrawn**) and source (**Plan**, **Given**, **Coupon**, **Retention**, **Quote**, **Phase**).
+
+## API
+
+Create a catalog offer:
+
+```bash
+curl https://api.meteroid.com/api/v2/offers \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "code": "launch",
+    "name": "Launch",
+    "trial": { "days": 14, "payment_method": "optional" },
+    "grants": [
+      {
+        "type": "discount",
+        "window": { "from": "billing_start", "duration": { "type": "months", "months": 3 } },
+        "discount": { "type": "percentage", "percent": "20" }
+      },
+      {
+        "type": "credit",
+        "window": { "from": "start", "duration": { "type": "days", "days": 90 } },
+        "amount_decimal": "50",
+        "currency": "USD",
+        "scope": "customer"
+      }
+    ],
+    "eligibility": { "once_per": "product_family" }
+  }'
+```
+
+| Endpoint | Does |
+| --- | --- |
+| `POST /api/v2/offers`, `PATCH /api/v2/offers/{id_or_code}` | Creates or edits a catalog offer |
+| `PATCH /api/v2/plans/{id_or_code}` with `offer` | Sets the plan's start offer: `{ "type": "own", … }` or `{ "type": "catalog", … }`; `null` removes it |
+| `POST /api/v2/subscriptions` with `offer` | `{ "type": "plan" }` (default), `{ "type": "none" }` or `{ "type": "offer", … }` |
+| `POST /api/v2/subscriptions/{id_or_external_id}/offers` | Gives an offer to a running subscription: `{ "offer": "launch" }` |
+| `POST /api/v2/subscriptions/{id_or_external_id}/grants/{id}/end` | Ends a grant early |
+
+`trial.at_end.type` is `convert`, `decide`, `cancel` or `switch`; `eligibility.once_per` is `offer`, `plan`, `product_family` or `unlimited`.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Coupons" icon="ticket" href="/pricing/coupons">
+    Codes customers redeem for a discount, credit or an offer.
+  </Card>
+  <Card title="Phases" icon="stairs" href="/pricing/phases">
+    Intro prices and ramps.
+  </Card>
+  <Card title="Promotional credit" icon="gift" href="/credits/promotional-credit">
+    How given credit shows on invoices.
+  </Card>
+  <Card title="Creating a subscription" icon="plus" href="/subscriptions/creating-a-subscription">
+    Choose the offer at creation.
+  </Card>
+</CardGroup>

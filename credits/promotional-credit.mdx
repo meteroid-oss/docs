@@ -1,11 +1,13 @@
 ---
 title: "Promotional credit"
-description: "Give credit with goodwill grants and promotion codes."
+description: "Give credit with goodwill grants and coupon codes."
 ---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
 
 Promotional credit is credit you give rather than sell. It costs the customer nothing and works like a discount: it comes off **after coupons and before tax**, and is used before any paid credit in a money wallet.
 
-It comes from included credit packs, bonus credit, free credit you add by hand and promotion codes. See [Where credit comes from](/credits/wallets-and-grants#where-credit-comes-from).
+It comes from included credits, bonus credit, free credit you add by hand and coupons that give credit. See [Where credit comes from](/credits/wallets-and-grants#where-credit-comes-from).
 
 **Example.** A $100 fee, a 10% coupon and $20 of goodwill credit, with 8% tax: $100 − $10 − $20 = $70 taxable, $5.60 of tax, $75.60 in total.
 
@@ -13,26 +15,32 @@ It comes from included credit packs, bonus credit, free credit you add by hand a
   To compensate an outage without discounting the subscription fee, add **Free credit** with **Pays** set to **Usage only**.
 </Tip>
 
-## Promotion codes
+## Coupons that give credit
 
-### Creating a credit coupon
+A coupon can give credit instead of a discount: redeeming its code adds promotional credit to the customer's wallet. Coupons are covered in full in [Coupons](/pricing/coupons); this section covers the credit ones.
 
-Go to **Product Catalog > Coupons**, click **New coupon**, and choose the type **Promotional credit**.
+### Creating one
 
-<Frame>
-  <img src="/public/meteroid-credits-coupon.png" alt="Creating a promotional credit coupon" />
-</Frame>
+Go to **Catalog > Offers**, open the **Coupons** tab and click **New coupon**. Enter a **Code**, keep **Gives** on **Discount** and set **Discount** to **Credit**, with its amount and currency.
+
+<Screenshot
+  id="credits/promotional-credit/credit-coupon"
+  caption="A coupon giving credit"
+  shows="Catalog > Offers > Coupons > New coupon: Code LAUNCH100, Gives Discount, Discount set to Credit with $100.00, More conditions open with Credit expires after (days) 90" ready />
+
+Under **More conditions**:
 
 | Field | Description |
 | --- | --- |
-| **Amount**, **Currency** | The credit granted |
-| **Credit expires after (days)** | Counted from the moment the credit is added. Empty: never |
-| **Only the subscription it is redeemed on** | The credit then ends with that subscription. Otherwise it is customer-wide |
-| **Expiration** | Until when the code can be redeemed |
+| **Valid from** / **Expiration** | When the code can be redeemed |
 | **Max redemptions** | Across all customers |
-| **Plans** | The plans the code is valid on. Empty: all plans |
+| **Credit expires after (days)** | Counted from when the credit is added. Empty: never |
+| **Only the subscription it is redeemed on** | The credit then ends with that subscription. Otherwise it is customer-wide |
+| **Who can redeem it** | Eligibility rules |
 
-A credit coupon can be redeemed **once per customer**. Codes are not case-sensitive: `launch100` redeems `LAUNCH100`.
+**Plans** limits the plans the code is valid on (empty: all plans).
+
+A coupon giving credit can be redeemed **once per customer**. Codes are not case-sensitive: `launch100` redeems `LAUNCH100`.
 
 ### Redeeming a code
 
@@ -40,7 +48,18 @@ A credit coupon can be redeemed **once per customer**. Codes are not case-sensit
 | --- | --- |
 | Dashboard | Pick the coupon when creating a subscription |
 | Hosted checkout | **Add promotion code** |
-| Customer Portal | Credit tab, **Redeem a code** |
-| API | `coupon_codes` when creating a subscription |
+| Customer portal | **Redeem a code** on the **Credit** tab |
+| API | `coupons` (ids or codes) on `POST /api/v2/subscriptions` |
 
 The credit is added when the subscription **starts**: right away for an active or trialing subscription, on activation after checkout, or on the start date. A checkout that is abandoned never grants it. In the portal, the code is redeemed on an active subscription in the coupon's currency, on a plan the coupon allows.
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Coupons" icon="ticket" href="/pricing/coupons">
+    Discounts, offers and codes.
+  </Card>
+  <Card title="Wallets and grants" icon="wallet" href="/credits/wallets-and-grants">
+    Add free credit by hand.
+  </Card>
+</CardGroup>

@@ -1,0 +1,122 @@
+---
+title: "Currencies and options"
+description: "Sell a plan monthly and annually, in several currencies, each with its own prices."
+---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+One plan can be sold several ways: monthly or annually, in USD or EUR. Options and currencies keep these in one plan, so a customer moving from monthly to annual stays on the same plan, and your reports compare like with like.
+
+## Options
+
+An option is a way to buy the plan, with its own prices: **Monthly** and **Annual**, or **Standard** and **Committed**. Every plan has at least one option; the first is the default.
+
+**Example.** Growth with two options, in USD:
+
+| Charge | Monthly | Annual |
+| --- | --- | --- |
+| Platform | $49, every month | $490, every year |
+| Seats | $15 per seat, every month | $15 per seat, every month |
+
+An annual customer with 5 seats pays $490 on day one, then $75 each month for seats. A monthly customer pays $49 + $75 = $124 each month. Seats are priced once for **Every option**, so a change of their price applies to both.
+
+On the pricing page, the option switch compares each plan's fixed fees with 12 months of its monthly price: $490 against 12 × $49 = $588. Seats and usage are not included in that comparison.
+
+### Add or change an option
+
+In a draft, use the option tabs above the charges:
+
+| Action | How |
+| --- | --- |
+| Add an option | Click **+** beside the tabs, enter a **Name** (e.g. Annual) and an **Alias** |
+| Rename | From the option's menu. The **Alias** is used by the API and kept by later versions |
+| Hide | **Hide from the pricing page and portal**: still usable in quotes, links and the API. The default option is always shown |
+| Remove | Its prices go with it. Buyers pick between the other options |
+
+Each charge then needs a price in the new option, or a price for **Every option**.
+
+## Currencies
+
+A plan is sold in a currency once every charge with a price has one there. There is no conversion on invoices: a customer billed in EUR pays the EUR prices you set.
+
+<Steps>
+  <Step title="Add the currency to your account">
+    Go to **Settings > General > Currencies** and add it. A currency linked to a customer can't be removed.
+  </Step>
+  <Step title="Price the plan in it">
+    In the plan's draft, click **+** beside the currency tabs (**Price in another currency**) and pick the currency. Its tab opens empty.
+  </Step>
+  <Step title="Fill in the prices">
+    Price each charge in the new tab. A dot on a tab, and the **Missing prices** banner, list what still lacks a price.
+  </Step>
+  <Step title="Publish">
+    Publish the draft. The plan is now sold in both currencies.
+  </Step>
+</Steps>
+
+<Screenshot
+  id="pricing/currencies-and-options/currency-tabs"
+  caption="A plan priced in two currencies"
+  shows="Plan Growth draft: option tabs Monthly / Annual, currency tabs USD / EUR with a warning dot on EUR, and the Missing prices banner listing 'EUR Annual'" ready />
+
+### Which currency a customer pays in
+
+| Rule | Detail |
+| --- | --- |
+| One currency per customer | Set by the customer's first paid subscription, first invoice or first wallet credit, then fixed once billed |
+| The plan must be sold in it | A EUR customer can't subscribe to a plan with no EUR prices: "The customer is billed in EUR: the plan is not sold in EUR" |
+| Free plans fit every currency | A subscription to a free plan never sets the customer's currency |
+| Reporting | Revenue in other currencies is converted to your **Reporting currency** (**Settings > General**) for reports only |
+
+Prices of [add-ons](/pricing/add-ons) and fixed-amount [coupons](/pricing/coupons) are also set per currency. An add-on is offered only where it has a price in the subscription's currency.
+
+### Phases on a plan sold in several currencies
+
+[Plan phases](/pricing/phases) of a plan sold in several currencies are set as a share of the list price ("50% of list") rather than an amount, so each currency gets its own amount.
+
+## API
+
+Options and per-currency prices are part of the plan version:
+
+```json
+{
+  "currency": "USD",
+  "options": [
+    { "alias": "monthly", "name": "Monthly" },
+    { "alias": "annual", "name": "Annual" }
+  ],
+  "charges": [
+    {
+      "product": "platform",
+      "preset": "flat_fee",
+      "prices": [
+        { "option": "monthly", "currency": "USD", "cadence": "monthly", "model": { "type": "flat", "price": "49" } },
+        { "option": "annual", "currency": "USD", "cadence": "annual", "model": { "type": "flat", "price": "490" } },
+        { "option": "monthly", "currency": "EUR", "cadence": "monthly", "model": { "type": "flat", "price": "45" } },
+        { "option": "annual", "currency": "EUR", "cadence": "annual", "model": { "type": "flat", "price": "450" } }
+      ]
+    }
+  ]
+}
+```
+
+- `options[]`: `alias`, `name`, `default` (one at most), `hidden`. Up to 20.
+- `prices[].option`: an alias, or `*` for every option. One cadence per charge, option and currency.
+- A subscription names its option with `option` on `POST /api/v2/subscriptions`.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Charges" icon="calculator" href="/pricing/charges">
+    Pricing models and billing timing.
+  </Card>
+  <Card title="Storefront" icon="store" href="/pricing/storefront">
+    The pricing page's option and currency switches.
+  </Card>
+  <Card title="Plans" icon="layer-group" href="/pricing/plans">
+    Drafts, versions and publishing.
+  </Card>
+  <Card title="How pricing works" icon="book" href="/pricing/overview">
+    Paid and free plans, and the customer's currency.
+  </Card>
+</CardGroup>

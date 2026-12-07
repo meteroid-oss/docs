@@ -1,61 +1,147 @@
 ---
-Create and Manage Quotes
+title: "Create and manage quotes"
+description: "Build a quote in three steps, send it for signature, edit it until it is signed, and convert it into a subscription."
 ---
 
-## Create a Quote
+import { Screenshot } from "/snippets/screenshot.jsx";
 
-To create a new Quote, go to **Billing > Quotes** and click **+ Create Quote.**
+You build a quote in three steps (the deal, the document, the signing), send it, and follow it until the customer signs. Meteroid then creates the subscription as quoted.
 
-Steps:
 
-1. **Choose a Customer and a Plan.**
-2. **Fill in the Quote details:**
-3. **Subscription Settings:** If enabled, Meteroid will automatically create a Subscription once the Quote is signed by all the required recipients (*cf*. below). For more details (*e.g* susbcription dates, billing configuration), refer to the Creating a Subscription section.
+## Create a quote
 
-💡 **Note**: If disabled, Account Managers can always create a subscription from a specific quote by clicking Actions > convert to subscription.
+Go to **Billing > Quotes** and click **New quote**, or start from a customer's page. With [CPQ](/quotes/cpq), the **Templates** menu starts a quote from a template.
 
-4. **Recipient(s):** Choose who should receive and sign the Quote. If you select multiple recipients, the Quote will only be considered accepted once **all recipients** have signed.
+The editor has three steps, **Deal**, **Document** and **Signing**. You can open any step at any time; the form keeps every field.
 
-Once the required fields are complete, click **Create Quote** in the upper right.
+<Screenshot
+  id="quotes/create-and-manage-quotes/editor-deal"
+  caption="The Deal step of a quote"
+  shows="Billing > Quotes > New quote, Deal step: customer Acme, plan Growth, option Annual, the Pricing lines with 20 seats, the Terms section, the summary panel on the right" ready />
 
-* Quotes are created in **Draft** status by default.
-* To move the Quote to **Pending** status, click **Actions > Publish Quote.**
+### 1. Deal
 
-💡 **Note**: Publishing a Quote will not automatically send it to the Customer. To do so, click Actions > Send to Customer. By doing so, the Quote will be sent to the Customer using the Email (and not the Invoicing email).
+| Section | What you set |
+| --- | --- |
+| **Quote details** | **Customer**, **Plan** and its option, and **Expires**: **No expiry** or **On a date…**. |
+| **Pricing** | Seats, levels, prices, discounts per line, add-ons, and the start offer (trial and grants). |
+| **Coupons** | Coupons the subscription will redeem. See [Coupons](/pricing/coupons). |
+| **Terms** | When the subscription starts (**On signature** or a date) and how long it lasts; **Create the subscription when signed**; a [contract term](/contracts/contract-terms), a minimum commitment, a **Price schedule** (see [Phases](/pricing/phases)) and a [volume agreement](/contracts/volume-agreements) where available. |
+| **Billing configuration** | **Billing cycle**, **Net terms**, **Payment method**, **Becomes active** (**On the start date**, **Once the customer completes checkout** or **When you activate it**), whether invoices are finalized and payment collected automatically, and an **Invoice memo**. |
 
-If needed, you can resend the Quote to Customers by:
+These fields are the ones a [new subscription](/subscriptions/creating-a-subscription) takes: what the quote holds is what the subscription will bill.
 
-* Clicking **Actions > Send to Customer**
-* Clicking **Actions > Generate portal link**
-* Clicking on a given quote and copy-pasting the portal link from the Recipient section and sending it manually.
+### 2. Document
 
-Once signed by all recipients, the Quote will move to the **Accepted** status.
+The document is what the customer reads and signs. Add sections in Markdown (a cover note, the scope, your terms), drag them before or after the **Pricing table**, and give each a title. With CPQ, **Show list price** shows the price beside discounted ones and **Hide free lines** leaves lines at zero off the document.
 
-### Use a Quote as a Template
+### 3. Signing
 
-To create a new Quote based on an existing one, open the Quote and click **Actions > Use as Template**, or click **Use as template** in the menu of the Quote in the list. This works for Quotes in any status.
+| Section | What you set |
+| --- | --- |
+| **Who signs** | The customer's signers and, with CPQ, your team's countersigners. See [Signatures](/quotes/signatures). |
+| **Signing** | **Signature** (**Simple** or **Verified**) and **Expires**: after this date the quote can no longer be signed. |
+| **Advanced** | The acceptance statement, and what the customer can do besides signing. |
+| **Internal** | **Internal notes**, never shown to the customer, and with HubSpot connected, the deal the quote follows. |
+| **Summary** | The totals and contract value. |
 
-A new Quote opens, pre-filled with the plan, pricing, add-ons, coupons, minimum, texts and settings of the original Quote. The Customer, recipients and dates are left empty, so you can fill them in for the new deal.
+Click **Create quote**. If something is missing, the editor lists it under **Before it can be sent**. **Preview as customer** shows the page the customer will see.
 
-💡 **Note**: If the plan of the original Quote is no longer available for subscription, its pricing is not copied and a message tells you so.
+## Drafts
 
-## Signature
+The editor saves as you type. A new quote you leave without creating it is kept as a draft, one per customer, listed above the quotes list: **Resume** it or **Discard draft**. If the server cannot be reached, your changes are kept in this browser until it can.
 
-Meteroid provides a built-in signature feature. The recipient simply enters their name and signs in the dedicated section to validate the Quote.
+## Send a quote
 
-💡 **Note**: Meteroid's built-in signature featrue \*\*does not have probative legal value \*\*but serves as a lightweight, easy-to-use confirmation step.
+On the quote, click **Send to customer**, add a **Message (optional)** and confirm. Each signer receives an email with their signing link, and the quote becomes **Pending**.
 
-📌 **Note:** Meteroid is continuously expanding its integration library to better support your workflows. If your organization requires integration with a third-party e-signature provider that is not currently available, feel free to contact us at 👉 [**hey@meteroid.com**](https://docs.meteroid.com/integrations/general-information#)
+| Action | What it does |
+| --- | --- |
+| **Publish without sending** | Makes it **Pending** without emailing anyone. When quote emails are off, the button reads **Publish**. |
+| **Copy link** | Copies the quote's link to send yourself. |
+| **Personal signing link** | A link for one signer. |
+| **Send a reminder** | Emails the signing link again, to every signer or to one. |
 
-## Manage Quotes
+When an approval rule applies, the quote must be approved before it is sent. See [Approvals](/quotes/cpq#approvals).
 
-In **Billing > Quotes**, you’ll find an overview of all created Quotes, along with their current status (Draft, Pending, Accepted). This gives your team full visibility on deal progress and pending customer actions.
+## The quote page
 
-### Edit a Draft Quote
+The header shows the status, the revision (with CPQ) and a progress strip: **Created**, **Sent**, **Viewed**, **Customer signature**, **Countersignature**, **Subscription**. Tabs: **Document**, **Revisions** and **Audit trail** (with CPQ), and **Settings**.
 
-A Quote can be edited as long as it is in **Draft** status. To do so, open the Quote and click **Actions > Edit Quote**, or click **Edit** in the menu of the Quote in the list.
+**More actions** holds:
 
-The Quote form opens with all the Quote's content already filled in (plan, pricing, add-ons, coupons, minimum, custom properties…). Make your changes, then click **Save Changes**.
+| Action | When |
+| --- | --- |
+| **Preview as customer** | Always |
+| **Download PDF**, **Download signed PDF** | When the quote has a PDF (CPQ) |
+| **Duplicate as a draft** | Always |
+| **Expire now**, **Mark as declined** | Pending |
+| **Cancel quote** | Draft, pending, or accepted but not converted yet |
 
-💡 **Note**: Once a Quote is published, it can no longer be edited.
+## Edit a quote
 
+A quote can be edited until someone signs it: as a **Draft**, or **Pending** with no signature yet. Click **Edit**, make your changes and click **Save changes**. A pending quote's link shows the changes at once; resend it to let the customer know. With CPQ, each saved change to a sent quote is recorded as a new revision.
+
+Once someone has signed, the quote is fixed: a signature binds the quote as it was signed. To change a signed or closed deal, use **Duplicate as a draft**.
+
+## Duplicate a quote
+
+**Duplicate as a draft** creates a new draft that sells the same thing in the same way: lines, schedule, term, signers and texts. It has no number, signatures or sending history. Use it to re-quote after a decline or an expiry, or to send a similar deal.
+
+## Convert a quote to a subscription
+
+* With **Create the subscription when signed** on, the subscription is created as soon as the quote is accepted.
+* Otherwise, click **Convert to subscription** on the accepted quote.
+
+The quote then links to the subscription with **View subscription**. If the subscription cannot be created as quoted (for example, a coupon that can no longer be redeemed), the quote shows why and offers **Retry conversion**.
+
+A quote converts once. When a customer signs on paper or in another tool, record it with the API's accept endpoint (below).
+
+## API
+
+| Action | Endpoint |
+| --- | --- |
+| Create | `POST /api/v2/quotes` |
+| Replace (draft, or pending and unsigned) | `PUT /api/v2/quotes/{id}` |
+| Read, list | `GET /api/v2/quotes/{id}`, `GET /api/v2/quotes` |
+| Send | `POST /api/v2/quotes/{id}/send` |
+| Record an acceptance made outside Meteroid | `POST /api/v2/quotes/{id}/accept` |
+| Convert | `POST /api/v2/quotes/{id}/convert` |
+| Cancel | `POST /api/v2/quotes/{id}/cancel` |
+| Duplicate | `POST /api/v2/quotes/{id}/duplicate` |
+
+```bash
+curl https://api.meteroid.com/api/v2/quotes \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customer": "acme",
+    "plan": "growth",
+    "option": "annual",
+    "quantities": { "seats": "20" },
+    "start_date": "2027-01-01",
+    "expires_at": "2026-12-20T00:00:00Z",
+    "signers": { "recipients": [{ "name": "Ada Keller", "email": "ada@acme.example" }] },
+    "create_subscription_on_acceptance": true,
+    "invoicing": { "net_terms": 30 }
+  }'
+```
+
+`status` is `draft`, `pending`, `accepted`, `declined`, `expired` or `cancelled`.
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Signatures" icon="signature" href="/quotes/signatures">
+    Signers, countersigners and signature levels.
+  </Card>
+  <Card title="CPQ" icon="layer-group" href="/quotes/cpq">
+    Templates, approvals, revisions and insights.
+  </Card>
+  <Card title="Create a subscription" icon="plus" href="/subscriptions/creating-a-subscription">
+    The fields a quote shares with a subscription.
+  </Card>
+  <Card title="Quotes overview" icon="book" href="/quotes/introduction">
+    From quote to subscription.
+  </Card>
+</CardGroup>

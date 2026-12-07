@@ -1,43 +1,82 @@
 ---
 title: "Segments"
-description: "Build reusable customer cohorts from relational and usage predicates, then chart, scope and watch them."
+description: "Save a group of customers defined by rules, such as paying EU customers with no API usage in 30 days, and reuse it in charts, signals and emails."
 ---
 
-A **Segment** is a named, reusable set of customers defined by predicates—for example _"paying customers in the EU with no API usage in the last 30 days"_. Segments are the connective tissue of the intelligence suite: once saved, a segment can **split any chart**, **scope** a report, and power a [customer signal](/analytics/customer-signals).
+import { Screenshot } from "/snippets/screenshot.jsx";
 
-Manage segments from the **Segments** tab in **Intelligence > Analytics**.
+A segment is a saved group of customers defined by rules: their plan, lifecycle, country, properties, or how they use your product. Membership follows the rules, so a segment is always the current list. Define it once, then use it to split or filter a chart, watch it with a signal, or target an email rule.
 
-## Building a segment
 
-A segment combines predicates with **AND / OR / NOT**, so you can express nested logic. Predicates fall into two families.
+Usage rules (thresholds, inactivity, drops) come with Signals, in [Revenue Intelligence](/analytics/overview). Without it, a segment keeps its attribute rules.
 
-### Relational predicates
+## How it works
 
-| Predicate     | Matches customers by…                                                                      |
-| ------------- | ------------------------------------------------------------------------------------------ |
-| **Plan**      | Being active on one of the selected plans.                                                 |
-| **Lifecycle** | Their derived lifecycle state (paying, trialing, free, past due, churned, lead, dormant…). |
-| **Geography** | Country or currency.                                                                       |
-| **Attribute** | An arbitrary attribute key/value on the customer.                                          |
+Rules are combined with AND: a customer is a member when it matches every rule.
 
-### Usage (behavioral) predicates
+| Rule | Matches customers… |
+| --- | --- |
+| **Plan** | Subscribed to one of the plans picked. |
+| **Lifecycle** | In one of the states picked: Active paying, Trialing, Free, Past due, Churned, Churned trial, Closed-lost, Lead, Dormant, New. |
+| **Country**, **Currency** | With that billing country or currency. |
+| **Custom property** | With a [custom property](/settings/custom-properties) value. |
+| **Customers** | Picked one by one. |
+| **Subscribed for** | Subscribed for at least a number of days. |
+| **Active on metric** | Whose usage of a metric is above or below a value. |
+| **Inactive on metric** | With no usage of a metric (or under a small maximum). |
+| **Metric change vs prior** | Whose usage of a metric rose or fell by a percentage against the window before. |
 
-| Predicate            | Matches customers by…                                                                                             |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| **Metric threshold** | Usage of a metric above/below a value (`>`, `≥`, `<`, `≤`).                                                       |
-| **Inactive**         | The **absence** of usage on a metric (optionally under a small maximum)—i.e. customers who _didn't_ do something. |
-| **Delta**            | A relative change in a metric versus the customer's own prior window.                                             |
+Usage rules look at one window, "in the last N days": 7, 14, 30, 60 or 90. They refresh hourly; every other rule is live.
 
-<Info>Usage predicates evaluate over the **last 90 days**.</Info>
+**Example.** "Quiet paying EU customers": **Lifecycle** Active paying, **Country** France, Germany, Spain, **Inactive on metric** API calls, in the last 30 days. Of Acme's 200 paying EU customers, 14 sent no API call in 30 days: the segment holds 14 customers. When one of them sends a call, it leaves the segment within the hour.
 
-## Preview & export
+## Create a segment
 
-Before saving, click **Preview members** to see the resolved customer list and the exact count. You can **Export CSV** of the members to drive an outbound play, a manual sync, or a one-off campaign.
+<Steps>
+  <Step title="Open Segments">
+    Go to **Customers > Segments** and click **New segment**.
+  </Step>
+  <Step title="Add rules">
+    Name the segment and add rules. The page counts the members and lists the first matches as you go.
+  </Step>
+  <Step title="Save">
+    Click **Create segment**.
+  </Step>
+</Steps>
 
-## Using a segment
+From a chart, **Save as segment…** saves the audience you built in the [explorer](/analytics/reports#the-explorer); that dialog also offers **Preview members** and **Export CSV**.
 
-Once saved, a segment is available across analytics:
+<Screenshot
+  id="analytics/segments/segment-page"
+  caption="A segment and its members"
+  shows="Customers > Segments > Quiet paying EU customers: the Rules section with Lifecycle Active paying, Country France, Germany, Spain and Inactive on metric API calls in the last 30 days; the member count 14 with the first matches; the Used by section listing one signal rule" ready />
 
-- **Split a chart** — in the explorer, choose **Break down by → By segment** to render one series per segment.
-- **Scope a chart** — set a segment as the chart's **Audience** to restrict every series to those customers.
-- **Watch a segment** — attach a [signal](/analytics/customer-signals) so you get a live roster of customers entering or leaving the segment, with alerts.
+## The segments list
+
+The list shows each segment's **Rules**, **Freshness**, **Used by** and last update. Filter it by kind: **All**, **Live**, **Usage-based**, **Unused**.
+
+## Use a segment
+
+| Where | How |
+| --- | --- |
+| Charts | Split a chart into one series per segment, or set a segment as its **Audience**. See [Reports](/analytics/reports). |
+| Signals | A [custom rule](/analytics/signals#custom-rules) on a saved segment opens a signal for each customer entering it. **Watch as a signal** on the segment starts one. |
+| Customers | **Open in Customers** shows the members in the customers list. |
+| Emails and reminders | An email rule or a reminder sequence can target a segment. |
+
+**Used by** on the segment's page lists the signal rules, email rules and reminder sequences that read it. They read it each time they run, so editing the rules changes who they reach; Meteroid asks you to confirm before saving.
+
+## Rules
+
+* A segment needs a name and at least one rule.
+* A segment used by a rule cannot be archived: remove it from those rules first, then **Archive segment**.
+* Without Signals, usage rules are not refreshed: members are kept as they were.
+
+<CardGroup cols={2}>
+  <Card title="Signals" icon="bell" href="/analytics/signals">
+    Act when customers enter a segment.
+  </Card>
+  <Card title="Reports" icon="chart-line" href="/analytics/reports">
+    Split and filter charts by segment.
+  </Card>
+</CardGroup>

@@ -1,0 +1,162 @@
+---
+title: "Coupons"
+description: "Create codes that give a discount, promotional credit or a catalog offer, limit who can redeem them, and manage them over time."
+---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+A coupon is a code and what it gives: a percentage or an amount off, promotional credit, or a whole [offer](/pricing/offers-and-trials). Customers enter it at checkout or in the portal, or your team applies it to a subscription. Coupons live in **Catalog > Offers > Coupons**.
+
+## What a coupon gives
+
+| **Gives** | **Discount** | Effect |
+| --- | --- | --- |
+| **Discount** | **% off** | A percentage off each period invoice it lasts |
+| **Discount** | **Amount off** | A fixed amount off each period invoice it lasts, in each currency you set |
+| **Discount** | **Credit** | Promotional credit added to the customer's balance, once per customer |
+| **Offer** | — | A catalog offer: its trial and grants (discount, credit, features, add-ons) |
+
+What a coupon gives is fixed when it is created: a discount coupon never becomes an offer coupon, or the reverse. You can change its amount or duration later; past redemptions keep theirs.
+
+## How a discount applies
+
+A discount comes off the subscription's period invoices, before tax and before promotional credit. It never discounts an adjustment invoice (a seat, add-on or plan change bought mid-period).
+
+| **Duration** | Lasts |
+| --- | --- |
+| **Once** | The first paid invoice. Offered on a new coupon only |
+| **Forever** | Every period invoice |
+| **For N months** | N months, counted from the first paid period, after any free trial |
+
+**Example.** A 20% coupon for 3 months on Growth at $100 a month, redeemed with a 14-day trial starting January 1:
+
+| Invoice | Subtotal | Discount | Total before tax |
+| --- | --- | --- | --- |
+| January 15 | $100.00 | −$20.00 | $80.00 |
+| February 15 | $100.00 | −$20.00 | $80.00 |
+| March 15 | $100.00 | −$20.00 | $80.00 |
+| April 15 | $100.00 | — | $100.00 |
+
+An amount-off coupon takes its whole amount off every invoice it lasts, within what the invoice has left: a $10 coupon on a $6 invoice takes $6, and nothing carries over to the next one.
+
+A coupon scoped to **Add-ons** discounts their lines only.
+
+## Credit coupons
+
+A credit coupon adds [promotional credit](/credits/promotional-credit) instead of discounting invoices. Use it for welcome credit or campaign codes ("$100 to try the API").
+
+| Field | Description |
+| --- | --- |
+| Amount and currency | The credit given. Only subscriptions in that currency can redeem it |
+| **Credit expires after (days)** | Counted from when the credit is added. Empty: never |
+| **Only the subscription it is redeemed on** | The credit ends with that subscription. Off: it pays any of the customer's subscriptions |
+
+A credit coupon is redeemed once per customer. The credit is added when the subscription starts: at once for an active or trialing subscription, at activation after checkout, or on its start date. An abandoned checkout never grants it.
+
+**Example.** A $100 fee, a 10% coupon and $20 of promotional credit, with 8% tax: $100 − $10 − $20 = $70 taxable, $5.60 tax, $75.60 in total.
+
+## Create a coupon
+
+<Steps>
+  <Step title="Open the coupons">
+    Go to **Catalog > Offers**, open **Coupons** and click **New coupon**. You can also create one from a plan's **Coupons** card.
+  </Step>
+  <Step title="Name the code">
+    Enter the **Code** customers type, and an internal **Description**.
+  </Step>
+  <Step title="Choose what it gives">
+    Under **Gives**, pick **Discount** (then **% off**, **Amount off** or **Credit**, and a **Duration**) or **Offer** (then the catalog offer).
+  </Step>
+  <Step title="Scope it">
+    Pick the **Plans** it can be redeemed on (empty: all plans), and open **More conditions** for the rest (below).
+  </Step>
+  <Step title="Create">
+    Click **Create coupon**.
+  </Step>
+</Steps>
+
+| Condition | Description |
+| --- | --- |
+| **Valid from** | Not redeemable before. Empty: as soon as it is created |
+| **Expiration** | Not redeemable after |
+| **Max redemptions** | Across all customers. Fixed once created |
+| **Reusable** | The same customer can use it on several subscriptions. Never for credit. Fixed once created |
+| **Add-ons** | Limits a discount to these add-ons' lines. Empty: all |
+| Other amounts | For **Amount off**: the amount in each other currency |
+| **Who can redeem it** | Customers matching conditions such as country or a customer property. Empty: anyone with the code |
+
+Codes are matched exactly, then ignoring surrounding spaces, then ignoring case when only one coupon matches: `launch20` redeems `LAUNCH20`.
+
+<Screenshot
+  id="pricing/coupons/new-coupon"
+  caption="Creating a coupon"
+  shows="Catalog > Offers > Coupons > New coupon: Code 'LAUNCH20', Gives Discount, % off 20, Duration For 3 months, Plans 'Growth', More conditions open with Max redemptions 500" ready />
+
+## Where coupons are redeemed
+
+| Where | How |
+| --- | --- |
+| New subscription | Pick coupons when creating it in the app, or `coupons` on `POST /api/v2/subscriptions` |
+| Running subscription | **Give…** > **Coupon** tab |
+| Checkout and purchase links | When the link has **Allow coupon codes**, or applied automatically with **Applied at purchase** |
+| Customer portal | Customers enter a promotion code. See [Portal policies](/portal/policies) |
+| Quotes | Added on the quote, applied when it converts |
+| Cancel flow | As a save offer. See [Cancel flow](/retention/cancel-flow) |
+
+A code is refused when it is not redeemable (before its start, expired, disabled, archived, at its limit), already redeemed by the customer (not reusable, or credit), outside its eligibility, or not applicable (another plan, no amount in the subscription's currency).
+
+On a running subscription, a coupon starts today and discounts from the next period: the period in course is not discounted.
+
+## Manage coupons
+
+The list has **Active**, **Inactive** and **Archived** tabs. A coupon's status reads **Active**, **Scheduled** (before **Valid from**), **Expired**, **Exhausted** (at its limit), **Disabled** or **Archived**.
+
+| Action | Effect |
+| --- | --- |
+| **Disable** / **Enable** | Stops or resumes new redemptions |
+| **Archive** / **Restore & enable** | Moves it out of the list and back |
+| **Delete** | Removes it for good. Only for a coupon never redeemed |
+
+The coupon page lists its activity: redemptions and changes. To stop a discount on one subscription, end its coupon there.
+
+## API
+
+```bash
+curl https://api.meteroid.com/api/v2/coupons \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "code": "LAUNCH20",
+    "discount": { "type": "percentage", "percent": "20" },
+    "duration": { "type": "months", "months": 3 },
+    "applies_to": { "plans": ["growth"] },
+    "redemption_limit": 500
+  }'
+```
+
+| Endpoint | Does |
+| --- | --- |
+| `POST /api/v2/coupons`, `PATCH /api/v2/coupons/{id_or_code}` | Creates or edits a coupon |
+| `POST /api/v2/coupons/{id_or_code}/check` | Checks whether a code can be redeemed, for a plan or a subscription |
+| `POST /api/v2/coupons/{id_or_code}/disable`, `…/enable`, `…/archive`, `…/unarchive` | Changes its status |
+| `POST /api/v2/subscriptions/{id_or_external_id}/coupons` | Redeems a code on a running subscription: `{ "coupon": "LAUNCH20" }` |
+| `POST /api/v2/subscriptions/{id_or_external_id}/coupons/{coupon}/end` | Ends a coupon on a subscription |
+
+`discount.type` is `percentage` (`percent`), `fixed` (`currency`, `amount_decimal`, `amounts_decimal`) or `credit` (`currency`, `amount_decimal`, `expires_in_days`, `scope`). A coupon giving an offer sends `offer` instead of `discount`.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Offers and trials" icon="gift" href="/pricing/offers-and-trials">
+    Trials and grants a coupon can give.
+  </Card>
+  <Card title="Promotional credit" icon="coins" href="/credits/promotional-credit">
+    Given credit and how it shows on invoices.
+  </Card>
+  <Card title="Storefront" icon="store" href="/pricing/storefront">
+    Purchase links that accept or apply coupons.
+  </Card>
+  <Card title="Minimum commitments" icon="arrow-trend-up" href="/contracts/minimum-commitments">
+    Minimums count spend net of coupons.
+  </Card>
+</CardGroup>

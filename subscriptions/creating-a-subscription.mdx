@@ -1,62 +1,163 @@
 ---
-Creating a subscription
+title: "Create a subscription"
+description: "Subscribe a customer to a plan from the app, a CSV import, the API or a checkout, and choose when it starts and how it is billed."
 ---
 
-A Subscription can be created either: 
+import { Screenshot } from "/snippets/screenshot.jsx";
 
-* manually by Account Managers directly in Meteroid
-* automatically on CheckOut
-* automatically via API (cf. API Reference) 
-* via a csv file upload 
+A subscription starts billing a customer for a plan. You create it yourself in the app or through the API, import many at once from a CSV file, or let the customer create it by paying at checkout. A signed [quote](/quotes/introduction) can also create it.
 
-## Creating a subscription direclty in Meteroid
 
-To create a subscription manually:
+| Way | Best for |
+| --- | --- |
+| **In the app** | Deals your team closes, one at a time |
+| **CSV import** | Bringing many existing subscriptions in at once |
+| **API** | Sign-ups and plan purchases in your own product |
+| **Checkout** | Customers who pay by card or direct debit before they start |
 
-* Go to Billing > Subscription and click **"+ New Subscription"**.
-* Choose a **Plan** from your existing Product Catalog. You can use the Pricing section to customize the pricing inherited from the Plan.
+## Create a subscription in the app
 
-💡 **Note**: When assigning a subscription, customizing the information inherited from the Plan does not affect the original Plan.
+<Steps>
+  <Step title="Open the editor">
+    Go to **Billing > Subscriptions** and click **New subscription**. You can also start from a customer or a plan page.
+  </Step>
+  <Step title="Choose the customer and the plan">
+    Pick the **Customer**, the **Plan** and its **Option** (Monthly, Annual…). If the plan has no prices in the customer's currency, the editor says so: add those prices to the plan or pick another option.
+  </Step>
+  <Step title="Adjust its pricing">
+    Set seats and levels, override a price, add or remove a charge, add add-ons and coupons. These changes apply to this subscription only; the plan stays as it is.
+  </Step>
+  <Step title="Set the dates">
+    Choose **When it starts** and **How long it lasts** (see below), and the trial if the plan has one.
+  </Step>
+  <Step title="Configure billing">
+    Fill in **Billing configuration** (see below).
+  </Step>
+  <Step title="Review and create">
+    The **Review** section shows the first invoice and the **Contract value, year one**. Click **Create subscription**.
+  </Step>
+</Steps>
 
-* Assign the plan to a **Customer** by selecting one from the list.
-* Set the **Start Date** using the **"From Date"** field. If needed, define an **End Date** with the **"To Date"** field. If no End Date is set, the Subscription will continue indefinitely until it is canceled.
+<Screenshot
+  id="subscriptions/creating-a-subscription/editor"
+  caption="Creating a subscription"
+  shows="Billing > Subscriptions > New subscription: customer Acme, plan Growth, option Monthly, the Summary panel open on the right with the first invoice and Contract value, year one" ready />
 
-💡 **Note**: If the Start Date is set in the future, the Subscription will remain in **Pending** status until that date is reached **and** the payment is successfully processed. Once these conditions are met, the Subscription will automatically move to **Active** (cf. Managing Subscriptions). When an End Date is defined, the Subscription will automatically transition to **Expired** status once that date is reached.
+### Customer and plan
 
-💡**Note**: If a Subscription is created with a start date in the past, a Skip past invoices option appears. If enabled, Meteroid will not generate invoices for past billing periods and will only consider the current billing period and future ones. This is particularly useful when migrating or importing existing Subscriptions into Meteroid, as it prevents **double invoicing Customers** for periods that have already been billed outside of Meteroid.
+| Field | What it does |
+| --- | --- |
+| **Customer** | Who pays. Fixes the currency if the customer has none yet; see [What fixes a customer's currency](/subscriptions/what-is-a-subscription#what-fixes-a-customers-currency). |
+| **Plan**, **Option** | What is sold, at the active version's prices. |
+| **Subscribed for** | For a plan sold for a resource type: which of the customer's resources the subscription is for. See [Usage attribution](/resources/usage-attribution). |
+| **Entitlements** | **Add entitlement** gives this subscription feature access beyond its plan. See [Granting access](/entitlements/granting-access). |
+| **Free trial** | **Plan** (the plan's start offer), **Offer** (a catalog offer) or **Custom** (a trial for this subscription only, by length or end date). See [Offers and trials](/pricing/offers-and-trials). |
 
-* Choose a **Billing Cycle**:
-  * **1<sup>st</sup> of the month**: Customers will be charged each billing period (e.g monthly) the 1<sup>st</sup> of the month.
+With phases and contract terms, the editor also shows the plan's price schedule and default term, which you can change for this subscription. See [Phases](/pricing/phases) and [Contract terms](/contracts/contract-terms).
 
-    💡**Note**: For the first Invoice, the Customer will be charged for the full month, even if they subscribed mid-month.
+### When it starts and how long it lasts
 
-  * **Anniversary date of the Subscription**: Customers will be charged each billing period (e.g monthly) at the Subscription's anniversary date.
-  
-* Configure Advanced Settings:
-  * **Auto-Advance Invoice**: When **activated**, the invoice is first created in Draft status and automatically transitions to Finalized status at the end of the Grace Period. When deactivated, the Invoice remains in Draft status until it is manually finalized by selecting Actions > Finalize & Send.
-  * **Charge Automatically**: When this setting is **enabled**, and if a Payment Method is configured in **Settings > Payment Methods**, Meteroid will automatically charge the Customer once the invoice is finalized.
-  * **Purchase Order (PO)**: You can enter a PO number associated with the Subscription. This PO number will be automatically displayed on every invoice generated from that Subscription.
-  * **Activation condition**:
-    * **On start date**: If the start date is in the past, the subscription is created with the Active status. If the **start date is set in the future**, the subscription is created with the **Pending** status and automatically moves to **Active** once the start date is reached
-    * **On Checkout**: The subscription is created with the **Pending** status and automatically moves to Active once the Customer completes the payment through the checkout flow
-    * **Manual activation**: The subscription is created with the **Pending** status and **remains pending** until manually activated. To activate it, go to the subscription and click Actions > Activate Subscription
-  * **Payment methods strategy**:
-    * **Default**: Meteroid tries to use any online payment methods configured in **Settings > Payment Methods** for the invoicing entity (e.g., credit card, direct debit). If no online payment method is configured, a **“Pay online”** button appears on the invoice, redirecting the Customer to bank details to complete the payment manually.
-    * **Bank transfer**: If bank account details are configured in **Settings > Payment Methods**, these details are automatically displayed on the invoice. The Customer is expected to pay using a manual bank transfer.
-    * **External**: Payment is handled entirely outside of Meteroid.
+| **When it starts** | The subscription is |
+| --- | --- |
+| A date (**Today** by default) | **Active** from that date, or **Pending** until a date ahead. |
+| **Manual start** | **Pending** until you click **Activate Subscription** on its page. |
+| **At checkout** | **Pending** until the customer pays at checkout. Shown when a card or direct debit provider is connected. See [Check-out](/subscriptions/check-out). |
 
-## Creating a subscription using Meteroid's APIs
+| **How long it lasts** | It |
+| --- | --- |
+| **Until cancelled** | Renews every period until you cancel it. |
+| **Duration** | Ends after a number of months. |
+| A date | Ends on that date, with the status **Ended**. |
 
-To create a subscription via API, please refer to the [API documentation](https://docs.meteroid.com/api-reference/subscriptions/create-subscription).  
+### Billing configuration
 
-## Creating a subscription via a csv file upload
+| Field | What it does |
+| --- | --- |
+| **Billing cycle** | **Anniversary of the start date**, **1st of the month** or **Day N**. A shorter first period is prorated. See [Billing periods](/subscriptions/what-is-a-subscription#billing-periods-and-the-billing-day). |
+| **Net terms** | Days until an invoice is due. Empty: the plan's terms. |
+| **Skip past invoices** | Shown for a start date in the past. See [Backdating](#backdating). |
+| **Payment method** | **Online (card, direct debit)**, **Bank transfer** (your bank details printed on the invoice) or **External** (paid outside Meteroid). See [Payment methods](/settings/payment-methods). |
+| **Collect payment automatically** | Charges each finalized invoice to the customer's saved payment method. Online payment only. |
+| **Finalize invoices automatically** | On: invoices are finalized and sent on their own. Off: each invoice waits in draft for your review. |
+| **Purchase order**, **Invoice memo** | Printed on every invoice of the subscription. |
+| Custom properties | Your own fields. See [Custom properties](/settings/custom-properties). |
 
-To upload Subscriptions in bulk via CSV:
+## Backdating
 
-1. Go to **Subscriptions > Import CSV**.
-2. Upload your CSV file following Meteroid’s required structure.
+A subscription can start in the past, for example to bring in a customer you already bill elsewhere.
 
-📌 **Need a template?** We can provide a ready-to-use CSV template to help you format your data correctly. Simply reach out to 👉 [**hey@meteroid.com**](#)
+* **Without Skip past invoices**, Meteroid bills every period since the start date.
+* **With Skip past invoices**, no invoice is issued for past periods: the subscription starts billing with the current period. In the app, it needs a start on a date (not **Manual start** or **At checkout**).
+* A subscription can be scheduled up to 60 months ahead.
 
-💡**Note:** You can monitor and manage batch processing at any time by consulting the Developers > Batch Jobs section. This allows you to track the progress and see if the import was successful, partially successful, or failed.
+**Example.** On June 15, you create a Growth subscription ($300.00 a month, anniversary billing) that started on March 1. Without **Skip past invoices**, Meteroid issues invoices for March, April, May and June: $1,200.00. With it, only the June 1–30 period is billed: $300.00.
 
+A checkout can never be backdated: it starts on the day it is paid or later.
+
+## Import subscriptions from a CSV file
+
+<Steps>
+  <Step title="Prepare the file">
+    One subscription per row, with headers in the first row. Required columns: `customer_id_or_alias`, `plan_id`, `start_date` (`YYYY-MM-DD`), `activation_condition` (`ON_START_DATE`, `ON_CHECKOUT` or `MANUAL`), `auto_advance_invoices`, `charge_automatically`, `skip_past_invoices` (`true` or `false`).
+  </Step>
+  <Step title="Upload it">
+    Go to **Billing > Subscriptions**, click **Import** and drop the file. Each row is checked before the import starts.
+  </Step>
+  <Step title="Follow the import">
+    The import runs as a batch job. Follow its progress and its failed rows in **Settings > Advanced > Batch jobs**. See [Batch jobs](/settings/batch-jobs).
+  </Step>
+</Steps>
+
+Optional columns: `idempotency_key` (prevents duplicates when you retry a file), `plan_version` (the latest published when empty), `billing_day_anchor` (1–31), `end_date`, `net_terms`, `backdate_invoices` (`true` dates historical invoices on their periods rather than the day they are issued), `payment_method` (`ONLINE`, `BANK_TRANSFER` or `EXTERNAL`), `purchase_order`, and `custom_properties.<key>` for each custom property.
+
+The [backdating](#backdating) rules apply to every row.
+
+## Create a subscription through the API
+
+`POST /api/v2/subscriptions` takes the customer and the plan by your own ids, and everything the app editor sets. An `Idempotency-Key` header is required.
+
+```bash
+curl https://api.meteroid.com/api/v2/subscriptions \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Idempotency-Key: acme-growth-2026-12" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customer": "acme",
+    "plan": "growth",
+    "option": "monthly",
+    "quantities": { "seats": "5" },
+    "coupons": ["WINTER20"],
+    "invoicing": { "net_terms": 30, "charge_automatically": false }
+  }'
+```
+
+| Field | Meaning |
+| --- | --- |
+| `customer`, `plan`, `option`, `version` | Who and what. The active version and the first option sold in the currency when left out. |
+| `start_date`, `end_date`, `skip_past_invoices` | Dates; today when `start_date` is left out. |
+| `activation` | `on_start` (default), `on_checkout` or `manual`. |
+| `billing_day_anchor` | The billing day, 1 to 31. |
+| `quantities`, `levels`, `charges`, `add_ons`, `coupons` | Its own pricing. |
+| `offer`, `trial` | Its start offer and trial; the plan's when left out. |
+| `resource` | The customer's resource it is for: `{"type": …, "key": …}` or `{"id": …}`. |
+| `invoicing` | `net_terms`, `purchase_order`, `memo`, `auto_finalize`, `charge_automatically`. |
+| `external_id` | Your own id; paths accept it in place of Meteroid's. |
+
+To let the customer pay before the subscription exists, create a [checkout session](/subscriptions/check-out) instead.
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Manage a subscription" icon="sliders" href="/subscriptions/managing-a-subscription">
+    Its page, activation, checkout link and billing settings.
+  </Card>
+  <Card title="Check-out" icon="credit-card" href="/subscriptions/check-out">
+    Let customers pay before their subscription starts.
+  </Card>
+  <Card title="Quotes" icon="file-signature" href="/quotes/introduction">
+    Create the subscription when the customer signs.
+  </Card>
+  <Card title="What is a subscription?" icon="book" href="/subscriptions/what-is-a-subscription">
+    Statuses, billing periods and currency.
+  </Card>
+</CardGroup>

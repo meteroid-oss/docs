@@ -1,0 +1,117 @@
+---
+title: "Portal policies"
+description: "Decide, subscription by subscription, what customers may change in the portal and how they pay for it."
+---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+A portal policy decides what a customer may do with a subscription in the [customer portal](/portal/overview): upgrade, add seats, buy add-ons, cancel. Self-serve customers change their plan alone and pay at checkout; customers under contract go through your team.
+
+## How a policy works
+
+A policy sets each action to one of three accesses:
+
+| Access | The customer… |
+| --- | --- |
+| **Allowed** | Makes the change in the portal |
+| **Ask your team** | Sees the action, and is asked to contact you |
+| **Hidden** | Doesn't see it |
+
+| Group | Actions |
+| --- | --- |
+| **Plan** | **Upgrade**, **Downgrade**, **Switch option** (e.g. monthly to annual) |
+| **Seats & levels** | **Add seats**, **Remove seats**, **Change usage level** (a lower level is a downgrade too) |
+| **Add-ons** | **Buy add-ons**, **Remove add-ons** |
+| **Subscription** | **Cancel** |
+
+**Increases** decides how a change that costs more (an upgrade, more seats, an add-on) is paid:
+
+| Option | Behavior |
+| --- | --- |
+| **At checkout** | The customer pays before the change applies. When the payment can't be taken online, it is invoiced instead |
+| **Invoiced** | The change applies at once and is billed on an invoice, charged to the payment method on file if there is one |
+
+## Built-in policies
+
+Every tenant has two policies, editable but never deleted:
+
+| Policy | Actions | Increases | Default for |
+| --- | --- | --- | --- |
+| **Self-serve** | All **Allowed** | **At checkout** | Plans sold self-serve |
+| **Sales-led** | All **Ask your team** | **Invoiced** | Plans sold by contacting sales, and subscriptions your team sells |
+
+## Creating a policy
+
+Go to **Settings > Customer portal**, section **Portal policies**, and click **New policy**. Name it, set each action, choose **Increases**, then **Save policy**. A tenant can hold up to 50 policies.
+
+<Screenshot
+  id="portal/policies/policy-editor"
+  caption="A portal policy"
+  shows="Settings > Customer portal > Portal policies > New policy: name 'Annual contracts', Upgrade and Add seats Allowed, Downgrade and Remove seats Ask your team, Cancel Hidden, Increases set to Invoiced" ready />
+
+The table lists each policy's choices, the plans it is the default of, and how many subscriptions follow it. **Duplicate** copies a policy to start from it. Deleting a policy sends its plans and subscriptions back to their default.
+
+## Which policy a subscription follows
+
+A subscription follows, in this order:
+
+1. its **own policy**, with any actions changed for it;
+2. else its **plan's default policy**;
+3. else the built-in policy matching how the plan is sold: **Self-serve**, or **Sales-led** for a plan sold by contacting sales.
+
+### A plan's default
+
+Go to **Catalog > Plans**, open the **Storefront** view, and find the **In the portal** section. Each plan shows **How it's sold** (**Self-serve** or **Contact sales**) and its **Portal policy**: pick another to change the default of every subscription that follows the plan.
+
+### Subscriptions your team sells
+
+A subscription created in the app, or converted from a quote, is assigned **Sales-led** as it is created, unless it names a policy or its plan has a default policy. The creation form and the quote editor show it as their default, so a contract can't be downgraded or emptied of seats from the portal. Subscriptions created through the API, a checkout or an import follow their plan's default, as do subscriptions created before this rule.
+
+### One subscription
+
+On the subscription page, the **Portal policy** row shows what it follows. Open it to pick another policy, or change single actions over the policy (**Portal for this subscription**): each action shows **Policy (…)** with the access it inherits, or an access of its own. When creating a subscription, **Portal policy** sits under **Customer portal**, with **Override actions**. A quote sets the same choices for the subscription it becomes.
+
+Through the API, `POST /api/v2/subscriptions` takes `portal`:
+
+```json
+{
+  "portal": {
+    "policy_id": "ppol_…",
+    "actions": { "cancel": "ask_team", "add_seats": "allowed" }
+  }
+}
+```
+
+Accesses are `allowed`, `ask_team` and `hidden`. Actions: `upgrade`, `downgrade`, `switch_option`, `add_seats`, `remove_seats`, `change_levels`, `buy_add_ons`, `remove_add_ons`, `cancel`. Left out, the subscription follows its plan's default.
+
+## Seats
+
+When **Add seats** or **Remove seats** is allowed, the customer enters the **New quantity** they want, and Meteroid adds or removes the difference. An increase is paid as **Increases** says.
+
+## Cancelling
+
+A customer allowed to **Cancel** cancels at the end of the current period: the subscription stays active until then, and they can undo the cancellation until that date. Under a contract term that locks the period, the cancellation takes the term's end. With [Retention](/retention/cancel-flow), the cancel flow asks their reason and can offer them to stay first.
+
+## Account access
+
+Some actions concern the customer's account rather than a subscription. Set them in **Settings > Customer portal**, section **Account**:
+
+| Group | Action | Default |
+| --- | --- | --- |
+| **Payment & billing** | **Manage payment methods**, **Edit billing details** | **Allowed** |
+| **Credit** | **Top up credit**, **Automatic top-up**, **Spend limits** | **Hidden** |
+
+Payment and billing actions can be **Allowed**, **Ask your team** or **Hidden**; credit actions **Allowed** or **Hidden** (see [Credit in the customer portal](/credits/customer-portal)). These settings apply to every customer of the tenant.
+
+To change them for one customer, open the customer page and click **Customer portal** in its details. In **Customer portal access**, each action follows **Default (…)**, or takes an access of its own.
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Customer portal" icon="window" href="/portal/overview">
+    What customers see, and how they reach it.
+  </Card>
+  <Card title="Storefront" icon="store" href="/pricing/storefront">
+    How each plan is sold.
+  </Card>
+</CardGroup>

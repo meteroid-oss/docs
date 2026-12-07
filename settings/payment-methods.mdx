@@ -1,19 +1,54 @@
 ---
-title: Supported Payment Method
+title: "Payment methods"
+description: "Choose which provider collects cards and direct debits, and which bank account receives transfers, for each invoicing entity."
 ---
 
-In Meteroid, payment methods are managed at the **Invoicing Entity** level. To edit payment methods navigate Settings > Payment methods
+import { Screenshot } from "/snippets/screenshot.jsx";
 
-📌 Tip: To add a new invoicing entity, navigate to **Settings > Merchant** and click **"New Invoicing Entity"**.
+Payment methods decide how your customers pay their invoices: by card, by direct debit or by bank transfer. For each one, you pick the payment provider or the bank account that handles it.
 
-Meteroid supports multiple payment options:
+Open **Settings > Billing > Payment methods**. Routing is set per invoicing entity, and customers linked to the entity inherit it.
 
-* **Credit Card**: Requires connection to a supported PSP (Payment Service Provider e.g. Stripe), that can be edited in Settings > Integrations. Meteroid provides a hosted check out portal to allow End Users manage their preferred payment method, which is secruely stored by the PSP and used in future payment flows.
-* **Direct Debit / SEPA**: Idem Credit Card
-* **Bank Transfer**: You must select a bank account. If required, to add a bank account:
-  * Click **“Add bank account”**
-  * Fill in the required details (bank name, IBAN, BIC, etc.)
+<Screenshot
+  id="settings/payment-methods/routing"
+  caption="Payment method routing of an invoicing entity"
+  shows="Settings > Billing > Payment methods for Acme Inc.: Credit card routed to a Stripe connection, Direct Debit to a GoCardless connection, Bank transfer to a USD bank account, and the Save changes button" ready />
 
-📌 **Additional Rules**: 
-* If you **define multiple payment methods**, you can choose which one applies for a given Customer when creating a subscription (*cf*. creating a subscription section).
-* If credit card and direct debit are set, end users can choose their preferred method at checkout.
+## Payment method routing
+
+| Row | What you pick |
+| --- | --- |
+| **Credit card** | The payment provider connection that collects card payments. |
+| **Direct Debit** (SEPA, BACS, ACH) | The connection that collects direct debits. |
+| **Bank transfer** | The bank account printed on invoices for customers who pay by transfer. |
+
+Pick **None** to turn a method off. Click **Save changes**.
+
+Only active connections that support the method appear. A connection that was disabled, or whose credentials stopped working, is flagged in the list. To add or fix a connection, follow **Configure your payment integrations**, which opens [Integrations](/integrations/general-information).
+
+When card and direct debit are both routed, customers choose at checkout. A subscription can also be set to one method when you create it.
+
+## Bank accounts
+
+Click **Add bank account** and fill in:
+
+* **Currency** and **Country**
+* **Bank name**
+* **Account format**: **IBAN**, **Account Number + BIC/SWIFT**, **Account + Routing Number (US)** or **Sort Code + Account (UK)**, with its numbers. The BIC is optional.
+
+Then pick the account in the **Bank transfer** row.
+
+<CardGroup cols={2}>
+  <Card title="Integrations" icon="plug" href="/integrations/general-information">
+    Connect Stripe, GoCardless, Mollie or Stancer.
+  </Card>
+  <Card title="Payment recovery" icon="rotate" href="/retention/payment-recovery">
+    Retries and reminders when a payment fails.
+  </Card>
+  <Card title="Business details" icon="building" href="/settings/business-details">
+    Invoicing entities and their details.
+  </Card>
+  <Card title="Customer portal" icon="window" href="/portal/overview">
+    Where customers update how they pay.
+  </Card>
+</CardGroup>

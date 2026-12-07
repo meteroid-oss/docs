@@ -4,17 +4,16 @@ sidebarTitle: "Single Sign-On"
 description: "Let your team sign in through your organization's OIDC identity provider."
 ---
 
+import { Availability } from "/snippets/availability.jsx";
+
 Single Sign-On lets your team sign in to Meteroid with your company credentials
 instead of a Meteroid password. Meteroid connects to your identity provider (IdP)
 over **OIDC** — Okta, Microsoft Entra ID, Google Workspace, Auth0, and any
 OIDC-compliant provider are supported.
 
-<Info>
-  SSO is an organization-level feature configured by **admins** under
-  **Settings → Security → SSO**, and is available on plans that include SSO
-  (Enterprise). Domain ownership and the identity-provider connection are managed
-  per organization.
-</Info>
+<Availability plan="Scale" />
+
+SSO is configured by organization admins and applies to the whole organization.
 
 ## How it works
 
@@ -38,7 +37,7 @@ enable SSO.
 ## Step 1 — Verify your domain
 
 Only **verified** domains route logins, so start here. Go to
-**Settings → Security → Domains**.
+**Settings > Organization > Security > Domains**.
 
 <Steps>
   <Step title="Add your domain">
@@ -68,7 +67,7 @@ Only **verified** domains route logins, so start here. Go to
 
 ## Step 2 — Create the OIDC application in your identity provider
 
-In **Settings → Security → SSO**, copy the **Redirect URI** shown in-app (it
+In **Settings > Organization > Security > SSO**, copy the **Redirect URI** shown in-app (it
 ends in `/sso/callback`) — you'll register this exact value in your provider.
 Then create an OIDC application and collect its **Issuer URL**, **Client ID**,
 and **Client secret**.
@@ -76,13 +75,13 @@ and **Client secret**.
 <Tabs>
   <Tab title="Google Workspace">
     Create an **OAuth 2.0 Client ID** (type: *Web application*) in Google Cloud
-    Console → **APIs & Services → Credentials**, and add the Meteroid redirect
+    Console > **APIs & Services > Credentials**, and add the Meteroid redirect
     URI as an authorized redirect URI.
 
     - **Issuer:** `https://accounts.google.com`
   </Tab>
   <Tab title="Microsoft Entra ID">
-    Register an app in Entra ID → **App registrations**, add the Meteroid
+    Register an app in Entra ID > **App registrations**, add the Meteroid
     redirect URI as a **Web** platform redirect, and create a **client secret**.
 
     - **Issuer:** `https://login.microsoftonline.com/<tenant-id>/v2.0`
@@ -109,7 +108,7 @@ and **Client secret**.
 
 ## Step 3 — Configure the connection in Meteroid
 
-Back in **Settings → Security → SSO**, fill in the connection:
+Back in **Settings > Organization > Security > SSO**, fill in the connection:
 
 - **Identity provider** — pick your provider to prefill the issuer, or choose
   *Other (OIDC)*.
@@ -167,9 +166,9 @@ Login is email-first:
 ## Security log
 
 Every SSO and domain action is recorded in the **Security log**
-(**Settings → Security → Security log**), including SSO sign-ins, connection
+(**Settings > Organization > Security > Security log**), including SSO sign-ins, connection
 created/updated/removed, the requirement being turned on or off, and domains
-added, verified, or removed. See [Security Management](/settings/security-management#security-log).
+added, verified, or removed. See [Audit log](/settings/audit-log).
 
 ## Managing the connection
 
@@ -177,3 +176,18 @@ added, verified, or removed. See [Security Management](/settings/security-manage
   Leave the client secret blank to keep the stored one.
 - **Remove** — deletes the connection. Members fall back to password and social
   sign-in, and enforcement (if on) is lifted immediately.
+
+<CardGroup cols={2}>
+  <Card title="Two-factor authentication" icon="shield-check" href="/settings/two-factor-authentication">
+    Authenticator apps, passkeys and the 2FA policy.
+  </Card>
+  <Card title="Members and roles" icon="users" href="/settings/members-and-roles">
+    Invites, roles and permissions.
+  </Card>
+  <Card title="Audit log" icon="list" href="/settings/audit-log">
+    SSO sign-ins and changes in the security log.
+  </Card>
+  <Card title="White-label" icon="eye-slash" href="/platform/white-label">
+    Verified domains are shared with white-labelling.
+  </Card>
+</CardGroup>

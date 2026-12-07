@@ -1,0 +1,144 @@
+---
+title: "Webhooks"
+description: "Receive billing events on your own endpoint as they happen, and verify they come from Meteroid."
+---
+
+import { Screenshot } from "/snippets/screenshot.jsx";
+import crypto from "node:crypto";
+
+Webhooks tell your systems when something happens in billing: a subscription starts, an invoice is paid, a payment fails, a customer runs low on credit. Instead of polling the API, your endpoint receives an HTTPS `POST` for each event and reacts, for example by granting access or alerting your team.
+
+## Add an endpoint
+
+Open **Developers > Webhooks** and click **Add endpoint**.
+
+<Steps>
+  <Step title="Set the URL">
+    Enter the **Endpoint URL** that receives events, and an optional **Description**.
+  </Step>
+  <Step title="Pick the events">
+    Choose the **Event types** to send. Leave it empty to receive every event.
+  </Step>
+  <Step title="Choose the payload version">
+    **Latest (API v2 envelopes)** for new integrations. **API v1 payloads** keeps the format of older integrations.
+  </Step>
+  <Step title="Add headers">
+    Optionally, add **Custom headers** sent with every event, for example a token your gateway expects.
+  </Step>
+</Steps>
+
+<Screenshot
+  id="developers/webhooks/endpoint"
+  caption="A webhook endpoint"
+  shows="Developers > Webhooks > an endpoint for https://api.acme.com/meteroid: Overview tab with its event types invoice.paid and subscription.created, Last success, the Signing secret row with Reveal and Rotate, and the delivery log" ready />
+
+The list shows each endpoint's success rate over 7 days. Open an endpoint to see its deliveries, send a test event from **Testing**, and set its rate limit in **Advanced**.
+
+## The payload
+
+Each event is a JSON envelope:
+
+```json
+{
+  "id": "evt_01JB8Y3Q1Z5X7R2K9M4N6P8T0V",
+  "type": "invoice.paid",
+  "created_at": "2026-12-04T09:12:44Z",
+  "api_version": "2026-12-04",
+  "data": { "...": "the invoice, as the API returns it" }
+}
+```
+
+Use `id` to ignore an event you already processed: a retry carries the same `id`.
+
+## Verify the signature
+
+Meteroid signs events following the [Standard Webhooks](https://www.standardwebhooks.com) specification. Each request carries:
+
+| Header | Content |
+| --- | --- |
+| `webhook-id` | The event ID. |
+| `webhook-timestamp` | When it was sent, in Unix seconds. |
+| `webhook-signature` | `v1,` followed by the signature. |
+
+To check a request:
+
+1. Reject it if `webhook-timestamp` is more than 5 minutes away from your clock.
+2. Take your endpoint's **Signing secret**, drop the `whsec_` prefix, and base64-decode the rest.
+3. Compute the HMAC-SHA256 of `<webhook-id>.<webhook-timestamp>.<raw body>` with it, and base64-encode the result.
+4. Compare it with the value after `v1,`, in constant time.
+
+```ts
+
+function verify(secret: string, headers: Headers, body: string): boolean {
+  const id = headers.get("webhook-id")!;
+  const timestamp = headers.get("webhook-timestamp")!;
+  if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
+
+  const key = Buffer.from(secret.replace(/^whsec_/, ""), "base64");
+  const expected = crypto.createHmac("sha256", key).update(`${id}.${timestamp}.${body}`).digest("base64");
+
+  return headers.get("webhook-signature")!.split(" ").some((part) => {
+    const [version, signature] = part.split(",");
+    return version === "v1" && signature.length === expected.length &&
+      crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expected));
+  });
+}
+```
+
+Standard Webhooks libraries do the same in one call. Verify against the raw body, before any JSON parsing.
+
+**Rotate…** the signing secret if it leaks. The old and new secrets both work for 24 hours, so you can deploy the new one without missing events.
+
+## Retries and failures
+
+Answer with a `2xx` status quickly, and do slow work afterwards. Any other answer, or no answer, is a failure, and the event is retried up to 8 attempts in all, after about 5 seconds, 5 minutes, 30 minutes, 2 hours, 5 hours, 10 hours and 10 hours.
+
+* After 5 failures in a row where the endpoint can't be reached (a `429`, `502`, `503`, `504` or a network error), Meteroid pauses sending and probes the endpoint. Events wait and are sent once it answers.
+* After 20 failures in a row spread over at least 120 hours, the endpoint is disabled.
+* An answer of `410 Gone` disables the endpoint at once.
+
+Enabling the endpoint again resets the count. Open a delivery in the log to see its attempts and resend it.
+
+## Event types
+
+| Area | Events |
+| --- | --- |
+| Customers | `customer.created`, `customer.updated` |
+| Subscriptions | `subscription.created`, `subscription.updated`, `subscription.cancelled`, `subscription.ended`, `subscription.renewal_upcoming`, `subscription.trial_ending_soon`, `subscription.trial_ended`, `subscription.price_change.scheduled`, `subscription.price_change.applied`, `subscription.price_change.withdrawn` |
+| Offers | `offer.applied`, `offer.grant_ended` |
+| Invoices | `invoice.created`, `invoice.finalized`, `invoice.paid`, `invoice.voided`, `invoice.closed`, `invoice.consolidated`, `invoice.deleted`, `invoice.accounting_pdf_generated` |
+| Credit notes | `credit_note.created`, `credit_note.finalized`, `credit_note.voided` |
+| Quotes | `quote.sent`, `quote.accepted`, `quote.converted`, `quote.declined`, `quote.cancelled`, `quote.expired`, `quote.conversion_failed` |
+| Payments | `payment.succeeded`, `payment.failed`, `payment.reversed`, `payment.reinstated`, `refund.issued`, `refund.settled`, `refund.failed`, `checkout_session.payment_kept_as_credit` |
+| Credit | `wallet.funded`, `wallet.debited`, `wallet.balance_low`, `wallet.depleted`, `wallet.recovered`, `wallet.credit_unrecovered`, `wallet.credit_recovered`, `wallet.auto_top_up_failed`, `wallet.auto_top_up_suspended`, `wallet.auto_top_up_consent_changed`, `wallet.auto_top_up_cap_reached`, `credit_grant.expired`, `credit_grant.updated` |
+| Spend limits | `spend_limit.threshold_reached`, `spend_limit.reached`, `spend_limit.cleared` |
+| Catalog | `plan.created`, `plan.published`, `plan.archived`, `product.created`, `product.updated`, `product.archived`, `metric.created`, `metric.updated`, `metric.archived`, `coupon.created`, `coupon.updated`, `coupon.archived`, `addon.created`, `addon.updated`, `addon.archived` |
+| Retention | `retention.session_completed`, `retention.contact_requested` |
+| Signals and activation | `alert.triggered`, `customer_signal.raised`, `customer_signal.escalated`, `customer_signal.resolved`, `customer.milestone_reached`, `customer.activated`, `customer.activation_stalled` |
+
+The **Event catalog** in the app shows the fields and an example of each event.
+
+## From the API
+
+| Endpoint | Use |
+| --- | --- |
+| `/api/v2/webhooks/endpoints` | List, create, update and archive endpoints. Each sub-path manages one endpoint: its `secret`, `rotate-secret`, `test` and `deliveries`. |
+| `/api/v2/webhooks/deliveries/{id}` | Read a delivery, or `resend` it. |
+| `/api/v2/webhooks/events` | List the event types. |
+
+An endpoint's `rate_limit_per_sec` caps how many events it receives per second, from 1 to 1000.
+
+<CardGroup cols={2}>
+  <Card title="API" icon="code" href="/developers/api">
+    Keys, versions and errors.
+  </Card>
+  <Card title="Notifications" icon="bell" href="/settings/notifications">
+    Alert your team on Slack, Discord or email.
+  </Card>
+  <Card title="Payment recovery" icon="rotate" href="/retention/payment-recovery">
+    What happens after `payment.failed`.
+  </Card>
+  <Card title="Integrations" icon="plug" href="/integrations/general-information">
+    Ready-made connections to other tools.
+  </Card>
+</CardGroup>

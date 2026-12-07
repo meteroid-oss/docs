@@ -1,25 +1,24 @@
 ---
 title: "Editions"
-description: "What the open-source and Enterprise editions contain, which one to run, and how to license an installation."
+description: "What the Community Edition and the official images contain, which one to run, and how to license an installation."
 ---
 
-Meteroid comes in two editions, built from the same code and the same database schema.
+Meteroid comes in two editions, the Community Edition and the official images, built from the same code and the same database schema.
 
-- **The open-source edition** contains what a single-entity business needs to bill its customers
+- **The Community Edition** is open source and contains what a single-entity business needs to bill its customers
   end to end, compliant and secure: plans, subscriptions, usage metering, prepaid credit in money
   with top-ups from the portal, quotes, invoices with e-invoicing, payment reminders, payments, the
   customer portal and checkout, with no arbitrary paywall. It is licensed under AGPL-3.0: we
   publish its images, built from [meteroid-oss/meteroid](https://github.com/meteroid-oss/meteroid),
   and you can build them yourself.
-- **The Enterprise edition** adds features from our proprietary modules. It is what the official
-  images run, under the [Meteroid Enterprise License](https://github.com/meteroid-oss/meteroid/blob/main/editions/enterprise/LICENSE): free for companies under 50
+- **The official images** add features from our proprietary modules, under the [Meteroid Enterprise License](https://github.com/meteroid-oss/meteroid/blob/main/editions/enterprise/LICENSE): free for companies under 50
   employees and €2M in annual revenue, with many features included; a license unlocks the rest.
-  It is the edition closest to Meteroid Cloud.
+  They are the edition closest to Meteroid Cloud.
 
 All editions receive every bug fix and security patch.
 You can move from one to the other at any time by changing the images: no data is migrated.
 
-## Who can use the Enterprise edition for free
+## Who can use Meteroid for free
 
 The [Meteroid Enterprise License](https://github.com/meteroid-oss/meteroid/blob/main/editions/enterprise/LICENSE) lets a company use the official images for free when,
 together with the companies it controls or is controlled by, it has fewer than 50 employees and
@@ -31,67 +30,106 @@ features too:
 
 [Contact us](mailto:hey@meteroid.com) for a commercial license.
 
-## Free in the Enterprise edition
+## What the Community Edition and the official images contain
 
-| Area | Feature |
+The Community Edition contains core billing: plans and charges, subscriptions, usage metering,
+prepaid credit in money with top-ups from the portal, quotes with
+one signer, invoices with e-invoicing, credit notes, payments, the default payment reminders, the
+customer portal and checkout. It runs one organization, with one Production tenant, one invoicing
+entity and one product line per tenant.
+
+The official images add the features below. Some are **free**, for everyone allowed to use the
+images; the others need a **license** that includes their product.
+
+| Area | Feature | Free | Product |
+|---|---|---|---|
+| Billing | Offers: trials, discounts and grants, given by plans, coupons and purchase links | Yes | |
+| | Rollouts: carry a price change to live subscriptions (a new version, another plan or indexation) | Yes | |
+| | Phases: ramp a plan or a subscription over its term | Yes | |
+| | Several invoicing entities, each with its own details and numbering | | Billing Plus |
+| | Several product lines, each with its own plans | | Billing Plus |
+| | Invoice consolidation: all of a customer's subscriptions on one invoice | | Billing Plus |
+| | Invoice annexes: usage tables built from your events, attached to invoices | | Billing Plus |
+| Credit and usage | Credit units, included credits and credit packs | Yes | |
+| | Scoped credit: for one subscription, usage only or some products | Yes | |
+| | Live balances, low-balance alerts, hard limits, the real-time access check, and what happens when credit runs out | Yes | |
+| | Usage costs and the running total of the next invoice | Yes | |
+| | Event corrections, 100 a month per tenant | Yes | |
+| | Automatic top-ups | | Billing Plus |
+| Finance | Exports: invoice and credit note register, AR aging, payments, VAT return and EC Sales List | Yes | |
+| | DATEV export, for German tax advisers | | Finance |
+| | Targets on revenue and metrics, with their owners | | Finance |
+| Intelligence | MRR and revenue reports | Yes | |
+| | Advanced analytics and dashboards | | Revenue Intelligence |
+| | Customer signals | | Revenue Intelligence |
+| | Activation | | Revenue Intelligence |
+| CPQ | Several signers and countersigners, verified signatures, audit trail | | CPQ |
+| | Revisions, templates, approvals, purchase orders at signature | | CPQ |
+| | Lock-ins and early-termination fees | | CPQ |
+| Contracts | Contract terms, minimum commitments, volume agreements, account hierarchy | | Contracts |
+| Retention | Payment recovery and the cancel flow | | Retention |
+| Customer portal | Self-service: customers change plan, add-ons and seats and redeem codes | Yes | |
+| | Embedded portal and portal theming | Yes | |
+| | Spend limits | | Portal |
+| | Customer email customization: which emails go out, sender, reminder copy, previews, test sends, sent log | | Portal |
+| Security | Required two-factor authentication for the whole organization | Yes | |
+| | Single sign-on (OIDC), custom roles, security log and audit log | | Security |
+| Platform | Custom properties: 5 per tenant free, more with a license | Yes | |
+| | White-label, license issuing, Connect | | Platform |
+| | Several Production tenants, QA and staging tenants | | Platform |
+
+Several organizations on one installation, for example one per client, need a license that grants
+them and `ENABLE_MULTI_ORGANIZATION=true`. The Community Edition shows this list in the app,
+under **Settings > Enterprise**.
+
+### Limits without a license
+
+An installation of the official images without a license, or with an expired one, runs the free features with
+these limits:
+
+| Limit | Value |
 |---|---|
-| Credits | Credit units: your own currency of credit, such as "API credits", to price and grant usage in |
-| | Credit packs: credit included in or sold with plans, add-ons and subscriptions, every period or once, with expiry and rollover |
-| | Credit top-ups in your credit units from the portal. Top-ups in money are in the open-source edition |
-| Customer portal | Self-service: customers change their plan, add-ons and seats and redeem promotion codes. The open-source portal shows the same screens read-only, where customers still pay, top up credit in money, manage payment methods and cancel |
-| Billing & invoicing | Tax reports: VAT return and EC Sales List, ready to file |
-| | Customer email customization: which emails go out and to whom, the sender, previews, test sends and the log of sent emails. The open-source edition sends the default emails |
-| | Payment reminder sequences: sequences per group of customers, their steps and copy, the sending time, and reminders per customer and per invoice. The open-source edition sends the default reminders, turned on per invoicing entity |
-| Intelligence | MRR and revenue reports: recurring revenue, revenue and their movements over time |
-| Usage controls | Live balances and usage limits: live credit balances, low-balance alerts, hard limits, the real-time access check, and what happens when credit runs out |
+| Organizations | 1 |
+| Production tenants | 1 |
+| Invoicing entities | 1 per tenant |
+| Product lines | 1 per tenant |
+| Custom properties | 5 per tenant |
+| Event corrections | 100 a month per tenant |
+| Alert definitions | 100 |
 
-## Unlocked by a license
+### Try the licensed features in a Sandbox tenant
 
-| Area | Feature |
-|---|---|
-| Billing & invoicing | Invoice consolidation: all of a customer's subscriptions on a single invoice |
-| | Minimum commitments: a minimum per billing period on plans, subscriptions and quotes, with the shortfall invoiced automatically |
-| | Multiple invoicing entities: invoice from several legal entities, each with its own details and numbering |
-| | Invoice annexes: detailed usage tables, built from your events, attached to invoices |
-| | Custom properties: your own typed, validated fields on customers, subscriptions and invoices |
-| Quotes | Several signers: collect signatures from several people on a quote |
-| | Purchase orders: customers add their purchase order to the quote they sign |
-| Credits | Scoped credit: grants for one subscription, for usage only or for some products |
-| Customer portal | Embedded portal: the portal and its widgets inside your application |
-| | Portal theming: theme mode and corner roundness, on top of your logo and colors |
-| Intelligence | Advanced analytics: explore and break down any metric across customers, plans and segments |
-| | Dashboards: build and share dashboards of the metrics your team follows |
-| | Customer signals: which customers are at risk and which are ready to expand |
-| | Steering: targets on your metrics, with alerts when they drift |
-| Usage controls | Usage costs: what each customer's usage costs over time, and the running total of the next invoice, in the REST API |
-| | Budgets: spending budgets with alerts, per customer |
-| | Automatic top-ups: buy credit automatically when a wallet runs low |
-| Security & access | Single sign-on: your team signs in through your OIDC identity provider on the domains you verify, optionally enforced |
-| | Enforced two-factor authentication for every member of your organization |
-| | Custom roles: roles as sets of permissions, assigned to members |
-| | Security log and audit log: sign-ins and membership changes, and every change across the workspace |
-| Platform | White-label: hide "Powered by Meteroid" from portals, checkout and emails |
-| | License issuing: signed software licenses for your customers, tied to their subscriptions |
-| Multi-business | Several live tenants: several businesses or brands from one team, each Production tenant with its own customers, catalog and invoices |
-| | Several organizations: separate teams on one installation, each with its own members and tenants |
-| | Connect: the businesses on your platform bill their own customers through you, Stripe Connect style |
+A **Sandbox** tenant opens every licensed product, with sample data, so you can try them before
+you buy: on the official images with or without a license. Organization features stay closed there: single sign-on, required
+two-factor authentication, custom roles, the security log, QA and staging tenants, Connect,
+license issuing and white-label.
 
-The open-source edition shows these lists in the app, under **Settings → Enterprise**.
+### Licenses are by product
+
+A license lists the products it includes, from **Finance**, **Revenue Intelligence**, **CPQ**,
+**Contracts**, **Billing Plus**, **Retention**, **Portal**, **Security** and **Platform**, and may
+raise the limits above. A license with a subscription has no limits beyond the ones it sets.
+Licenses issued before products existed keep working: their features are read under the products
+that replaced them.
+
+A **non-production license** opens its products on an installation without a Production tenant,
+for evaluation or staging. If the installation holds a Production tenant, the license is
+suspended and the installation runs on the free tier until that tenant is removed or moved to
+another environment.
 
 ## Which one to run
 
-- **The open-source edition** is for teams who want a fully open-source stack. It runs one organization, with one Production tenant and one
-  invoicing entity per tenant; so does the Enterprise edition without a license.
-- **The Enterprise edition** is the one to run if you need its additional features. Both deploy with the
-  [Helm chart](/self-hosting/kubernetes).
+- **The Community Edition** is for teams who want a fully open-source stack.
+- **The official images** are the ones to run if you need their additional features, free or
+  licensed. Both deploy with Docker Compose or the [Helm chart](/self-hosting/kubernetes).
 - **[Meteroid Cloud](https://meteroid.com)** is the easiest option: no infrastructure to run,
   and it costs less than operating Meteroid yourself at scale. It is hosted in the EU, by a
   company based in the EU.
 
-## Run the open-source images
+## Run the Community Edition images
 
-Moving between the editions only replaces the images. Each release publishes the open-source
-images, built from the public repository, for amd64 and arm64:
+Moving between the editions only replaces the images. Each release publishes the Community
+Edition images, built from the public repository, for amd64 and arm64:
 `ghcr.io/meteroid-oss/meteroid-oss-api`, `meteroid-oss-worker`, `meteroid-oss-metering` and
 `meteroid-oss-web`.
 
@@ -103,7 +141,7 @@ images, built from the public repository, for amd64 and arm64:
 
 ### Build them yourself
 
-The repository's Dockerfiles build the open-source edition, at the version you run. The Rust
+The repository's Dockerfiles build the Community Edition, at the version you run. The Rust
 images take a few build arguments for the target architecture:
 
 ```bash
@@ -135,7 +173,7 @@ services:
 
 ## License your installation
 
-You manage the license under **Settings → License**, as a member allowed to manage the
+You manage the license under **Settings > License**, as a member allowed to manage the
 organization. The page shows the license status and the installation's **instance ID**: a
 self-hosted license is bound to one installation.
 
@@ -145,14 +183,14 @@ On an installation with several organizations, only the admins of the organizati
 ### Get a license
 
 Contact us at [hey@meteroid.com](mailto:hey@meteroid.com). When Meteroid offers plans to your
-installation, **Settings → License → See plans** lists them; subscribing there installs the
+installation, **Settings > License > See plans** lists them; subscribing there installs the
 license automatically once the subscription is active.
 
 ### Activate it
 
 <Tabs>
   <Tab title="Online, with an activation code">
-    Enter the code (`mlact_…`) under **Settings → License → Activate with a code**. You can also
+    Enter the code (`mlact_…`) under **Settings > License > Activate with a code**. You can also
     set it as `LICENSE_ACTIVATION_CODE` on the worker, which redeems it at startup when the
     installation has no online license yet.
 
@@ -162,9 +200,9 @@ license automatically once the subscription is active.
   </Tab>
   <Tab title="Offline">
     Offline licensing is restricted to sensitive sectors with air-gapped environments.
-    Send us the instance ID shown under **Settings → License**. Then either:
+    Send us the instance ID shown under **Settings > License**. Then either:
 
-    - paste the license we issue under **Settings → License → Install offline license**. It
+    - paste the license we issue under **Settings > License > Install offline license**. It
       applies right away, with no restart; or
     - set it as `LICENSE_KEY` on the API and the worker (Helm: `global.secrets.licenseKey`),
       then restart them.
@@ -179,7 +217,7 @@ license automatically once the subscription is active.
 </Tabs>
 
 An online license is renewed every hour and each renewal is valid for 7 days, so a renewal that
-fails for a while changes nothing. Once the license expires, or on the open-source edition, the
+fails for a while changes nothing. Once the license expires, or on the Community Edition, the
 licensed features close but nothing is deleted and billing goes on as before. What they set up
 keeps applying, such as SSO enforcement, custom roles, minimum commitments, scoped credit or extra
 tenants: you can no longer change it or create more, until a license makes it editable again.

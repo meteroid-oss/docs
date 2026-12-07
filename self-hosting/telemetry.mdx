@@ -10,9 +10,16 @@ or hostnames. The code that builds it is open source (`instance_telemetry` in th
 
 ## Turning it off
 
-Set `METEROID_TELEMETRY=off` (or `DO_NOT_TRACK=1`) on the worker, which sends the report. With the
-Helm chart, set `global.usageTelemetry: false`. To see what would be sent instead, set
-`METEROID_TELEMETRY_DEBUG=1`: the worker logs the report every hour and never sends it.
+Set `METEROID_TELEMETRY=off` (or `DO_NOT_TRACK=1`, or `ANALYTICS_ENABLED=false` kept from an earlier
+release) on the worker, which sends the report. With the Helm chart, set
+`global.usageTelemetry: false`; with Docker Compose, uncomment `METEROID_TELEMETRY=off` in
+`docker-compose.yml`. To see what would be sent instead, set `METEROID_TELEMETRY_DEBUG=1`: the
+worker logs the report every hour and never sends it.
+
+The official images turn the report on. Images you build from source, and Meteroid Cloud, never
+send it. The worker logs at startup whether the report is on, and why.
+
+The first report goes out about an hour after the worker starts, then one a day.
 
 ## What the report contains
 
@@ -49,6 +56,8 @@ your license. The collector keeps the country derived from the IP address, never
 
 Customers, subscriptions, plans, metrics, invoices, currencies and integrations are counted in
 Production tenants only. `billed_30d_usd` is a band (`0`, `<1k` … `10M+`), never the amount, and
-`object_storage` is the URL scheme only.
+`object_storage` is the URL scheme only. `deployment` comes from `METEROID_DEPLOYMENT`, which the
+Compose file and the Helm chart set. `modules` lists the proprietary modules the installation runs,
+empty on the Community Edition.
 
-The license usage report an Enterprise install sends under its license is separate from this one.
+The license usage report an installation of the official images sends under its license is separate from this one.

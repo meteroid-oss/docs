@@ -1,0 +1,67 @@
+---
+title: "Express accounts"
+description: "Onboard your own users to Meteroid billing through a short, platform-branded setup, and bill on their behalf."
+---
+
+import { Availability } from "/snippets/availability.jsx";
+
+<Availability plan="Enterprise" />
+
+Meteroid Connect lets a platform run billing for its own users. Use **Express accounts** when your users don't have a Meteroid account and shouldn't need to learn Meteroid. When they already have one and connect it themselves, use [Standard accounts (OAuth)](/connect/oauth).
+
+## The problem it solves
+
+Vertical SaaS, marketplaces and developer platforms often need to let their own users bill *their* customers: a gym software billing members, an API platform letting each tenant resell usage. Building subscriptions, invoices and taxes for every user is a product of its own. Asking each user to sign up for a billing tool, configure it and paste keys back is a funnel most never finish.
+
+Express accounts put billing inside your product. Your user goes through a short setup that carries your brand, and from then on you configure and run their billing for them.
+
+## Who uses it
+
+* **Your platform's product and engineering team** creates accounts, drives onboarding from your app and calls the API on each user's behalf.
+* **Your users** finish a two-step setup once; their customers get real invoices, from your user's own business.
+
+## How it works
+
+1. **You create the account** for your user, with their email and organization name.
+2. **Your user receives an onboarding link**, by email from Meteroid and wherever you show it in your app. The link works once and expires after a day; a new link can be issued for the same account.
+3. **Your user completes the setup**, branded with your company: they sign in or create an account, then confirm their organization and fill in their country and billing details.
+4. **Meteroid creates their organization**, with a production tenant and an invoicing entity, marks the account **Active** and sends them back to your platform.
+5. **You act on their behalf** with your platform's API key: customers, plans, subscriptions, invoices and usage.
+
+Your user's billing data lives in their own organization, separate from yours and from your other users'.
+
+## Guardrails
+
+* Your platform configures and runs billing, but routes that move money directly are refused: recording or reversing payments, marking invoices paid or uncollectible, and changing a customer's credit, top-ups or spend limits.
+* Only **Active** accounts can be acted on.
+
+## Express or Standard
+
+|  | Express | Standard |
+| --- | --- | --- |
+| Started by | Your platform | Your user |
+| Meteroid account | Created during onboarding | Your user's existing organization |
+| Connection | Onboarding link and branded setup | OAuth consent screen |
+| Your access | Full | The scopes your user granted |
+
+## Account status
+
+| Status | Meaning |
+| --- | --- |
+| **Pending** | Created, waiting for your user to finish onboarding. |
+| **Active** | Onboarded. You can act for this account. |
+| **Suspended** | Paused by your platform. Calls for this account are refused. |
+| **Revoked** | Disconnected for good. Billing data is kept, but you can no longer act for the account. |
+
+**Example.** Acme runs a platform for fitness studios. A new studio signs up on Acme; Acme creates an Express account for it, and the studio owner follows the link, signs up and enters their address and VAT number in two screens with Acme's logo. Acme then creates the studio's membership plans and subscribes its members, all from its own app. The members receive invoices from the studio; the studio owner never opens Meteroid.
+
+<CardGroup cols={2}>
+  <Card title="Standard accounts (OAuth)" icon="key" href="/connect/oauth">
+    Let existing Meteroid users connect.
+  </Card>
+  <Card title="White-label" icon="eye-slash" href="/platform/white-label">
+    Remove Meteroid branding for your users.
+  </Card>
+</CardGroup>
+
+To run billing for your users with Connect, [talk to us](https://meteroid.com/talk-to-us).

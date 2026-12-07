@@ -1,10 +1,66 @@
 ---
-title: "Overview"
+title: "Quotes"
+sidebarTitle: "Overview"
+description: "Send customers a priced offer to sign, and turn it into a subscription the moment they accept."
 ---
 
-Quotes in Meteroid give your Sales team the ability to manage custom deals while keeping Finance in sync. Thanks to CPQ (Configure, Price, Quote), you can streamline the process of negotiating and closing deals without manual handovers.
+import { Screenshot } from "/snippets/screenshot.jsx";
 
-The benefits are twofold:
+A quote is a priced offer your sales team sends a customer to sign: the plan, its prices and discounts, the terms, and the document the customer reads. Once signed, Meteroid creates the subscription exactly as quoted, so finance bills what sales sold, with no re-keying.
 
-* **Close custom deals faster** – Sales can configure personalized offers directly in Meteroid.
-* **Automated downstream process** – Once a Quote is signed, Meteroid automatically creates a Subscription, and the Customer is billed accordingly. This ensures zero friction between Sales and Finance.
+
+## From quote to subscription
+
+| Step | Who | What happens |
+| --- | --- | --- |
+| 1. Build | Sales | Write the deal (plan, pricing, coupons, terms, billing), the document, and who signs. The quote is a **Draft**. |
+| 2. Send | Sales | **Send to customer** emails each signer a link. The quote is **Pending**. |
+| 3. Sign | Customer | Signers review and sign in the customer portal. Your team countersigns if asked. The quote is **Accepted**. |
+| 4. Convert | Meteroid | The subscription is created as quoted, starting on the quote's start date or when signed. |
+
+<Screenshot
+  id="quotes/introduction/quote-detail"
+  caption="A quote waiting for its signature"
+  shows="Billing > Quotes > a Pending quote for Acme on Growth: the progress strip (Created, Sent, Viewed, Customer signature), the Document tab with the pricing table, the signers on the right" ready />
+
+## What a quote holds
+
+| Part | Holds |
+| --- | --- |
+| **Deal** | Customer, plan and option, pricing (seats, levels, prices, add-ons), coupons, terms (start and end, contract term, price schedule), billing configuration. |
+| **Document** | The sections the customer reads, in Markdown, around the pricing table. |
+| **Signing** | Signers, countersigners, signature level, expiry, acceptance statement, internal notes. |
+
+A quote sells exactly what a subscription can hold: anything you can quote, Meteroid can bill. A quote with a contract term or a [price schedule](/pricing/phases) creates a subscription with that term and those phases.
+
+## Statuses
+
+| Status | Meaning |
+| --- | --- |
+| **Draft** | Being written. Not visible to the customer. |
+| **Pending** | Published or sent, waiting for signatures. |
+| **Accepted** | Signed by everyone required. Converted to a subscription, automatically or when you click **Convert to subscription**. |
+| **Declined** | The customer declined it, or you marked it declined. |
+| **Expired** | Its expiry date passed before it was signed, or you expired it. |
+| **Cancelled** | You withdrew it. |
+
+## Quotes and CPQ
+
+Quotes are part of core billing: one signer, a simple signature, the document and automatic conversion. The **CPQ** product adds several signers and countersigners, verified signatures with a sealed certificate, templates, approval rules, revisions with a discussion, quote PDFs, an audit trail and quote insights. See [CPQ](/quotes/cpq).
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Create and manage quotes" icon="file-pen" href="/quotes/create-and-manage-quotes">
+    Build, send, edit and convert a quote.
+  </Card>
+  <Card title="Signatures" icon="signature" href="/quotes/signatures">
+    Who signs, and how.
+  </Card>
+  <Card title="CPQ" icon="layer-group" href="/quotes/cpq">
+    Templates, approvals, revisions and insights.
+  </Card>
+  <Card title="Contract terms" icon="file-contract" href="/contracts/contract-terms">
+    Terms a quote can carry.
+  </Card>
+</CardGroup>

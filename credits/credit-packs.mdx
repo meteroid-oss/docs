@@ -1,54 +1,56 @@
 ---
 title: "Credit in plans"
-description: "Sell or include credit with a plan, every billing period or once at start."
+description: "Include credits in a plan, or sell credit packs, every billing period or once at start."
 ---
 
-A **credit pack** is a plan component that grants credit every billing period, or once when the subscription starts. It can be **sold** ("$500 a month for $550 of credit") or **included** for free ("5,000 credits a month").
+import { Screenshot } from "/snippets/screenshot.jsx";
 
-## Adding a credit pack
+A plan can grant credit every billing period, or once when the subscription starts. The credit is either **included** for free ("5,000 credits a month") or **sold** as a credit pack ("$500 a month for $550 of credit").
 
-In the plan editor, add a component and choose the fee type **Credit pack**.
+## Adding credit to a plan
 
-<Frame>
-  <img src="/public/meteroid-credits-pack.png" alt="Configuring a credit pack in a plan" />
-</Frame>
+In a plan draft, click **Add a product** and choose **Credits** as what it charges for. A price of 0 makes it **Included credits**; any other price makes it a **Credit pack**.
+
+<Screenshot
+  id="credits/credit-packs/credits-charge"
+  caption="A credit pack on a plan"
+  shows="Catalog > Plans > Growth draft > Add a product > Credits: Credit granted in USD, Packs included 1, Price per pack $500.00, Credit granted per pack $550.00, Every period selected" ready />
 
 | Field | Description |
 | --- | --- |
-| **Cadence** | Monthly, Quarterly, Semiannual or Annual |
+| **Credit granted in** | The plan's currency, or a [credit unit](/credits/credit-units). Included credits are not charged or taxed; a pack is paid in the plan currency and taxed when sold |
 | **Packs included** | How many packs each subscriber gets |
-| **Price per pack** | Set it to **0** for an included (free) pack |
-| **Credit granted in** | The plan's currency, or a [credit unit](/credits/credit-units) |
+| **Price per pack** | **0** for included credits |
 | **Credit granted per pack** | The amount of credit each pack adds |
-| **Grant** | **Every period**, or **Once at start** (welcome credit) |
-| **Unused credit expires** | Never, at the end of the billing period (default), or after a number of days or months |
-| **Roll over unused credit** | Included packs only. See [Rollover](#rollover) |
+| Grant | **Every period**, or **Once at start** (welcome credit) |
+| **Unused credit expires** | **Never**, **At the end of the billing period**, or a number of days or months after the period starts (included) or after payment (pack) |
+| **Roll over unused credit** | Included credits granted every period only. See [Rollover](#rollover) |
 
 Plan credit belongs to its subscription: it pays that subscription's usage only, and ends with it.
 
-## Paid and included packs
+## Included credits and credit packs
 
-|  | Paid pack | Included pack (price 0) |
+|  | Credit pack | Included credits (price 0) |
 | --- | --- | --- |
 | Billed | In advance, on each period's invoice | Not billed |
-| Credit added | When the invoice is **paid** | When the period's invoice is finalized |
+| Credit added | When the pack's invoice is **paid** | When the period is invoiced |
 | Credit type | Paid | Promotional |
 
-Until a paid pack's invoice is paid, the subscription shows the credit as waiting on that payment. Credit never pays for a pack: the pack fee is always collected in money.
+Until a pack's invoice is paid, the subscription shows the credit as waiting on that payment. Credit never pays for a pack: the pack fee is always collected in money.
 
 ### Bonus credit
 
-A money pack priced below the credit it grants adds two parts: paid credit worth its price, and **bonus credit** for the rest. A $500 pack granting $550 adds $500 of paid credit and $50 of bonus credit (shown as "+10% bonus" on the plan).
+A pack priced below the credit it grants adds two parts: paid credit worth its price, and **bonus credit** for the rest. A $500 pack granting $550 adds $500 of paid credit and $50 of bonus credit (10%).
 
 Bonus credit is promotional: it is used first and comes off before tax.
 
 ### Welcome credit
 
-A pack granted **Once at start**, priced at 0, is welcome credit: granted on the subscription's first invoice, kept across plan changes, and never granted twice to the same subscription.
+Included credits granted **Once at start** are welcome credit: granted on the subscription's first invoice, kept across plan changes, and never granted twice to the same subscription.
 
 ## Rollover
 
-Included packs granted every period can carry their unused credit over once:
+Included credits granted every period can carry their unused credit over once:
 
 * **Most credit carried per pack**: an optional cap. Leave it empty to carry everything left.
 * **Rolled credit expires**: a number of days or months after the original expiry.
@@ -64,14 +66,25 @@ Rolled-over credit is used before the next period's credit, and never rolls over
 
 ## When credit runs out
 
-By default, a plan with a credit pack denies access at zero. See [When credit runs out](/credits/limits-and-budgets#when-credit-runs-out).
+A plan that grants credit or prices usage in a credit unit denies access at zero by default. See [When credit runs out](/credits/spend-limits#when-credit-runs-out).
 
 ## Plan changes and cancellation
 
-* **Mid-period start**: packs that reset each period (granted every period, expiring at the end of the billing period) are prorated, fee and credit alike. Welcome credit is granted in full.
-* **Immediate plan change or cancellation**: usage up to the change is paid from the old pack first. The old pack's fee is then credited for the unused days, up to its unused credit, and that credit is removed. The new plan's pack is prorated.
-* Packs with any other expiry are treated as purchases: never prorated or credited back. They are kept across plan changes and end with the subscription.
+* **Mid-period start**: credit that resets each period (granted every period, expiring at the end of the billing period) is prorated, fee and credit alike. Welcome credit is granted in full.
+* **Immediate plan change or cancellation**: usage up to the change is paid from the old credit first. A pack's fee is then credited for the unused days, up to its unused credit, and that credit is removed. The new plan's credit is prorated.
+* Credit with any other expiry is treated as a purchase: never prorated or credited back. It is kept across plan changes and ends with the subscription.
 
 <Note>
-  A recurring paid pack counts in MRR at its price. Included and once-at-start packs don't. Packs never count toward a minimum commitment.
+  A recurring credit pack counts in MRR at its price. Included credits and once-at-start credit don't. Credit never counts toward a minimum commitment.
 </Note>
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Credit units" icon="coins" href="/credits/credit-units">
+    Grant credit in your own unit.
+  </Card>
+  <Card title="Charges" icon="receipt" href="/pricing/charges">
+    Every kind of charge a plan can hold.
+  </Card>
+</CardGroup>

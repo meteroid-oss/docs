@@ -1,0 +1,88 @@
+---
+title: "Signatures"
+description: "Choose who signs a quote and how: customer signers, your team's countersigners, simple or verified signatures, and what each signer can do."
+---
+
+import { Availability } from "/snippets/availability.jsx";
+import { Screenshot } from "/snippets/screenshot.jsx";
+
+A quote is accepted once everyone required has signed it. You decide who signs on the customer's side, whether your team countersigns, how strongly each signature is checked, and what signers can do besides signing.
+
+## Who signs
+
+You set the signers in the quote editor's **Signing** step, under **Who signs**.
+
+| Group | Signs | Notes |
+| --- | --- | --- |
+| **Customer** | First, in any order among themselves | Each signer has a name and an email. One signer in core billing; **Several signers** with CPQ. Every signer must sign. |
+| **Your team** (countersigners) | Once the customer has signed | Picked from your team's members. With CPQ. |
+
+Each countersigner signs either **After the customer** (they sign from the quote's page with **Countersign**) or **Pre-signed, automatically** (their signature is added as soon as the customer signs, for a quote your team has already agreed to).
+
+<Screenshot
+  id="quotes/signatures/who-signs"
+  caption="Choosing who signs"
+  shows="Quote editor, Signing step: Who signs with one Acme customer signer, one countersigner from Your team set to After the customer, and the Signature choice with Simple and Verified" ready />
+
+The quote's page lists each signer with their state: **To sign**, **To countersign**, **Not signed**, **Not opened yet**, or the date they signed.
+
+## How the customer signs
+
+The customer opens their link in the customer portal, reads the quote and clicks to sign. They enter their **Full name**, an optional title and, when you ask for one, a **Purchase order number**, draw or type their signature, accept the acceptance statement, and click **Sign and accept**.
+
+Until everyone has signed, the portal shows **Signed · awaiting other signers** or **Signed · awaiting countersignature**. Once all have signed, it shows **Signed and accepted**, and the quote is **Accepted**.
+
+## Simple or verified
+
+| Level | The signer | Evidence |
+| --- | --- | --- |
+| **Simple** | Types or draws a signature | Their IP address and browser are recorded. |
+| **Verified** (CPQ) | Also confirms a code emailed to them (**Confirm email**) | A sealed completion certificate is issued. |
+
+Choose the level under **Signing > Signature**.
+
+### The completion certificate
+
+<Availability addon="CPQ" />
+
+A verified quote, once accepted, carries a completion certificate sealed by Meteroid. **Details**, beside the signers, shows its **Revision**, when it was **Issued**, and the **Document hash**, **Evidence hash**, **PDF hash** and **Seal key**. The hashes identify the signed document, its evidence and its PDF exactly as they were when signed.
+
+The **Audit trail** tab lists every event of the quote, with its actor, time, IP address and hash.
+
+## What signers can do besides signing
+
+<Availability addon="CPQ" />
+
+Under **Signing > Advanced**, choose what the customer can do in the portal:
+
+| Permission | The customer can |
+| --- | --- |
+| **Ask questions** | Write to your team in the quote's **Questions & changes** panel. |
+| **Request changes** | Ask for a change. The quote shows **Changes requested** until you answer it, typically with a new revision. |
+| **Decline** | Decline the quote, with a reason. It becomes **Declined**. |
+
+The **Acceptance statement** is what signers agree to when they sign, shown and stored exactly as written. Leave it empty for the default statement.
+
+## Signatures outside Meteroid
+
+When a customer signs on paper or in another signing tool, record the acceptance with `POST /api/v2/quotes/{id}/accept`, giving the signer's `name` and `email`. Signatures still missing are no longer awaited, and who recorded it is kept with the quote's evidence.
+
+```bash
+curl https://api.meteroid.com/api/v2/quotes/quo_123/accept \
+  -H "Authorization: Bearer $METEROID_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "Dana Whitfield", "email": "dana@acme.example", "note": "Signed order form SO-2041" }'
+```
+
+When the customer declines outside the portal, use **More actions > Mark as declined** on the quote, with an optional reason.
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Create and manage quotes" icon="file-pen" href="/quotes/create-and-manage-quotes">
+    Build, send and convert a quote.
+  </Card>
+  <Card title="CPQ" icon="layer-group" href="/quotes/cpq">
+    Revisions, discussion and the audit trail.
+  </Card>
+</CardGroup>
