@@ -4,7 +4,6 @@ description: "Know who changed what in your billing, and every sign-in and secur
 ---
 
 import { Availability } from "/snippets/availability.jsx";
-import { Screenshot } from "/snippets/screenshot.jsx";
 
 <Availability plan="Enterprise" />
 
@@ -42,12 +41,6 @@ Every change has an **actor**, so a trail reads the same whether a person or a m
 You can follow one record over time, or everything one actor did over a period.
 
 **Example.** Acme disputes its March invoice: it shows the Scale plan, while Acme believes it is on Growth. The audit log for Acme's subscription shows that on February 27 an API token upgraded it to Scale, after the customer's own checkout session. Support has the answer, with the time and the channel, before replying.
-
-<Screenshot
-  id="settings/audit-log/audit-log"
-  caption="The audit log of a tenant"
-  shows="Settings > Organization > Security > Audit log: the Entity type, Actor type and Date filters, and a list of changes on the Acme customer and its Growth subscription, with their actor and time"
-/>
 
 ## Security log: access to your organization
 
