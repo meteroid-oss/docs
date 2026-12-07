@@ -1,0 +1,10 @@
+---
+title: "invoice_not_draft"
+description: "The invoice is not a draft"
+---
+
+**HTTP 409**
+
+The change only applies to a draft invoice, such as editing its lines or refreshing it, and this one is issued, paid, void or written off.
+
+**What to do:** Correct an issued invoice with a [credit note](/credit-notes/create-and-manage-credit-notes) (`POST /api/v2/credit-notes`).

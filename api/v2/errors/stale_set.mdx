@@ -1,0 +1,10 @@
+---
+title: "stale_set"
+description: "The set is stale"
+---
+
+**HTTP 409**
+
+A usage report's `set` for a limit [counted by your app](/entitlements/checking-access) is older than the operations Meteroid keeps, so the `add`s that came after it are unknown.
+
+**What to do:** Send a `set` of the current count.

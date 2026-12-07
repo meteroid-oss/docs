@@ -1,0 +1,10 @@
+---
+title: "payment_declined"
+description: "The payment was declined"
+---
+
+**HTTP 402**
+
+The payment provider declined the charge, for example a top-up charged to the customer's card. Nothing was charged. `detail` says why, in words fit to show the customer.
+
+**What to do:** Ask the customer for another payment method: the same one fails again.

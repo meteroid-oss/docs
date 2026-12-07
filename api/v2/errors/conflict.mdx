@@ -1,0 +1,12 @@
+---
+title: "conflict"
+description: "The resource's state refuses the change"
+---
+
+**HTTP 409**
+
+The resource exists but its current state refuses this change, and no more specific code says why. For example: accepting a quote that is not pending or has expired, cancelling a checkout session already completed, expired or cancelled, a payment link for an invoice already paid, a spend limit changed since the `expected_version` you sent, a top-up retried while the same one is running.
+
+Some states have a code of their own: [`invoice_not_draft`](/api/v2/errors/invoice_not_draft), [`invoice_not_finalized`](/api/v2/errors/invoice_not_finalized), [`customer_has_live_subscriptions`](/api/v2/errors/customer_has_live_subscriptions), [`subscription_ended`](/api/v2/errors/subscription_ended), [`subscription_change_pending`](/api/v2/errors/subscription_change_pending), [`plan_not_published`](/api/v2/errors/plan_not_published).
+
+**What to do:** Read the resource to see its state; `detail` names what refuses the change.

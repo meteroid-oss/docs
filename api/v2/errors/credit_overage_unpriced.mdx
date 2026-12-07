@@ -1,0 +1,10 @@
+---
+title: "credit_overage_unpriced"
+description: "Overage in the credit unit has no price"
+---
+
+**HTTP 422**
+
+Usage past zero in a [credit unit](/credits/credit-units) would be invoiced at no money: it has no overage price, and the credit unit has no value in its currency. Publishing a plan draft answers it.
+
+**What to do:** Set an overage price, or a value for the credit unit in the currency, or deny access at zero.

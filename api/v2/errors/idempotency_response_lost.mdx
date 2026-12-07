@@ -1,0 +1,10 @@
+---
+title: "idempotency_response_lost"
+description: "The first request with this Idempotency-Key was applied, its response lost"
+---
+
+**HTTP 409**
+
+The first request with this key was applied, but its response was lost, so it cannot be replayed.
+
+**What to do:** Do not send the request again with a new key: read the resource for its result.

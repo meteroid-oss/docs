@@ -1,0 +1,10 @@
+---
+title: "rate_limited"
+description: "Too many requests"
+---
+
+**HTTP 429**
+
+You sent more than a [rate limit](/developers/api#rate-limits) of your tenant environment allows: requests per second, events ingested per second, usage reads or event corrections, or a daily limit such as top-ups.
+
+**What to do:** Wait for `Retry-After` (seconds), then retry with backoff and the same `Idempotency-Key`. A daily limit says when in `detail` instead.

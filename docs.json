@@ -209,7 +209,54 @@
             "group": "Developers",
             "pages": [
               "developers/api",
-              "developers/webhooks"
+              "developers/webhooks",
+              {
+                "group": "Errors",
+                "pages": [
+                  "api/v2/errors",
+                  "api/v2/errors/invalid_request",
+                  "api/v2/errors/validation_failed",
+                  "api/v2/errors/not_expressible",
+                  "api/v2/errors/not_found",
+                  "api/v2/errors/code_taken",
+                  "api/v2/errors/already_exists",
+                  "api/v2/errors/conflict",
+                  "api/v2/errors/invoice_not_draft",
+                  "api/v2/errors/invoice_not_finalized",
+                  "api/v2/errors/customer_has_live_subscriptions",
+                  "api/v2/errors/subscription_ended",
+                  "api/v2/errors/subscription_change_pending",
+                  "api/v2/errors/plan_not_published",
+                  "api/v2/errors/no_draft",
+                  "api/v2/errors/resource_required",
+                  "api/v2/errors/stale_set",
+                  "api/v2/errors/key_taken",
+                  "api/v2/errors/resource_limit_reached",
+                  "api/v2/errors/credit_rule_disagreement",
+                  "api/v2/errors/credit_overage_unpriced",
+                  "api/v2/errors/credit_deny_needs_enterprise",
+                  "api/v2/errors/when_refused",
+                  "api/v2/errors/payment_declined",
+                  "api/v2/errors/idempotency_key_reused",
+                  "api/v2/errors/idempotency_request_in_progress",
+                  "api/v2/errors/idempotency_response_lost",
+                  "api/v2/errors/idempotency_response_not_kept",
+                  "api/v2/errors/idempotency_key_required",
+                  "api/v2/errors/unsupported_version",
+                  "api/v2/errors/unauthorized",
+                  "api/v2/errors/token_expired",
+                  "api/v2/errors/forbidden",
+                  "api/v2/errors/feature_not_available",
+                  "api/v2/errors/rate_limited",
+                  "api/v2/errors/payload_too_large",
+                  "api/v2/errors/method_not_allowed",
+                  "api/v2/errors/unsupported_media_type",
+                  "api/v2/errors/unavailable",
+                  "api/v2/errors/not_implemented",
+                  "api/v2/errors/internal_error",
+                  "api/v2/errors/written_not_read_back"
+                ]
+              }
             ]
           },
           {
@@ -280,6 +327,11 @@
       {
         "tab": "API Reference",
         "openapi": "https://api.meteroid.com/api-docs/v2/openapi.json",
+        "collapsed": true
+      },
+      {
+        "tab": "API v1 (legacy)",
+        "openapi": "https://api.meteroid.com/api-docs/openapi.json",
         "collapsed": true
       },
       {
@@ -443,6 +495,10 @@
     {
       "source": "/settings/integrations",
       "destination": "/integrations/general-information"
+    },
+    {
+      "source": "/api/v2",
+      "destination": "/developers/api"
     }
   ]
 }
