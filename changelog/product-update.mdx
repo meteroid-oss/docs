@@ -8,7 +8,6 @@ ContentWidth: 734
 
 ## Breaking changes
 
-* **Portal embedding needs an allow-list.** The embedded portal and its widgets now load only inside the origins you list under **Settings > Customer portal > Portal embedding** (`https://app.example.com`, no path). Add the origins of your app before you upgrade, or the embeds stop showing. See [Embedding](/portal/embedding).
 * **Budgets are now spend limits**, on usage charges, one per currency. Meteroid never refuses an access check because of a limit: your product reads `spend_limits_reached` on the check, or the `spend_limit.*` webhooks, and decides. See [Spend limits](/credits/spend-limits).
 * **`branding=false`** on portal links and embeds is no longer read. Hiding "Powered by Meteroid" is the [white-label](/platform/white-label) setting.
 
