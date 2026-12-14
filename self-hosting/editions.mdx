@@ -147,8 +147,9 @@ Run them with `docker-compose.oss.yml`, next to `docker-compose.yml` in `docker/
 complete stack with PostgreSQL and ClickHouse, which reads the same `.env`. See
 [Docker Compose](/self-hosting/docker-compose#run-the-community-edition).
 
-The Helm chart deploys Meteroid Enterprise. Its `edition: oss` setting still runs the Community
-Edition, but it is not a supported deployment: run the Community Edition with Docker Compose.
+The Community Edition can also run as separate processes with Kafka, like Meteroid Enterprise,
+with the Helm chart's `edition: oss` setting, or as binaries built from the repository. These are
+not supported options.
 
 ### Build them yourself
 

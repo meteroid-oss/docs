@@ -179,9 +179,10 @@ for its licensed features.
 
 ## Update Meteroid
 
-Upgrades are forward-only: an upgrade cannot be undone except by restoring a backup. Take
-`docker/deploy` from the tag of the new release if its files changed, and reapply your changes to
-`docker-compose.yml`. Then stop the API and the worker, so no process of the previous release
+Upgrades are forward-only: an upgrade cannot be undone except by restoring a backup. The
+`down.sql` files in the repository are for development: reverting them on your database loses
+data. Take `docker/deploy` from the tag of the new release if its files changed, and reapply your
+changes to `docker-compose.yml`. Then stop the API and the worker, so no process of the previous release
 reads the database while the new one migrates it, [back up](#backups) the database, and start the
 new release:
 

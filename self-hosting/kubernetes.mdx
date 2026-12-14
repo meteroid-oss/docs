@@ -148,8 +148,7 @@ annual revenue. Above that size, and for the paid features, you need a license, 
 can activate it online from **Settings > License** in the app, with no change to your values.
 
 The chart's `edition: oss` setting runs the Community Edition images instead, without the license
-settings, but it is not a supported deployment. To run the Community Edition, use
-[Docker Compose](/self-hosting/docker-compose#run-the-community-edition).
+settings. It is not a supported option.
 
 ### Probes
 
@@ -223,7 +222,8 @@ release that migrates, scale both to zero yourself.
   </Step>
   <Step title="Back up the database">
     Take a `pg_dump` or a snapshot once nothing writes to it. Upgrades are forward-only: rolling
-    back means restoring this backup, then installing the previous chart version.
+    back means restoring this backup, then installing the previous chart version. The `down.sql`
+    files in the repository are for development: reverting them on your database loses data.
   </Step>
   <Step title="Upgrade the release">
     ```bash
