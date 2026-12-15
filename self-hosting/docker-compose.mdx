@@ -99,15 +99,12 @@ reachable from the internet, restrict them with a firewall, or remove their `por
 
 ## Run the Community Edition
 
-`docker-compose.oss.yml` runs the [Community Edition](/self-hosting/editions) on one machine: a
-complete stack, to run alone and not over `docker-compose.yml`. It reads the same `.env`:
+`docker-compose.oss.yml` runs the [Community Edition](/self-hosting/editions) on a single machine,
+with a lighter stack. It reads the same `.env`:
 
 ```bash
 docker compose -f docker-compose.oss.yml up -d
 ```
-
-To have every `docker compose` command use it, set `COMPOSE_FILE=docker-compose.oss.yml` in `.env`
-instead of passing `-f`.
 
 | Service | Purpose | Port on the host |
 |---|---|---|
@@ -119,16 +116,8 @@ instead of passing `-f`.
 There is no Kafka and no Redis. Optional settings go in the `environment:` of the `meteroid`
 service, and its logs are `docker compose -f docker-compose.oss.yml logs -f meteroid`.
 
-Both Compose files use the same project name and the same volumes, so moving from one to the other
-keeps your data. Before you move from `docker-compose.yml`, stop sending usage events and give
-Redpanda a minute to hand the events in transit to ClickHouse: the Community Edition has no broker
-to read them from.
-
-<Note>
-  Up to 2.5.1, `docker-compose.oss.yml` was an override applied over `docker-compose.yml`. If your
-  `.env` sets `COMPOSE_FILE=docker-compose.yml:docker-compose.oss.yml`, change it to
-  `COMPOSE_FILE=docker-compose.oss.yml`: with both files, Compose merges the two stacks.
-</Note>
+To run the Community Edition with Kafka, use `docker-compose.yml` and replace its Meteroid images
+with the `meteroid-oss-*` images, or with images you build. This setup is not supported.
 
 ## Configure optional settings
 
@@ -194,13 +183,10 @@ docker compose up -d --remove-orphans
 ```
 
 With the Community Edition, stop the `meteroid` service instead of the API and the worker, and
-add `-f docker-compose.oss.yml` to each command unless `COMPOSE_FILE` sets it.
+add `-f docker-compose.oss.yml` to each command.
 
 The images run `latest`, so `docker compose pull` takes the newest release. To stay on one
 release, set `METEROID_VERSION` in `.env`, for example `2.0.0`, and change it when you upgrade.
-
-Coming from a 1.0.0 release candidate, 0.19 or an older build? Follow
-[Upgrading to 2.0](/self-hosting/upgrading-to-2-0) instead.
 
 ## Backups
 
