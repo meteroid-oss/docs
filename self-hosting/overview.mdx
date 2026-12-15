@@ -18,7 +18,9 @@ Four processes, each an image under `ghcr.io/meteroid-oss/`:
 - **Metering API** (`metering-api`): usage event ingestion and queries.
 - **Web** (`meteroid-web`): the web app.
 
-They run their migrations when they start, and each can run several replicas. They need:
+They run their migrations when they start, and each can run several replicas. The
+[Community Edition](/self-hosting/editions#run-the-community-edition) runs the first three as one
+process, which writes usage events straight to ClickHouse, without Kafka. They need:
 
 | Service | Used for |
 |---|---|
@@ -46,16 +48,19 @@ closed and teammates join by invitation.
 
 ## Editions
 
-The Community Edition, open source and built from
-[meteroid-oss/meteroid](https://github.com/meteroid-oss/meteroid) under AGPL-3.0, contains
-what a single-entity business needs to bill its customers end to end, and we publish its images.
-Meteroid, the official images, is free for companies under 50 employees and
-€2M in annual revenue, adds features such as offers, rollouts, phases, credit units and packs,
-portal self-service and embedding, finance exports and revenue reports, and a license unlocks the
-rest, product by product. Both receive every bug fix and security
-patch.
+**Meteroid Enterprise**, the official images, is for companies running billing and metering on
+their own infrastructure. It is free to run for companies under 50 employees and €2M in annual
+revenue, with features such as offers, rollouts, phases, credit units and packs, portal
+self-service and embedding, finance exports and revenue reports. A license, from the
+[Scale plan](https://www.meteroid.com/pricing) up, unlocks the rest, product by product.
 
-In production, we recommend the official images with the Helm chart, or
+**The Community Edition**, open source under AGPL-3.0 and built from
+[meteroid-oss/meteroid](https://github.com/meteroid-oss/meteroid), is for development,
+contributors and teams maintaining their own fork. It contains what a single-entity business
+needs to bill its customers end to end, and we publish its images. Both editions receive every
+bug fix and security patch.
+
+In production, we recommend Meteroid Enterprise with the Helm chart, or
 [Meteroid Cloud](https://meteroid.com), hosted in the EU, to run nothing yourself. See
 [Which one to run](/self-hosting/editions#which-one-to-run).
 

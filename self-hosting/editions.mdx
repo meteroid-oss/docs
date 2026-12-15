@@ -1,26 +1,30 @@
 ---
 title: "Editions"
-description: "What the Community Edition and the official images contain, which one to run, and how to license an installation."
+description: "What Meteroid Enterprise and the Community Edition contain, which one to run, and how to license an installation."
 ---
 
-Meteroid comes in two editions, the Community Edition and the official images, built from the same code and the same database schema.
+Meteroid comes in two self-hosted editions, built from the same code and the same database schema:
 
-- **The Community Edition** is open source and contains what a single-entity business needs to bill its customers
-  end to end, compliant and secure: plans, subscriptions, usage metering, prepaid credit in money
-  with top-ups from the portal, quotes, invoices with e-invoicing, payment reminders, payments, the
+- **Meteroid Enterprise**, the official images, for companies running billing and metering on their
+  own infrastructure. It adds features from our proprietary modules, under the
+  [Meteroid Enterprise License](https://github.com/meteroid-oss/meteroid/blob/main/editions/enterprise/LICENSE):
+  free to run for companies under 50 employees and €2M in annual revenue, with many features
+  included. A license, from the [Scale plan](https://www.meteroid.com/pricing) up, unlocks the
+  rest. It is the edition closest to Meteroid Cloud.
+- **The Community Edition**, for development, contributors and teams maintaining their own fork.
+  It is open source and contains what a single-entity business needs to bill its customers end to
+  end, compliant and secure: plans, subscriptions, usage metering, prepaid credit in money with
+  top-ups from the portal, quotes, invoices with e-invoicing, payment reminders, payments, the
   customer portal and checkout, with no arbitrary paywall. It is licensed under AGPL-3.0: we
   publish its images, built from [meteroid-oss/meteroid](https://github.com/meteroid-oss/meteroid),
   and you can build them yourself.
-- **The official images** add features from our proprietary modules, under the [Meteroid Enterprise License](https://github.com/meteroid-oss/meteroid/blob/main/editions/enterprise/LICENSE): free for companies under 50
-  employees and €2M in annual revenue, with many features included; a license unlocks the rest.
-  They are the edition closest to Meteroid Cloud.
 
-All editions receive every bug fix and security patch.
-You can move from one to the other at any time by changing the images: no data is migrated.
+Both receive every bug fix and security patch. You can move from one to the other at any time by
+changing the images: no data is migrated.
 
 ## Who can use Meteroid for free
 
-The [Meteroid Enterprise License](https://github.com/meteroid-oss/meteroid/blob/main/editions/enterprise/LICENSE) lets a company use the official images for free when,
+The [Meteroid Enterprise License](https://github.com/meteroid-oss/meteroid/blob/main/editions/enterprise/LICENSE) lets a company run Meteroid Enterprise for free when,
 together with the companies it controls or is controlled by, it has fewer than 50 employees and
 less than €2M in annual revenue. Above that, a commercial license is needed, for the free
 features too:
@@ -28,9 +32,10 @@ features too:
 - any company can evaluate the images for 30 days, outside production;
 - a company that grows past the thresholds has 90 days to get a license.
 
-[Contact us](mailto:hey@meteroid.com) for a commercial license.
+The license comes with the [Scale plan](https://www.meteroid.com/pricing) and above, and also
+unlocks the paid features: see [License your installation](#license-your-installation).
 
-## What the Community Edition and the official images contain
+## What each edition contains
 
 The Community Edition contains core billing: plans and charges, subscriptions, usage metering,
 prepaid credit in money with top-ups from the portal, quotes with
@@ -38,45 +43,47 @@ one signer, invoices with e-invoicing, credit notes, payments, the default payme
 customer portal and checkout. It runs one organization, with one Production tenant, one invoicing
 entity and one product line per tenant.
 
-The official images add the features below. Some are **free**, for everyone allowed to use the
-images; the others need a **license** that includes their product.
+Meteroid Enterprise adds the features below. **Free** ones are open to everyone allowed to run it;
+**paid** ones need a license, which comes with the
+[Scale or Enterprise plan](https://www.meteroid.com/pricing).
 
-| Area | Feature | Free | Product |
-|---|---|---|---|
-| Billing | Offers: trials, discounts and grants, given by plans, coupons and purchase links | Yes | |
-| | Rollouts: carry a price change to live subscriptions (a new version, another plan or indexation) | Yes | |
-| | Phases: ramp a plan or a subscription over its term | Yes | |
-| | Several invoicing entities, each with its own details and numbering | | Billing Plus |
-| | Several product lines, each with its own plans | | Billing Plus |
-| | Invoice consolidation: all of a customer's subscriptions on one invoice | | Billing Plus |
-| | Invoice annexes: usage tables built from your events, attached to invoices | | Billing Plus |
-| Credit and usage | Credit units, included credits and credit packs | Yes | |
-| | Scoped credit: for one subscription, usage only or some products | Yes | |
-| | Live balances, low-balance alerts, hard limits, the real-time access check, and what happens when credit runs out | Yes | |
-| | Usage costs and the running total of the next invoice | Yes | |
-| | Event corrections, 100 a month per tenant | Yes | |
-| | Automatic top-ups | | Billing Plus |
-| Finance | Exports: invoice and credit note register, AR aging, payments, VAT return and EC Sales List | Yes | |
-| | DATEV export, for German tax advisers | | Finance |
-| | Targets on revenue and metrics, with their owners | | Finance |
-| Intelligence | MRR and revenue reports | Yes | |
-| | Advanced analytics and dashboards | | Revenue Intelligence |
-| | Customer signals | | Revenue Intelligence |
-| | Activation | | Revenue Intelligence |
-| CPQ | Several signers and countersigners, verified signatures, audit trail | | CPQ |
-| | Revisions, templates, approvals, purchase orders at signature | | CPQ |
-| | Lock-ins and early-termination fees | | CPQ |
-| Contracts | Contract terms, minimum commitments, volume agreements, account hierarchy | | Contracts |
-| Retention | Payment recovery and the cancel flow | | Retention |
-| Customer portal | Self-service: customers change plan, add-ons and seats and redeem codes | Yes | |
-| | Embedded portal and portal theming | Yes | |
-| | Spend limits | | Portal |
-| | Customer email customization: which emails go out, sender, reminder copy, previews, test sends, sent log | | Portal |
-| Security | Required two-factor authentication for the whole organization | Yes | |
-| | Single sign-on (OIDC), custom roles, security log and audit log | | Security |
-| Platform | Custom properties: 5 per tenant free, more with a license | Yes | |
-| | White-label, license issuing, Connect | | Platform |
-| | Several Production tenants, QA and staging tenants | | Platform |
+| Area | Feature | Availability |
+|---|---|---|
+| Billing | Offers: trials, discounts and grants, given by plans, coupons and purchase links | Free |
+| | Rollouts: carry a price change to live subscriptions (a new version, another plan or indexation) | Free |
+| | Phases: ramp a plan or a subscription over its term | Free |
+| | Several invoicing entities, each with its own details and numbering | Paid |
+| | Several product lines, each with its own plans | Paid |
+| | Invoice consolidation: all of a customer's subscriptions on one invoice | Paid |
+| | Invoice annexes: usage tables built from your events, attached to invoices | Paid |
+| Credit and usage | Credit units, included credits and credit packs | Free |
+| | Scoped credit: for one subscription, usage only or some products | Free |
+| | Live balances, low-balance alerts, hard limits, the real-time access check, and what happens when credit runs out | Free |
+| | Usage breakdown: split a metric's usage by a property of its events | Free |
+| | Usage costs and the running total of the next invoice | Free |
+| | Event corrections, 100 a month per tenant | Free |
+| | Automatic top-ups | Paid |
+| Finance | Exports: invoice and credit note register, AR aging, payments, VAT return and EC Sales List | Free |
+| | DATEV export, for German tax advisers | Paid |
+| | Targets on revenue and metrics, with their owners | Paid |
+| Intelligence | MRR and revenue reports | Free |
+| | Advanced analytics and dashboards | Paid |
+| | Customer signals | Paid |
+| | Activation | Paid |
+| CPQ | Several signers and countersigners, verified signatures, audit trail | Paid |
+| | Revisions, templates, approvals, purchase orders at signature | Paid |
+| | Lock-ins and early-termination fees | Paid |
+| Contracts | Contract terms, minimum commitments, volume agreements, account hierarchy | Paid |
+| Retention | Payment recovery and the cancel flow | Paid |
+| Customer portal | Self-service: customers change plan, add-ons and seats and redeem codes | Free |
+| | Embedded portal and portal theming | Free |
+| | Spend limits | Paid |
+| | Customer email customization: which emails go out, sender, reminder copy, previews, test sends, sent log | Paid |
+| Security | Required two-factor authentication for the whole organization | Free |
+| | Single sign-on (OIDC), custom roles, security log and audit log | Paid |
+| Platform | Custom properties: 5 per tenant free, more with a license | Free |
+| | White-label, license issuing, Connect | Paid |
+| | Several Production tenants, QA and staging tenants | Paid |
 
 Several organizations on one installation, for example one per client, need a license that grants
 them and `ENABLE_MULTI_ORGANIZATION=true`. The Community Edition shows this list in the app,
@@ -84,7 +91,7 @@ under **Settings > Enterprise**.
 
 ### Limits without a license
 
-An installation of the official images without a license, or with an expired one, runs the free features with
+An installation of Meteroid Enterprise without a license, or with an expired one, runs the free features with
 these limits:
 
 | Limit | Value |
@@ -97,78 +104,79 @@ these limits:
 | Event corrections | 100 a month per tenant |
 | Alert definitions | 100 |
 
-### Try the licensed features in a Sandbox tenant
+### Try the paid features in a Sandbox tenant
 
-A **Sandbox** tenant opens every licensed product, with sample data, so you can try them before
-you buy: on the official images with or without a license. Organization features stay closed there: single sign-on, required
+A **Sandbox** tenant opens every paid feature, with sample data, so you can try them before
+you buy: on Meteroid Enterprise with or without a license. Organization features stay closed there: single sign-on, required
 two-factor authentication, custom roles, the security log, QA and staging tenants, Connect,
 license issuing and white-label.
 
-### Licenses are by product
+### What a license includes
 
-A license lists the products it includes, from **Finance**, **Revenue Intelligence**, **CPQ**,
-**Contracts**, **Billing Plus**, **Retention**, **Portal**, **Security** and **Platform**, and may
-raise the limits above. A license with a subscription has no limits beyond the ones it sets.
-Licenses issued before products existed keep working: their features are read under the products
-that replaced them.
+A license includes the paid features of its plan and add-ons (see
+[pricing](https://www.meteroid.com/pricing)), and may raise the limits above. A license with a
+subscription has no limits beyond the ones it sets. Older licenses keep working: their features
+are read under the ones that replaced them.
 
-A **non-production license** opens its products on an installation without a Production tenant,
+A **non-production license** opens its features on an installation without a Production tenant,
 for evaluation or staging. If the installation holds a Production tenant, the license is
 suspended and the installation runs on the free tier until that tenant is removed or moved to
 another environment.
 
 ## Which one to run
 
-- **The Community Edition** is for teams who want a fully open-source stack.
-- **The official images** are the ones to run if you need their additional features, free or
-  licensed. Both deploy with Docker Compose or the [Helm chart](/self-hosting/kubernetes).
-- **[Meteroid Cloud](https://meteroid.com)** is the easiest option: no infrastructure to run,
-  and it costs less than operating Meteroid yourself at scale. It is hosted in the EU, by a
-  company based in the EU.
+- **[Meteroid Cloud](https://meteroid.com)**, for teams that want billing without running it: no
+  infrastructure to operate, and it costs less than operating Meteroid yourself at scale. It is
+  run by Meteroid, an EU company, and hosted in the EU with no US sub-processors.
+- **Meteroid Enterprise**, for companies running billing and metering on their own
+  infrastructure, in production: with [Docker Compose](/self-hosting/docker-compose) or the
+  [Helm chart](/self-hosting/kubernetes).
+- **The Community Edition**, for development, contributors and teams maintaining their own fork:
+  with [Docker Compose](/self-hosting/docker-compose#run-the-community-edition), or built from
+  the repository.
 
 ## Run the Community Edition images
 
-Moving between the editions only replaces the images. Each release publishes the Community
-Edition images, built from the public repository, for amd64 and arm64:
-`ghcr.io/meteroid-oss/meteroid-oss-api`, `meteroid-oss-worker`, `meteroid-oss-metering` and
-`meteroid-oss-web`.
+Each release publishes the Community Edition, built from the public repository, for amd64 and
+arm64:
 
-- With Docker Compose, add the override shipped next to `docker-compose.yml`:
-  `docker compose -f docker-compose.yml -f docker-compose.oss.yml up -d`, or set
-  `COMPOSE_FILE=docker-compose.yml:docker-compose.oss.yml` in `.env` so every `docker compose`
-  command uses it.
-- With Helm, set `edition: oss`: the chart runs these images and leaves out the license settings.
+- `ghcr.io/meteroid-oss/meteroid-oss-standalone`: the API, the worker and the metering API in one
+  process, which writes usage events straight to ClickHouse, without Kafka or Redis;
+- `ghcr.io/meteroid-oss/meteroid-oss-web`: the web app.
+
+Run them with `docker-compose.oss.yml`, next to `docker-compose.yml` in `docker/deploy`: a
+complete stack with PostgreSQL and ClickHouse, which reads the same `.env`. See
+[Docker Compose](/self-hosting/docker-compose#run-the-community-edition).
+
+The Community Edition can also run as separate processes with Kafka, like Meteroid Enterprise,
+with the Helm chart's `edition: oss` setting, or as binaries built from the repository. These are
+not supported options.
 
 ### Build them yourself
 
-The repository's Dockerfiles build the Community Edition, at the version you run. The Rust
-images take a few build arguments for the target architecture:
+The repository's Dockerfiles build the Community Edition, at the version you run. The standalone
+image takes a few build arguments for the target architecture:
 
 ```bash
-# From the repository root, for x86_64 (on arm64: aarch64, aarch_64 and arm64)
-ARGS="--build-arg PROFILE=release --build-arg EDITION=oss \
-  --build-arg MOLD_ARCH=x86_64 --build-arg PROTO_ARCH=x86_64 --build-arg GRPC_HEALTH_PROBE_ARCH=amd64"
-
-docker build $ARGS -f modules/meteroid/api.Dockerfile -t meteroid-api:oss .
-docker build $ARGS -f modules/meteroid/worker.Dockerfile -t meteroid-worker:oss .
-docker build $ARGS -f modules/metering/Dockerfile -t metering-api:oss .
-docker build -f modules/web/web-app/Dockerfile -t meteroid-web:oss .
+# From the repository root, for x86_64 (on arm64: PROTO_ARCH=aarch_64 and GRPC_HEALTH_PROBE_ARCH=arm64)
+docker build --build-arg PROFILE=release --build-arg EDITION=oss \
+  --build-arg PROTO_ARCH=x86_64 --build-arg GRPC_HEALTH_PROBE_ARCH=amd64 \
+  -f modules/meteroid/standalone.Dockerfile -t meteroid-oss-standalone:local .
+docker build -f modules/web/web-app/Dockerfile -t meteroid-oss-web:local .
 ```
 
-With Helm, set `api.image.repository`, `worker.image.repository`, `metering.image.repository`
-and `web.image.repository` (and their `tag`) to your images. With Docker Compose, point the
-services at them in a `docker-compose.override.yml` next to `docker-compose.yml`:
+Then point `docker-compose.oss.yml` at them with a second file, given after it:
 
-```yaml docker-compose.override.yml
+```yaml my-images.yml
 services:
-  meteroid-api:
-    image: meteroid-api:oss
-  meteroid-worker:
-    image: meteroid-worker:oss
-  metering-api:
-    image: metering-api:oss
+  meteroid:
+    image: meteroid-oss-standalone:local
   meteroid-web:
-    image: meteroid-web:oss
+    image: meteroid-oss-web:local
+```
+
+```bash
+docker compose -f docker-compose.oss.yml -f my-images.yml up -d
 ```
 
 ## License your installation
@@ -182,9 +190,10 @@ On an installation with several organizations, only the admins of the organizati
 
 ### Get a license
 
-Contact us at [hey@meteroid.com](mailto:hey@meteroid.com). When Meteroid offers plans to your
-installation, **Settings > License > See plans** lists them; subscribing there installs the
-license automatically once the subscription is active.
+Licenses come with the [Scale plan](https://www.meteroid.com/pricing) and above. When Meteroid
+offers plans to your installation, **Settings > License > See plans** lists them; subscribing
+there installs the license automatically once the subscription is active. For anything else,
+[contact us](mailto:hey@meteroid.com).
 
 ### Activate it
 

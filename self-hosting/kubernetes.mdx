@@ -4,8 +4,8 @@ sidebarTitle: "Kubernetes"
 description: "Install Meteroid on Kubernetes with the Helm chart, connected to the databases and services you operate."
 ---
 
-The Helm chart deploys the four Meteroid processes: the API, the worker, the metering API and
-the web app. It does not deploy PostgreSQL, ClickHouse, Kafka or object storage: you provide
+The Helm chart deploys the four processes of Meteroid Enterprise: the API, the worker, the
+metering API and the web app. It does not deploy PostgreSQL, ClickHouse, Kafka or object storage: you provide
 them, managed or operated in your cluster.
 
 ## Prerequisites
@@ -111,7 +111,6 @@ See the chart's `values.yaml` for every value. The ones most installations set:
 | `global.redis.url` | Optional Redis. Without it, the API is not rate limited. |
 | `global.webhooks.*` | Outgoing webhook delivery, for example an egress proxy. Private and internal destinations are refused unless `allowPrivateDestinations` is set. |
 | `global.mfaIssuer` | Name shown in authenticator apps. Default `Meteroid`. |
-| `edition` | `enterprise` (default) or `oss`: which images the chart runs. |
 | `global.imageRegistry`, `global.imagePullSecrets` | Registry host of the Meteroid images and the pull secrets of every pod. See [Private registry](#private-or-air-gapped-registry). |
 | `api.config.pgPoolMaxSize`, `worker.config.pgPoolMaxSize` | PostgreSQL connections per pod: `5` for the API, `15` for the worker. Keep replicas × pool size under the server's `max_connections`. |
 | `api.config.organizationsPerUser`, `api.config.organizationLimitExemptDomains` | With several organizations: how many a user may admin (default `10`, `0` for no limit), and the email domains exempt from it. |
@@ -143,13 +142,13 @@ keys from it:
 
 ### License
 
-The chart runs the official images, free for companies under 50 employees and €2M in annual
-revenue (see [Editions](/self-hosting/editions)). You can activate a license online from
-**Settings > License** in the app, with no change to your values.
+The chart runs Meteroid Enterprise, free to run for companies under 50 employees and €2M in
+annual revenue. Above that size, and for the paid features, you need a license, from the
+[Scale plan](https://www.meteroid.com/pricing) up (see [Editions](/self-hosting/editions)). You
+can activate it online from **Settings > License** in the app, with no change to your values.
 
-To run the Community Edition, set `edition: oss`: the chart runs the AGPL images
-(`ghcr.io/meteroid-oss/meteroid-oss-*`) and leaves out the license settings. Both editions share
-the database, so you can switch either way.
+The chart's `edition: oss` setting runs the Community Edition images instead, without the license
+settings. It is not a supported option.
 
 ### Probes
 
@@ -223,7 +222,8 @@ release that migrates, scale both to zero yourself.
   </Step>
   <Step title="Back up the database">
     Take a `pg_dump` or a snapshot once nothing writes to it. Upgrades are forward-only: rolling
-    back means restoring this backup, then installing the previous chart version.
+    back means restoring this backup, then installing the previous chart version. The `down.sql`
+    files in the repository are for development: reverting them on your database loses data.
   </Step>
   <Step title="Upgrade the release">
     ```bash

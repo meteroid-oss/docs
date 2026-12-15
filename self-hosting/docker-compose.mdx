@@ -4,9 +4,10 @@ sidebarTitle: "Docker Compose"
 description: "Run Meteroid and every service it needs on one machine with Docker Compose."
 ---
 
-The public repository ships a Compose file that runs Meteroid with all its infrastructure on one
-machine: PostgreSQL, ClickHouse, Redpanda (Kafka-compatible) and a local directory for object
-storage. Use it to try Meteroid or for a small installation. For production, prefer
+The public repository ships a Compose file that runs Meteroid Enterprise with all its
+infrastructure on one machine: PostgreSQL, ClickHouse, Redpanda (Kafka-compatible) and a local
+directory for object storage. Use it to try Meteroid or for a small installation. The
+[Community Edition](#run-the-community-edition) has its own Compose file. For production, prefer
 [Kubernetes](/self-hosting/kubernetes) with managed databases.
 
 ## Install
@@ -15,7 +16,8 @@ storage. Use it to try Meteroid or for a small installation. For production, pre
   <Step title="Get the deployment files">
     The files live in `docker/deploy` of the
     [meteroid-oss/meteroid](https://github.com/meteroid-oss/meteroid) repository:
-    `docker-compose.yml`, `.env.example`, and the ClickHouse configuration under `volume/`.
+    `docker-compose.yml`, `docker-compose.oss.yml` for the Community Edition, `.env.example`,
+    and the ClickHouse configuration under `volume/`.
     Check out the tag of the release you run, so the files match it:
 
     ```bash
@@ -68,10 +70,9 @@ storage. Use it to try Meteroid or for a small installation. For production, pre
     start once the API reports healthy. Its healthcheck leaves the migrations up to an hour
     (`start_period: 3600s`) before failed checks count, for upgrades of large databases.
 
-    The default images are the official images, free for companies under 50 employees and €2M in
-    annual revenue (see [Editions](/self-hosting/editions)). For the Community Edition images, start with
-    `docker compose -f docker-compose.yml -f docker-compose.oss.yml up -d`, or set
-    `COMPOSE_FILE=docker-compose.yml:docker-compose.oss.yml` in `.env`.
+    The images are Meteroid Enterprise, free to run for companies under 50 employees and €2M in
+    annual revenue (see [Editions](/self-hosting/editions)). For the Community Edition, start
+    `docker-compose.oss.yml` instead: see [Run the Community Edition](#run-the-community-edition).
   </Step>
   <Step title="Create the first account">
     Open [http://localhost:3000](http://localhost:3000) and sign up: the first account creates
@@ -96,6 +97,28 @@ storage. Use it to try Meteroid or for a small installation. For production, pre
 The Compose file publishes the database and broker ports on the host as well. On a machine
 reachable from the internet, restrict them with a firewall, or remove their `ports:` entries.
 
+## Run the Community Edition
+
+`docker-compose.oss.yml` runs the [Community Edition](/self-hosting/editions) on a single machine,
+with a lighter stack. It reads the same `.env`:
+
+```bash
+docker compose -f docker-compose.oss.yml up -d
+```
+
+| Service | Purpose | Port on the host |
+|---|---|---|
+| `meteroid-web` | Web app | `3000` |
+| `meteroid` | The API, the worker and the metering API in one process, writing usage events straight to ClickHouse | `50061`, `8084`, `50062` |
+| `meteroid-db` | PostgreSQL 18 with `pgmq` | none |
+| `clickhouse` | ClickHouse, single node with its embedded Keeper | none |
+
+There is no Kafka and no Redis. Optional settings go in the `environment:` of the `meteroid`
+service, and its logs are `docker compose -f docker-compose.oss.yml logs -f meteroid`.
+
+To run the Community Edition with Kafka, use `docker-compose.yml` and replace its Meteroid images
+with the `meteroid-oss-*` images, or with images you build. This setup is not supported.
+
 ## Configure optional settings
 
 Compose passes to each container only the variables listed under its `environment:` in
@@ -106,7 +129,8 @@ values in `.env`. For a setting that is not listed, such as `LICENSE_KEY`, add a
 `environment:` of both services.
 
 To turn off the [anonymous telemetry report](/self-hosting/telemetry), uncomment
-`METEROID_TELEMETRY=off` in the same two services.
+`METEROID_TELEMETRY=off` in the same two services. With the Community Edition, add
+`METEROID_TELEMETRY=off` to the `environment:` of the `meteroid` service.
 
 See the [configuration reference](/self-hosting/configuration) for every setting.
 
@@ -144,9 +168,10 @@ for its licensed features.
 
 ## Update Meteroid
 
-Upgrades are forward-only: an upgrade cannot be undone except by restoring a backup. Take
-`docker/deploy` from the tag of the new release if its files changed, and reapply your changes to
-`docker-compose.yml`. Then stop the API and the worker, so no process of the previous release
+Upgrades are forward-only: an upgrade cannot be undone except by restoring a backup. The
+`down.sql` files in the repository are for development: reverting them on your database loses
+data. Take `docker/deploy` from the tag of the new release if its files changed, and reapply your
+changes to `docker-compose.yml`. Then stop the API and the worker, so no process of the previous release
 reads the database while the new one migrates it, [back up](#backups) the database, and start the
 new release:
 
@@ -157,11 +182,11 @@ docker compose pull
 docker compose up -d --remove-orphans
 ```
 
+With the Community Edition, stop the `meteroid` service instead of the API and the worker, and
+add `-f docker-compose.oss.yml` to each command.
+
 The images run `latest`, so `docker compose pull` takes the newest release. To stay on one
 release, set `METEROID_VERSION` in `.env`, for example `2.0.0`, and change it when you upgrade.
-
-Coming from a 1.0.0 release candidate, 0.19 or an older build? Follow
-[Upgrading to 2.0](/self-hosting/upgrading-to-2-0) instead.
 
 ## Backups
 
@@ -172,7 +197,7 @@ The data lives in these volumes:
 | `pg_data` | PostgreSQL: all billing data. |
 | `clickhouse_data` | ClickHouse: usage events. |
 | `object_store_data` | Stored files, such as invoice PDFs and logos, with the default `file://` storage. |
-| `redpanda_data` | Events in transit to ClickHouse. |
+| `redpanda_data` | Events in transit to ClickHouse. Not used by the Community Edition. |
 
 `docker compose down -v` deletes these volumes, and your data with them.
 

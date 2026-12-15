@@ -18,9 +18,8 @@ security patches much faster. The Helm chart is now maintained by our team.
 The official Docker images are now free for companies under 50 employees
 and €2M in annual revenue, with many features included, such as offers, rollouts, credit units and
 packs, portal self-service and embedding, finance exports and revenue reports. A license unlocks
-the rest. To stay on the Community Edition, run its published images
-(`ghcr.io/meteroid-oss/meteroid-oss-*`) or build them yourself. See
-[Editions](/self-hosting/editions).
+the rest. To stay on the Community Edition, run its published images or build them yourself:
+see [Run the Community Edition images](/self-hosting/editions#run-the-community-edition-images).
 
 This guide is for installations of an earlier public release: the 1.0.0 release candidates
 (`1.0.0-rc1` to `rc7`), the `latest` images (0.19.0), or builds of the `main` or `tip` images.
@@ -53,8 +52,8 @@ changed nothing (see [If the upgrade fails](#if-the-upgrade-fails)).
   `meteroid-worker`, Helm values `worker`.
 - **The [official images](/self-hosting/editions) are free** for
   companies under 50 employees and €2M in annual revenue. The `-ee` image names are deprecated.
-  The Community Edition images are published as `meteroid-oss-api`, `meteroid-oss-worker`,
-  `meteroid-oss-metering` and `meteroid-oss-web`.
+  The Community Edition images are published as `meteroid-oss-standalone` and
+  `meteroid-oss-web`.
 - **The Helm chart** deploys only Meteroid, no longer PostgreSQL, Kafka or ClickHouse, and its
   version is the Meteroid version.
 - **Telemetry**: the Segment tracking is replaced by an
