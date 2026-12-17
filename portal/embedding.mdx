@@ -125,11 +125,11 @@ The portal posts these messages to the page embedding it:
 | `{ type: "meteroid:resize", height }` | The content's height changed: embedded widgets never scroll on their own |
 | `{ type: "meteroid:navigate", target }` | A link was clicked in a widget, when the URL carries `nav=host` (set by `onNavigate`) |
 | `{ type: "meteroid:cancel-flow", outcome, effectiveDate }` | The `cancel` view ended |
-| `{ type: "meteroid:payment-method", status, paymentMethodId }` | A card or mandate set up on a provider's page arrived: `status` is `succeeded`, or `processing` while the provider confirms it |
+| `{ type: "meteroid:payment-method", status, paymentMethodId }` | A card or mandate set-up on a provider's page ended: `status` is `succeeded`, `processing` while the provider confirms it, `failed` or `canceled` |
 
 ## Provider pages
 
-Payment providers that can't be framed (Mollie, GoCardless, Stancer) open in a new tab, and the embed updates once the customer is done there. A sandboxed iframe needs `allow-popups allow-popups-to-escape-sandbox`. To send that tab back to your product instead, create the token with a [`return_url`](/portal/overview#creating-a-portal-token).
+Payment providers that can't be framed (Mollie, GoCardless, Stancer) open in a new tab. When the customer is done, the tab closes itself and the embed updates; if a bank page keeps the tab open, the embed updates once the customer closes it. A sandboxed iframe needs `allow-popups allow-popups-to-escape-sandbox`. A token's [`return_url`](/portal/overview#creating-a-portal-token) doesn't apply here: listen for `meteroid:payment-method` instead.
 
 ## Embedding the cancel flow
 

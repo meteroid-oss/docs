@@ -64,7 +64,7 @@ curl -X POST https://api.meteroid.com/api/v2/customers/acme/portal-token \
 | --- | --- |
 | `expires_in` | Lifetime in seconds, 60 to 2,592,000 (30 days). Default: one day |
 | `scopes` | `["read"]` for a token that only reads billing state (e.g. to gate features in a browser), `["manage"]` to change it too. Default: every scope |
-| `return_url` | Where a customer setting up a card or mandate on a provider's page (Mollie, GoCardless, Stancer) is sent back, with `meteroid_status`: `succeeded`, `processing`, `canceled` or `failed`. A hint only: confirm with the API or webhooks |
+| `return_url` | Where a customer setting up a card or mandate on a provider's page (Mollie, GoCardless, Stancer) is sent back, with `meteroid_status`: `succeeded`, `processing`, `canceled` or `failed`. A hint only: confirm with the API or webhooks. For the full-page portal: an [embed](/portal/embedding#provider-pages) reports the outcome itself |
 
 The answer:
 
