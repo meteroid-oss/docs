@@ -64,6 +64,7 @@ curl -X POST https://api.meteroid.com/api/v2/customers/acme/portal-token \
 | --- | --- |
 | `expires_in` | Lifetime in seconds, 60 to 2,592,000 (30 days). Default: one day |
 | `scopes` | `["read"]` for a token that only reads billing state (e.g. to gate features in a browser), `["manage"]` to change it too. Default: every scope |
+| `return_url` | Where a customer setting up a card or mandate on a provider's page (Mollie, GoCardless, Stancer) is sent back, with `meteroid_status`: `succeeded`, `processing`, `canceled` or `failed`. A hint only: confirm with the API or webhooks |
 
 The answer:
 
@@ -76,9 +77,9 @@ The answer:
 }
 ```
 
-Send the customer to `url`, or [embed it](/portal/embedding). A call may return the token of an earlier call with the same scopes and less lifetime left: rely on `expires_at`. The body may be left out.
+Send the customer to `url`, or [embed it](/portal/embedding). A call may return the token of an earlier call with the same scopes and `return_url` and less lifetime left: rely on `expires_at`. The body may be left out.
 
-API v1 has the same call at `POST /api/v1/customers/{id_or_alias}/portal-token`, with `expires_in_seconds` and `scopes`; it answers `token`, `expires_at`, `portal_link` (the hosted portal, token included) and `portal_url` (the portal's base URL).
+API v1 has the same call at `POST /api/v1/customers/{id_or_alias}/portal-token`, with `expires_in_seconds`, `scopes` and `return_url`; it answers `token`, `expires_at`, `portal_link` (the hosted portal, token included) and `portal_url` (the portal's base URL).
 
 To open a given tab, add `&page=` with `subscriptions`, `usage`, `balance`, `invoices` or `settings` to the URL.
 

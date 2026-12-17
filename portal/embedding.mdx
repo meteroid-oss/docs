@@ -83,6 +83,7 @@ To mount it from code, the script exposes `Meteroid.mountBillingPortal`:
     token: "CUSTOMER_PORTAL_TOKEN",
     view: "portal",
     onNavigate: (target) => router.push(`/billing/${target}`),
+    onPaymentMethod: ({ status, paymentMethodId }) => refreshBilling(),
   });
   // portal.destroy() removes it
 </script>
@@ -124,6 +125,11 @@ The portal posts these messages to the page embedding it:
 | `{ type: "meteroid:resize", height }` | The content's height changed: embedded widgets never scroll on their own |
 | `{ type: "meteroid:navigate", target }` | A link was clicked in a widget, when the URL carries `nav=host` (set by `onNavigate`) |
 | `{ type: "meteroid:cancel-flow", outcome, effectiveDate }` | The `cancel` view ended |
+| `{ type: "meteroid:payment-method", status, paymentMethodId }` | A card or mandate set up on a provider's page arrived: `status` is `succeeded`, or `processing` while the provider confirms it |
+
+## Provider pages
+
+Payment providers that can't be framed (Mollie, GoCardless, Stancer) open in a new tab, and the embed updates once the customer is done there. A sandboxed iframe needs `allow-popups allow-popups-to-escape-sandbox`. To send that tab back to your product instead, create the token with a [`return_url`](/portal/overview#creating-a-portal-token).
 
 ## Embedding the cancel flow
 
